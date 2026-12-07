@@ -1,0 +1,43 @@
+/**
+ * Display formatting. Kept separate from calc.ts so the math never depends on
+ * how numbers look on screen. Intl.NumberFormat is built into every browser.
+ */
+
+const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+
+// en-IN groups digits the Indian way: 1,23,456.78 (lakh / crore).
+const inr = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+export function formatUsd(value: number): string {
+  return usd.format(value);
+}
+
+export function formatInr(value: number): string {
+  return inr.format(value);
+}
+
+/** Exchange rates are shown with 4 decimals, e.g. 87.4000. */
+export function formatRate(value: number): string {
+  return value.toFixed(4);
+}
+
+/** Percent with 2 decimals. Uses a real minus sign for negatives. */
+export function formatPercent(value: number): string {
+  const rounded = Math.round(value * 100) / 100;
+  const text = Math.abs(rounded).toFixed(2) + "%";
+  return rounded < 0 ? "−" + text : text;
+}
+
+export function formatDate(iso: string): string {
+  return new Date(iso).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+}

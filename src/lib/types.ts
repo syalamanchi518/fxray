@@ -1,0 +1,144 @@
+/**
+ * Shared data shapes ("types") used across the whole app.
+ *
+ * A TypeScript `type` or `interface` is like a Java class with only fields:
+ * it describes what an object must contain, and the compiler warns you if
+ * some code forgets a field or uses the wrong kind of value.
+ * Types disappear when the code runs; they only exist to catch mistakes early.
+ */
+
+/** The five providers this MVP compares. Adding one means adding it here first. */
+export type ProviderId = "wise" | "remitly" | "western-union" | "xoom" | "ria";
+
+/** Standard = what an ordinary customer pays. Promo = an introductory offer. */
+export type RateType = "standard" | "promo";
+
+/**
+ * Where a set of prices came from. Only "demo" exists today.
+ * The other two are planned (see docs/DATA_SOURCING_PLAN.md) and the UI
+ * already knows how to label them, so nothing will ever be mislabeled as live.
+ */
+export type DataSourceKind = "demo" | "verified-snapshot" | "live-api";
+
+/** Currency pair being compared. Only one corridor exists in the MVP. */
+export type Corridor = "USD-INR";
+
+export interface ProviderInfo {
+  id: ProviderId;
+  name: string;
+  /** Provider's own homepage. We link here, never to a scraped or copied page. */
+  officialUrl: string;
+}
+
+/**
+ * One fee rule. A provider's fee schedule is a list of these, sorted by `upToUsd`.
+ * The first rule whose `upToUsd` is greater than or equal to the amount applies.
+ * fee = flatFeeUsd + (percentFee / 100) * amount
+ */
+export interface FeeRule {
+  /** Upper limit (inclusive) for this rule. Use Infinity for "and above". */
+  upToUsd: number;
+  flatFeeUsd: number;
+  percentFee: number;
+}
+
+export interface DeliveryEstimate {
+  /** Fastest typical delivery, in hours. Used for sorting by speed. */
+  minHours: number;
+  /** Slowest typical delivery, in hours. */
+  maxHours: number;
+  /** Human-readable text, for example "Within 1 business day". */
+  label: string;
+}
+
+/** The raw pricing inputs for one provider + one rate type. */
+export interface RateOffer {
+  providerId: ProviderId;
+  rateType: RateType;
+  /** Indian rupees received per 1 US dollar converted. */
+  exchangeRate: number;
+  feeRules: FeeRule[];
+  delivery: DeliveryEstimate;
+  minSendUsd: number;
+  maxSendUsd: number;
+  /** Plain-language conditions, required for promos (e.g. "First transfer only"). */
+  conditions?: string;
+}
+
+/** Everything a pricing source returns: the offers plus where and when they came from. */
+export interface PricingSnapshot {
+  corridor: Corridor;
+  source: DataSourceKind;
+  /** Text shown to users describing the source, e.g. "Demonstration data". */
+  sourceLabel: string;
+  /** ISO-8601 timestamp of when the data was prepared or collected. */
+  asOf: string;
+  /** Reference mid-market rate (INR per USD) used to measure markups. */
+  midMarketRate: number;
+  offers: RateOffer[];
+}
+
+/** The calculated result for one provider at one amount. */
+export interface QuoteResult {
+  providerId: ProviderId;
+  providerName: string;
+  officialUrl: string;
+  rateType: RateType;
+  sendAmountUsd: number;
+  feeUsd: number;
+  amountConvertedUsd: number;
+  exchangeRate: number;
+  midMarketRate: number;
+  /** How far the provider's rate is below mid-market, in percent. Negative = better than mid. */
+  markupPercent: number;
+  inrReceived: number;
+  /** Fee plus exchange-rate markup, expressed in dollars. */
+  totalCostUsd: number;
+  totalCostPercent: number;
+  delivery: DeliveryEstimate;
+  available: boolean;
+  unavailableReason?: string;
+  conditions?: string;
+}
+
+/** A standard quote after ranking: its position and how far it is from the best. */
+export interface RankedQuote extends QuoteResult {
+  /** 1 = most INR received. Providers with identical INR share a rank. */
+  rank: number;
+  isTied: boolean;
+  /** How many fewer rupees than the best available provider (0 for the best). */
+  inrBehindBest: number;
+}
+
+/** A promo quote shown next to the same provider's standard quote. */
+export interface PromoComparison {
+  promo: QuoteResult;
+  standard: QuoteResult;
+  /** Extra INR the promo gives compared with that provider's standard rate. */
+  extraInrVsStandard: number;
+}
+
+export interface SavingsSummary {
+  bestProviderName: string | null;
+  worstProviderName: string | null;
+  /** Estimated difference between the best and worst available standard offers. */
+  spreadInr: number;
+  /** The same difference converted to dollars at the mid-market rate. */
+  spreadUsd: number;
+  availableCount: number;
+}
+
+/** What the /api/quotes endpoint sends back to the browser. */
+export interface ComparisonResponse {
+  sendAmountUsd: number;
+  corridor: Corridor;
+  source: DataSourceKind;
+  sourceLabel: string;
+  asOf: string;
+  midMarketRate: number;
+  standard: RankedQuote[];
+  promos: PromoComparison[];
+  summary: SavingsSummary;
+}
+
+export type SortKey = "inr" | "fee" | "speed";

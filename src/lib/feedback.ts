@@ -1,0 +1,58 @@
+/**
+ * Feedback validation, shared by the form (browser) and the API route (server).
+ * The server always re-checks, because anyone can send a request without using our form.
+ */
+
+export const FEEDBACK_CATEGORIES = ["accuracy", "missing-provider", "usability", "other"] as const;
+export type FeedbackCategory = (typeof FEEDBACK_CATEGORIES)[number];
+
+export const FEEDBACK_MAX_LENGTH = 2000;
+
+export interface FeedbackInput {
+  category: string;
+  message: string;
+  /** Optional. Only if the person wants a reply. */
+  email?: string;
+  /** Hidden "honeypot" field. Real people leave it empty; simple spam bots fill it in. */
+  website?: string;
+}
+
+export interface CleanFeedback {
+  category: FeedbackCategory;
+  message: string;
+  email: string | null;
+}
+
+export type FeedbackValidation =
+  | { ok: true; value: CleanFeedback }
+  | { ok: false; errors: Partial<Record<"category" | "message" | "email" | "form", string>> };
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function validateFeedback(input: FeedbackInput): FeedbackValidation {
+  const errors: Partial<Record<"category" | "message" | "email" | "form", string>> = {};
+
+  if (input.website && input.website.trim() !== "") {
+    errors.form = "Submission rejected.";
+  }
+
+  const category = input.category as FeedbackCategory;
+  if (!FEEDBACK_CATEGORIES.includes(category)) {
+    errors.category = "Choose a topic.";
+  }
+
+  const message = (input.message ?? "").trim();
+  if (message.length < 10) {
+    errors.message = "Please write at least 10 characters.";
+  } else if (message.length > FEEDBACK_MAX_LENGTH) {
+    errors.message = `Please keep it under ${FEEDBACK_MAX_LENGTH} characters.`;
+  }
+
+  const email = (input.email ?? "").trim();
+  if (email !== "" && !EMAIL_PATTERN.test(email)) {
+    errors.email = "That email address does not look right. You can also leave it blank.";
+  }
+
+  if (Object.keys(errors).length > 0) return { ok: false, errors };
+  return { ok: true, value: { category, message, email: email === "" ? null : email } };
+}

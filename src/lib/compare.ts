@@ -1,0 +1,43 @@
+/**
+ * Puts the pieces from calc.ts together into one full comparison.
+ * The API route calls `buildComparison` and sends the result to the browser.
+ */
+import { calculateQuote, rankQuotes, roundTo, summarizeSavings } from "./calc";
+import { PROVIDERS } from "./providers";
+import type { ComparisonResponse, PricingSnapshot, PromoComparison, QuoteResult } from "./types";
+
+export function buildComparison(sendAmountUsd: number, snapshot: PricingSnapshot): ComparisonResponse {
+  const { midMarketRate } = snapshot;
+
+  // 1. Standard offers: these are what everyone can get, so ranking uses only these.
+  const standardQuotes: QuoteResult[] = snapshot.offers
+    .filter((offer) => offer.rateType === "standard")
+    .map((offer) => calculateQuote(sendAmountUsd, offer, midMarketRate, PROVIDERS[offer.providerId]));
+
+  // 2. Promo offers: shown separately, each next to the same provider's standard offer,
+  //    because most people only qualify once (first transfer, new customer).
+  const promos: PromoComparison[] = [];
+  for (const offer of snapshot.offers) {
+    if (offer.rateType !== "promo") continue;
+    const standard = standardQuotes.find((q) => q.providerId === offer.providerId);
+    if (!standard) continue; // A promo without a standard offer would have nothing to compare to.
+    const promo = calculateQuote(sendAmountUsd, offer, midMarketRate, PROVIDERS[offer.providerId]);
+    const extraInrVsStandard =
+      promo.available && standard.available
+        ? roundTo(promo.inrReceived - standard.inrReceived, 2)
+        : 0;
+    promos.push({ promo, standard, extraInrVsStandard });
+  }
+
+  return {
+    sendAmountUsd,
+    corridor: snapshot.corridor,
+    source: snapshot.source,
+    sourceLabel: snapshot.sourceLabel,
+    asOf: snapshot.asOf,
+    midMarketRate,
+    standard: rankQuotes(standardQuotes),
+    promos,
+    summary: summarizeSavings(standardQuotes, midMarketRate),
+  };
+}
