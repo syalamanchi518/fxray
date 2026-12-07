@@ -17,6 +17,12 @@ export default function AboutPage() {
       title={`About ${SITE_NAME}`}
       intro="An independent tool for comparing the true cost of sending money from the United States to India."
     >
+      <h2>The name</h2>
+      <p>
+        <em>Tarazu</em> is the Hindi and Urdu word for a weighing scale. The site does the same job: it puts providers
+        on the scale side by side and shows which one gives your recipient more.
+      </p>
+
       <h2>Why this exists</h2>
       <p>
         Comparing money transfer services is harder than it should be. Advertised fees leave out the markup built into

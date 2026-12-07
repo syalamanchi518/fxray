@@ -42,7 +42,7 @@ export function amountBucket(amountUsd: number): string {
   return `${lower}+`;
 }
 
-const INTERNAL_FLAG_KEY = "rl_internal";
+const INTERNAL_FLAG_KEY = "tarazu_internal";
 
 /**
  * Visits from localhost, or from a browser where someone opened any page with

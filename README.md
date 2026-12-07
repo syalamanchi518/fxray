@@ -1,4 +1,6 @@
-# RemitLens
+# Tarazu
+
+*Tarazu* (ترازو / तराज़ू) is Hindi and Urdu for a weighing scale: the site weighs money transfer providers against each other.
 
 A comparison website for sending money from the United States to India. Enter a US dollar amount and see what a recipient would get from Wise, Remitly, Western Union, Xoom, Ria and ICICI Money2India after fees and exchange-rate markup.
 
