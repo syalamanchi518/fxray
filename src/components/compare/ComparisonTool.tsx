@@ -1,0 +1,140 @@
+"use client";
+/**
+ * FRONTEND: the interactive comparison.
+ *
+ * "use client" (first line) tells Next.js this component runs in the browser,
+ * because it reacts to typing and clicking. Pages without it are rendered on
+ * the server and sent as finished HTML.
+ *
+ * STATE is data a component remembers between renders. `useState` returns the
+ * current value and a function to change it. Calling that function makes React
+ * re-draw the component with the new value: you never edit the page by hand.
+ *
+ * How frontend and backend talk:
+ *   1. User submits an amount.
+ *   2. We call fetch("/api/quotes?amount=...") which sends an HTTP request
+ *      to src/app/api/quotes/route.ts on the server.
+ *   3. The server replies with JSON (a ComparisonResponse).
+ *   4. We store it in state; React re-draws the results.
+ */
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { parseAmount, sortQuotes } from "@/lib/calc";
+import { amountBucket, track } from "@/lib/analytics";
+import type { ComparisonResponse, SortKey } from "@/lib/types";
+import { DataSourceNotice } from "@/components/DataSourceNotice";
+import { AmountForm } from "./AmountForm";
+import { SortControls } from "./SortControls";
+import { ResultsTable } from "./ResultsTable";
+import { SavingsSummaryCard } from "./SavingsSummaryCard";
+import { PromoSection } from "./PromoSection";
+
+type Status = "idle" | "loading" | "ready" | "error";
+
+interface ComparisonToolProps {
+  initialAmount: string;
+}
+
+export function ComparisonTool({ initialAmount }: ComparisonToolProps) {
+  const [amountInput, setAmountInput] = useState(initialAmount);
+  const [inputError, setInputError] = useState<string | null>(null);
+  const [status, setStatus] = useState<Status>("idle");
+  const [requestError, setRequestError] = useState<string | null>(null);
+  const [data, setData] = useState<ComparisonResponse | null>(null);
+  const [sortBy, setSortBy] = useState<SortKey>("inr");
+  const [showPromos, setShowPromos] = useState(false);
+
+  const runComparison = useCallback(
+    async (rawAmount: string) => {
+      // Check the input in the browser first for an instant message.
+      // The server checks again, because it can never trust the browser.
+      const parsed = parseAmount(rawAmount);
+      if (!parsed.ok) {
+        setInputError(parsed.error);
+        return;
+      }
+      setInputError(null);
+      setStatus("loading");
+      setRequestError(null);
+
+      try {
+        const response = await fetch(`/api/quotes?amount=${encodeURIComponent(parsed.amountUsd)}`);
+        const json = await response.json();
+        if (!response.ok) throw new Error(json.error ?? "Request failed");
+        setData(json as ComparisonResponse);
+        setStatus("ready");
+
+        // Keep the amount in the address bar so the comparison can be bookmarked or shared.
+        const url = new URL(window.location.href);
+        url.searchParams.set("amount", String(parsed.amountUsd));
+        window.history.replaceState(null, "", url);
+
+        track({ name: "comparison_run", amountBucket: amountBucket(parsed.amountUsd), sortBy, showPromos });
+      } catch (error) {
+        setStatus("error");
+        setRequestError(error instanceof Error ? error.message : "Something went wrong.");
+      }
+    },
+    [sortBy, showPromos],
+  );
+
+  // useEffect runs code after the component appears on screen.
+  // The empty [] list means "only once", so we compare the starting amount on page load.
+  useEffect(() => {
+    runComparison(initialAmount);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // useMemo re-sorts only when the data or the sort choice changes.
+  const sortedQuotes = useMemo(() => (data ? sortQuotes(data.standard, sortBy) : []), [data, sortBy]);
+
+  function handleSortChange(next: SortKey) {
+    setSortBy(next);
+    track({ name: "sort_changed", sortBy: next });
+  }
+
+  return (
+    <div className="space-y-6">
+      <AmountForm
+        value={amountInput}
+        error={inputError}
+        loading={status === "loading"}
+        onChange={setAmountInput}
+        onSubmit={() => runComparison(amountInput)}
+      />
+
+      {/* aria-live makes screen readers announce status changes. */}
+      <div aria-live="polite" className="sr-only">
+        {status === "loading" && "Loading comparison."}
+        {status === "ready" && data && `Comparison updated for ${data.sendAmountUsd} US dollars.`}
+        {status === "error" && requestError}
+      </div>
+
+      {status === "error" && (
+        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          {requestError}
+        </p>
+      )}
+
+      {data && (
+        <div className={`space-y-6 transition-opacity ${status === "loading" ? "opacity-60" : ""}`}>
+          <DataSourceNotice source={data.source} asOf={data.asOf} />
+          <SavingsSummaryCard data={data} />
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <SortControls value={sortBy} onChange={handleSortChange} />
+            <label className="flex cursor-pointer items-center gap-2 text-sm text-navy-700">
+              <input
+                type="checkbox"
+                className="h-4 w-4 accent-emerald-600"
+                checked={showPromos}
+                onChange={(event) => setShowPromos(event.target.checked)}
+              />
+              Show first-transfer promotions
+            </label>
+          </div>
+          <ResultsTable quotes={sortedQuotes} sendAmountUsd={data.sendAmountUsd} midMarketRate={data.midMarketRate} />
+          {showPromos && <PromoSection promos={data.promos} />}
+        </div>
+      )}
+    </div>
+  );
+}

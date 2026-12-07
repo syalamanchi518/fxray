@@ -1,0 +1,141 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Formula, PageShell } from "@/components/PageShell";
+import { MAX_SEND_USD, MIN_SEND_USD } from "@/lib/calc";
+import { DEMO_MID_MARKET_RATE } from "@/lib/pricing/demoData";
+
+export const metadata: Metadata = {
+  title: "Methodology",
+  description: "How the comparison calculates fees, exchange-rate markups, rupees received and estimated differences.",
+};
+
+export default function MethodologyPage() {
+  return (
+    <PageShell
+      title="Methodology"
+      intro="Exactly how every number on the comparison page is calculated, what it assumes, and where it falls short."
+    >
+      <h2 id="data">Where the data comes from</h2>
+      <p>
+        <strong>All prices currently on this site are demonstration data.</strong> They were written by hand to test
+        the comparison logic, with different fee structures, limits, promotions and delivery speeds. They were not
+        collected from, provided by, or checked with any provider, and they will not match a real quote. The reference
+        mid-market rate in the demo dataset is {DEMO_MID_MARKET_RATE.toFixed(2)} INR per USD, which is also illustrative.
+      </p>
+      <p>
+        Every comparison is labeled with its data source. When real data is added it will come only from authorized
+        sources: official provider APIs or partnerships, licensed exchange-rate feeds, or prices checked by hand on
+        the provider&apos;s own site and recorded with a timestamp. We do not scrape provider websites.
+      </p>
+
+      <h2>Definitions</h2>
+      <ul>
+        <li>
+          <strong>Send amount</strong>: the total you pay in US dollars, <em>fee included</em>. Using one fixed budget
+          for every provider is what makes the results comparable.
+        </li>
+        <li>
+          <strong>Exchange rate</strong>: Indian rupees (INR) the provider gives per US dollar converted.
+        </li>
+        <li>
+          <strong>Mid-market rate</strong>: the midpoint between the buy and sell prices of USD/INR on wholesale
+          currency markets. It is the reference point, not a rate consumers can usually get.
+        </li>
+        <li>
+          <strong>Upfront fee</strong>: the fee the provider charges, which can be a flat amount, a percentage, or
+          both, and can depend on the amount sent.
+        </li>
+      </ul>
+
+      <h2>Formulas</h2>
+      <h3>1. Fee</h3>
+      <p>Each provider has a fee schedule. We use the first rule whose upper limit covers the send amount.</p>
+      <Formula>fee = flat fee + (percentage fee / 100) x send amount</Formula>
+
+      <h3>2. Amount converted</h3>
+      <Formula>amount converted (USD) = send amount - fee</Formula>
+      <p>If the fee is equal to or larger than the send amount, that provider is shown as not available.</p>
+
+      <h3>3. Rupees received</h3>
+      <Formula>INR received = amount converted x provider exchange rate</Formula>
+      <p>
+        Calculated in whole cents and rounded to the nearest paisa (0.01 INR), with exact halves rounded up.
+      </p>
+
+      <h3>4. Exchange-rate markup</h3>
+      <Formula>markup % = (mid-market rate - provider rate) / mid-market rate x 100</Formula>
+      <p>
+        A positive markup means the provider gives fewer rupees per dollar than the mid-market rate. A negative
+        markup, which sometimes appears with promotions, means it gives more.
+      </p>
+
+      <h3>5. Total cost</h3>
+      <Formula>total cost (USD) = send amount - (INR received / mid-market rate)</Formula>
+      <p>
+        This combines the visible fee and the hidden markup into one dollar figure: how much less your recipient gets
+        than if every dollar had been converted at the mid-market rate with no fee.
+      </p>
+
+      <h3>6. Estimated difference between providers</h3>
+      <Formula>{`difference (INR) = INR received (best) - INR received (other)
+difference (USD) ~ difference (INR) / mid-market rate`}</Formula>
+      <p>
+        We call this an <strong>estimated</strong> difference because it comes from the prices shown, not from a
+        completed transfer. If we ever report confirmed savings, they will be based on what users report actually
+        receiving, and will be shown separately from estimates.
+      </p>
+
+      <h2>Worked example (demo data)</h2>
+      <p>Sending $1,000 with a provider whose demo rate is 87.40 and demo fee is $3.99:</p>
+      <Formula>{`fee              = $3.99
+amount converted = $1,000.00 - $3.99      = $996.01
+INR received     = 996.01 x 87.40         = 87,051.27 INR
+markup           = (88.00 - 87.40) / 88.00 = 0.68%
+total cost       = 1,000 - 87,051.27 / 88.00 = $10.78`}</Formula>
+
+      <h2>Ranking and sorting</h2>
+      <ul>
+        <li>
+          <strong>Default: most INR received.</strong> For a fixed send amount, ranking by rupees received is the same
+          as ranking by total cost, so we show one ranking.
+        </li>
+        <li>
+          <strong>Lowest upfront fee</strong> sorts by the visible fee only. This can put a provider with a large
+          markup near the top, which is why it is not the default.
+        </li>
+        <li>
+          <strong>Fastest delivery</strong> sorts by the slowest end of each estimate, then the fastest end.
+        </li>
+        <li>
+          <strong>Ties.</strong> Providers delivering the same amount to the paisa share a rank (shown as T1, T2...),
+          and the next rank is skipped. Ties are ordered by lower fee, then faster delivery, then name.
+        </li>
+        <li>Providers that cannot send the amount (outside their limits, or fee too large) are listed last.</li>
+      </ul>
+
+      <h2>Promotions</h2>
+      <p>
+        Introductory offers, such as better rates for a first transfer, are kept out of the ranking and shown in a
+        separate section beside the same provider&apos;s standard rate. Most people qualify for a promotion once, so
+        ranking by it would overstate how good a provider is for regular transfers. A promotion is shown as not
+        available when the amount is outside its limit.
+      </p>
+
+      <h2>Limitations</h2>
+      <ul>
+        <li>Real prices change throughout the day and differ by payment method (bank, debit, credit card).</li>
+        <li>Payout method (bank deposit, cash pickup, UPI) can change both price and speed. We assume bank deposit.</li>
+        <li>Some providers vary prices by customer, state or transfer history.</li>
+        <li>Your bank, or the recipient&apos;s bank, may charge additional fees we cannot see.</li>
+        <li>Delivery times are typical estimates and can be delayed by compliance checks and bank holidays.</li>
+        <li>
+          Amounts from ${MIN_SEND_USD} to ${MAX_SEND_USD.toLocaleString("en-US")} are supported in this version.
+        </li>
+      </ul>
+      <p>
+        Always confirm the exact amount on the provider&apos;s site before you send. Found a problem with these
+        formulas? <Link href="/feedback">Tell us</Link>.
+      </p>
+    </PageShell>
+  );
+}

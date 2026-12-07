@@ -1,0 +1,46 @@
+import type { ComparisonResponse } from "@/lib/types";
+import { formatInr, formatUsd } from "@/lib/format";
+
+/**
+ * The headline difference between the best and worst standard offers.
+ * Worded as an ESTIMATE based on the data shown. Confirmed savings would
+ * require someone to report what they actually received, which we do not
+ * claim here (see docs/ANALYTICS_PLAN.md).
+ */
+export function SavingsSummaryCard({ data }: { data: ComparisonResponse }) {
+  const { summary } = data;
+
+  if (summary.availableCount === 0) {
+    return (
+      <div className="rounded-xl border border-navy-100 bg-navy-50 p-5 text-sm text-navy-700">
+        No provider in this dataset can send {formatUsd(data.sendAmountUsd)}. Try a different amount.
+      </div>
+    );
+  }
+
+  if (summary.availableCount === 1 || summary.spreadInr === 0) {
+    return (
+      <div className="rounded-xl border border-navy-100 bg-navy-50 p-5 text-sm text-navy-700">
+        {summary.availableCount === 1
+          ? `Only ${summary.bestProviderName} can send this amount in this dataset.`
+          : "All available providers deliver the same amount for this transfer."}
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid gap-4 rounded-xl border border-navy-100 bg-navy-950 p-5 text-white sm:grid-cols-[1fr_auto] sm:items-center">
+      <div>
+        <p className="text-sm text-navy-200">Estimated difference between best and worst option</p>
+        <p className="mt-1 text-2xl font-semibold tabular-nums">
+          {formatInr(summary.spreadInr)}
+          <span className="ml-2 text-base font-normal text-navy-300">about {formatUsd(summary.spreadUsd)}</span>
+        </p>
+      </div>
+      <p className="text-sm text-navy-200 sm:max-w-xs">
+        {summary.bestProviderName} delivers the most and {summary.worstProviderName} the least in this demo dataset.
+        Estimate only; your actual quote will differ.
+      </p>
+    </div>
+  );
+}

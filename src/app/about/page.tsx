@@ -1,0 +1,55 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { PageShell } from "@/components/PageShell";
+import { SITE_NAME } from "@/lib/site";
+
+export const metadata: Metadata = { title: "About" };
+
+/*
+ * EDIT ME: this page should be in your own words. Replace the "Who builds it"
+ * section with a short, true description of yourself and why you built this.
+ * Do not add user counts, savings totals or quotes unless they are real and
+ * you can show where they came from.
+ */
+export default function AboutPage() {
+  return (
+    <PageShell
+      title={`About ${SITE_NAME}`}
+      intro="An independent tool for comparing the true cost of sending money from the United States to India."
+    >
+      <h2>Why this exists</h2>
+      <p>
+        Comparing money transfer services is harder than it should be. Advertised fees leave out the markup built into
+        the exchange rate, promotions for first-time customers make regular prices hard to see, and every provider
+        presents its numbers differently. {SITE_NAME} puts every provider on the same basis: for the same amount of
+        dollars, how many rupees arrive.
+      </p>
+
+      <h2>Where the project is today</h2>
+      <p>
+        This is an early version. The comparison logic, formulas and interface are complete and tested, but the prices
+        are <strong>demonstration data</strong>, not real quotes. The next step is adding prices from authorized
+        sources with clear timestamps. See the <Link href="/methodology#data">methodology page</Link> for details.
+      </p>
+
+      <h2>Who builds it</h2>
+      <p>
+        {SITE_NAME} is an independent project built and maintained by a student interested in statistics, machine
+        learning and economics. It is not affiliated with any money transfer company and receives no payment from
+        them.
+      </p>
+
+      <h2>Independence</h2>
+      <ul>
+        <li>Providers cannot pay to change their ranking.</li>
+        <li>Links go to each provider&apos;s official homepage with no affiliate or tracking codes.</li>
+        <li>If that ever changes, it will be disclosed clearly on this page and next to any affected link.</li>
+      </ul>
+
+      <h2>Contact</h2>
+      <p>
+        Corrections, questions and suggestions are welcome through the <Link href="/feedback">feedback form</Link>.
+      </p>
+    </PageShell>
+  );
+}

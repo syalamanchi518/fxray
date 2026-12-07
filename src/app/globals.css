@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. `@theme` adds custom colors to Tailwind, so classes like
+ * `bg-navy-900` and `text-navy-700` work just like Tailwind's built-in
+ * `emerald-600` and `slate-500`.
+ */
+@theme {
+  --color-navy-50: #f3f6fb;
+  --color-navy-100: #e4eaf4;
+  --color-navy-200: #c6d2e6;
+  --color-navy-300: #9aaed0;
+  --color-navy-500: #4a6290;
+  --color-navy-600: #34497a;
+  --color-navy-700: #253862;
+  --color-navy-800: #1a2a4d;
+  --color-navy-900: #0f1d3a;
+  --color-navy-950: #0a1429;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  @apply bg-white text-navy-900 antialiased;
+}
+
+/* Keyboard users always see where focus is. */
+:focus-visible {
+  outline: 2px solid var(--color-emerald-600);
+  outline-offset: 2px;
+}
+
+/* Respect people who ask their OS for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Simple readable styling for long-form pages (methodology, privacy, about). */
+.prose-page h2 {
+  @apply mt-12 mb-4 text-xl font-semibold tracking-tight text-navy-900;
+}
+.prose-page h3 {
+  @apply mt-8 mb-2 text-base font-semibold text-navy-900;
+}
+.prose-page p,
+.prose-page li {
+  @apply leading-7 text-navy-700;
+}
+.prose-page p {
+  @apply mb-4;
+}
+.prose-page ul {
+  @apply mb-4 list-disc space-y-1 pl-6;
+}
+.prose-page ol {
+  @apply mb-4 list-decimal space-y-1 pl-6;
+}
+.prose-page a {
+  @apply font-medium text-emerald-700 underline underline-offset-2 hover:text-emerald-800;
+}
+.prose-page code {
+  @apply rounded bg-navy-50 px-1.5 py-0.5 font-mono text-[0.9em] text-navy-800;
+}

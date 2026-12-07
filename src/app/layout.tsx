@@ -1,0 +1,34 @@
+/**
+ * The root layout wraps EVERY page. Whatever page the URL points to is passed
+ * in as `children` and rendered between the header and the footer.
+ */
+import type { Metadata } from "next";
+import "./globals.css";
+import { SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
+import { SITE_NAME, SITE_TAGLINE } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: { default: `${SITE_NAME}: US to India transfer comparison`, template: `%s | ${SITE_NAME}` },
+  description: `${SITE_TAGLINE} Compare exchange rates, fees, markups and delivery times. Currently shows demonstration data only.`,
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body className="flex min-h-screen flex-col">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:shadow"
+        >
+          Skip to content
+        </a>
+        <SiteHeader />
+        <main id="main" className="flex-1">
+          {children}
+        </main>
+        <SiteFooter />
+      </body>
+    </html>
+  );
+}
