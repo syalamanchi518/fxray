@@ -239,6 +239,7 @@ function result(
   return {
     providerId: "wise",
     providerName: name,
+    providerCategory: "money-transfer-service",
     officialUrl: "https://example.com",
     rateType: "standard",
     sendAmountUsd: 1000,

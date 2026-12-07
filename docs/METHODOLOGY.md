@@ -2,6 +2,10 @@
 
 This matches the public `/methodology` page and the code in `src/lib/calc.ts`. If you change a formula, change all three and update the tests.
 
+## Providers
+
+Six providers, each with a `category`: Wise, Remitly, Western Union, Xoom and Ria (money transfer services) and ICICI Money2India (bank). The list lives in `src/lib/providers.ts`. Every provider, bank or not, goes through the same formulas below. All of their figures are currently demonstration data.
+
 ## Inputs
 
 | Symbol | Meaning | Source |

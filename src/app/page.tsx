@@ -56,8 +56,8 @@ export default function HomePage() {
               Sending money to India? See what actually arrives.
             </h1>
             <p className="mt-4 max-w-xl text-lg text-navy-600">
-              {SITE_TAGLINE} Fees, exchange-rate markups and delivery times for five US providers, compared in one
-              place.
+              {SITE_TAGLINE} Fees, exchange-rate markups and delivery times for {PROVIDER_LIST.length} providers,
+              including money transfer services and a bank, compared in one place.
             </p>
           </div>
 

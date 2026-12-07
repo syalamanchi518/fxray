@@ -1,6 +1,7 @@
 "use client";
 import type { RankedQuote } from "@/lib/types";
 import { formatInr, formatPercent, formatRate, formatUsd } from "@/lib/format";
+import { CATEGORY_LABELS } from "@/lib/providers";
 import { ProviderLink } from "./ProviderLink";
 
 interface ResultsTableProps {
@@ -21,6 +22,13 @@ function RankBadge({ quote }: { quote: RankedQuote }) {
     >
       {quote.isTied ? `T${quote.rank}` : quote.rank}
     </span>
+  );
+}
+
+/** Small grey label under the provider name: "Bank" or "Money transfer service". */
+function CategoryTag({ quote }: { quote: RankedQuote }) {
+  return (
+    <span className="mt-0.5 block text-xs font-normal text-navy-500">{CATEGORY_LABELS[quote.providerCategory]}</span>
   );
 }
 
@@ -68,7 +76,10 @@ export function ResultsTable({ quotes, sendAmountUsd, midMarketRate }: ResultsTa
                 className={`transition-colors hover:bg-navy-50/60 ${quote.available ? "" : "text-navy-400"}`}
               >
                 <td className="px-4 py-4"><RankBadge quote={quote} /></td>
-                <th scope="row" className="px-4 py-4 font-semibold text-navy-900">{quote.providerName}</th>
+                <th scope="row" className="px-4 py-4 font-semibold text-navy-900">
+                  {quote.providerName}
+                  <CategoryTag quote={quote} />
+                </th>
                 <td className="px-4 py-4 text-right tabular-nums">{formatRate(quote.exchangeRate)}</td>
                 <td className="px-4 py-4 text-right tabular-nums">{quote.available ? formatUsd(quote.feeUsd) : "N/A"}</td>
                 <td className="px-4 py-4 text-right tabular-nums">{formatPercent(quote.markupPercent)}</td>
@@ -101,7 +112,10 @@ export function ResultsTable({ quotes, sendAmountUsd, midMarketRate }: ResultsTa
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <RankBadge quote={quote} />
-                <h3 className="font-semibold text-navy-900">{quote.providerName}</h3>
+                <h3 className="font-semibold text-navy-900">
+                  {quote.providerName}
+                  <CategoryTag quote={quote} />
+                </h3>
               </div>
               <div className="text-right">
                 <div className="font-semibold tabular-nums">{quote.available ? formatInr(quote.inrReceived) : "N/A"}</div>

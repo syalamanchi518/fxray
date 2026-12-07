@@ -7,8 +7,14 @@
  * Types disappear when the code runs; they only exist to catch mistakes early.
  */
 
-/** The five providers this MVP compares. Adding one means adding it here first. */
-export type ProviderId = "wise" | "remitly" | "western-union" | "xoom" | "ria";
+/** The providers this MVP compares. Adding one means adding it here first. */
+export type ProviderId = "wise" | "remitly" | "western-union" | "xoom" | "ria" | "icici-money2india";
+
+/**
+ * What kind of company a provider is. Banks and money transfer services are
+ * regulated differently and often price differently, so users find it useful to see.
+ */
+export type ProviderCategory = "bank" | "money-transfer-service";
 
 /** Standard = what an ordinary customer pays. Promo = an introductory offer. */
 export type RateType = "standard" | "promo";
@@ -26,6 +32,7 @@ export type Corridor = "USD-INR";
 export interface ProviderInfo {
   id: ProviderId;
   name: string;
+  category: ProviderCategory;
   /** Provider's own homepage. We link here, never to a scraped or copied page. */
   officialUrl: string;
 }
@@ -82,6 +89,7 @@ export interface PricingSnapshot {
 export interface QuoteResult {
   providerId: ProviderId;
   providerName: string;
+  providerCategory: ProviderCategory;
   officialUrl: string;
   rateType: RateType;
   sendAmountUsd: number;

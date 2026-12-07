@@ -176,6 +176,7 @@ export function calculateQuote(
   const base = {
     providerId: provider.id,
     providerName: provider.name,
+    providerCategory: provider.category,
     officialUrl: provider.officialUrl,
     rateType: offer.rateType,
     sendAmountUsd,

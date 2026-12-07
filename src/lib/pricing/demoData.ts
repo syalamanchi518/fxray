@@ -75,6 +75,19 @@ const standardOffers: RateOffer[] = [
     minSendUsd: 1,
     maxSendUsd: 10_000,
   },
+  {
+    // Demo values only. Not taken from ICICI's site or confirmed by ICICI.
+    providerId: "icici-money2india",
+    rateType: "standard",
+    exchangeRate: 87.55,
+    feeRules: [
+      { upToUsd: 1000, flatFeeUsd: 3.0, percentFee: 0 },
+      { upToUsd: Infinity, flatFeeUsd: 0, percentFee: 0 },
+    ],
+    delivery: { minHours: 2, maxHours: 24, label: "Same day to 1 business day" },
+    minSendUsd: 1,
+    maxSendUsd: 25_000,
+  },
 ];
 
 const promoOffers: RateOffer[] = [
@@ -107,6 +120,16 @@ const promoOffers: RateOffer[] = [
     minSendUsd: 1,
     maxSendUsd: 1_000,
     conditions: "New customers, first transfer only, up to $1,000 (demo terms).",
+  },
+  {
+    providerId: "icici-money2india",
+    rateType: "promo",
+    exchangeRate: 87.85,
+    feeRules: [{ upToUsd: Infinity, flatFeeUsd: 0, percentFee: 0 }],
+    delivery: { minHours: 2, maxHours: 24, label: "Same day to 1 business day" },
+    minSendUsd: 1,
+    maxSendUsd: 2_500,
+    conditions: "Promotional code, first transfer only, up to $2,500 (demo terms).",
   },
 ];
 

@@ -18,6 +18,7 @@ describe("buildComparison with demo data at $1,000", () => {
 
   it("ranks standard offers by INR received", () => {
     // Wise:     fee 7.00, 993.00 x 88.0 = 87,384.00
+    // ICICI:    fee 3.00, 997.00 x 87.55 = 87,287.35
     // W. Union: fee 0.00, 1000 x 87.1    = 87,100.00
     // Remitly:  fee 3.99, 996.01 x 87.4  = 87,051.27
     // Ria:      fee 2.99, 997.01 x 87.3  = 87,038.97
@@ -26,16 +27,26 @@ describe("buildComparison with demo data at $1,000", () => {
     //  example of why ranking by fee alone misleads.)
     expect(comparison.standard.map((q) => [q.providerName, q.inrReceived, q.rank])).toEqual([
       ["Wise", 87_384, 1],
-      ["Western Union", 87_100, 2],
-      ["Remitly", 87_051.27, 3],
-      ["Ria", 87_038.97, 4],
-      ["Xoom", 86_764.87, 5],
+      ["ICICI Money2India", 87_287.35, 2],
+      ["Western Union", 87_100, 3],
+      ["Remitly", 87_051.27, 4],
+      ["Ria", 87_038.97, 5],
+      ["Xoom", 86_764.87, 6],
     ]);
   });
 
   it("only uses standard rates in the main ranking", () => {
     expect(comparison.standard.every((q) => q.rateType === "standard")).toBe(true);
-    expect(comparison.standard).toHaveLength(5);
+    expect(comparison.standard).toHaveLength(6);
+  });
+
+  it("labels ICICI Money2India as a bank and the others as money transfer services", () => {
+    const categories = Object.fromEntries(comparison.standard.map((q) => [q.providerId, q.providerCategory]));
+    expect(categories["icici-money2india"]).toBe("bank");
+    expect(categories["wise"]).toBe("money-transfer-service");
+    expect(comparison.standard.find((q) => q.providerId === "icici-money2india")?.officialUrl).toBe(
+      "https://money2india.icici.bank.in/",
+    );
   });
 
   it("keeps promos separate and compares each with the same provider's standard rate", () => {
@@ -47,6 +58,15 @@ describe("buildComparison with demo data at $1,000", () => {
     expect(byProvider["ria"].promo.inrReceived).toBe(88_400);
     // 88,400.00 - 87,038.97 = 1,361.03
     expect(byProvider["ria"].extraInrVsStandard).toBe(1_361.03);
+    // ICICI promo: 1000 x 87.85 = 87,850.00; minus standard 87,287.35 = 562.65
+    expect(byProvider["icici-money2india"].promo.inrReceived).toBe(87_850);
+    expect(byProvider["icici-money2india"].extraInrVsStandard).toBe(562.65);
+  });
+
+  it("does not let ICICI's promo change the main ranking", () => {
+    const icici = comparison.standard.find((q) => q.providerId === "icici-money2india");
+    expect(icici?.rateType).toBe("standard");
+    expect(icici?.inrReceived).toBe(87_287.35);
   });
 
   it("summarizes the estimated spread between best and worst", () => {
@@ -65,7 +85,22 @@ describe("buildComparison edge cases with demo data", () => {
     expect(last.providerName).toBe("Western Union");
     expect(last.available).toBe(false);
     expect(last.rank).toBe(0);
-    expect(comparison.summary.availableCount).toBe(4);
+    expect(comparison.summary.availableCount).toBe(5);
+  });
+
+  it("ranks ICICI first at $6,000, where its demo fee drops to zero", () => {
+    // ICICI: 6000 x 87.55 = 525,300.00. Wise: (6000 - 34.50) x 88 = 524,964.00
+    const comparison = buildComparison(6000, DEMO_SNAPSHOT);
+    expect(comparison.standard[0].providerName).toBe("ICICI Money2India");
+    expect(comparison.standard[0].inrReceived).toBe(525_300);
+    expect(comparison.standard[1].inrReceived).toBe(524_964);
+  });
+
+  it("marks ICICI unavailable above its $25,000 demo limit", () => {
+    const comparison = buildComparison(25_000.01, DEMO_SNAPSHOT);
+    const icici = comparison.standard.find((q) => q.providerId === "icici-money2india");
+    expect(icici?.available).toBe(false);
+    expect(icici?.unavailableReason).toMatch(/Maximum/);
   });
 
   it("handles the smallest amount, where fees exceed the amount for some providers", () => {

@@ -203,6 +203,18 @@ Commit small, working steps with messages that say *why*. Run the tests before c
 
 1. Rewrite the About page (`src/app/about/page.tsx`) in your own words.
 2. Add a fourth sort option, "Lowest total cost". It should produce the same order as "Most INR received". Write a test that proves it, then explain why in a code comment (hint: see formula 5 in the methodology).
-3. Add a sixth provider to the demo data (`types.ts`, `providers.ts`, `demoData.ts`). The tests should tell you what else changes.
+3. Add a seventh provider. Follow the checklist in section 12 below; the tests will tell you which expected numbers changed.
 4. Show the total cost column in `ResultsTable.tsx`. The value already exists as `quote.totalCostUsd`.
 5. Write a test for `formatInr` in `src/lib/format.ts` that checks Indian digit grouping (1,23,456.00).
+
+## 12. Checklist: adding a provider
+
+This is how ICICI Money2India was added. Do the same for the next one.
+
+1. **`src/lib/types.ts`**: add the new id to `ProviderId`, for example `| "new-provider"`. TypeScript will now flag every place that must know about it (try `npm run typecheck`).
+2. **`src/lib/providers.ts`**: add an entry with `name`, `category` (`"bank"` or `"money-transfer-service"`) and `officialUrl`. Open the URL yourself and make sure it is the provider's own official site. Note where a URL redirects to.
+3. **`src/lib/pricing/demoData.ts`**: add a `standard` offer, and a `promo` offer only if you want to test promotions. These are demo numbers: never copy a provider's real rate into the demo file and present it as real. Real numbers go through a verified source (see `DATA_SOURCING_PLAN.md`).
+4. **Work out the new expected results by hand** (fee, amount converted, INR received) for $1,000 and any other amount the tests use.
+5. **`tests/compare.test.ts`**: update the ranking list and counts, and add a test for anything new about this provider (its limit, its promo, its category).
+6. **Text that names providers**: `README.md` and the `description` in `src/app/compare/page.tsx`. The home page and methodology list are generated from `PROVIDER_LIST`, so they update themselves.
+7. Run `npm test`, `npm run typecheck` and `npm run build`, look at `/compare` in the browser, then commit.

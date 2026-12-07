@@ -1,6 +1,6 @@
 # RemitLens
 
-A comparison website for sending money from the United States to India. Enter a US dollar amount and see what a recipient would get from Wise, Remitly, Western Union, Xoom and Ria after fees and exchange-rate markup.
+A comparison website for sending money from the United States to India. Enter a US dollar amount and see what a recipient would get from Wise, Remitly, Western Union, Xoom, Ria and ICICI Money2India after fees and exchange-rate markup.
 
 > **Status: MVP with demonstration data only.** Every rate, fee and delivery time in this project was written by hand to test the logic. None of it is a real quote, and the site says so on every comparison.
 

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Formula, PageShell } from "@/components/PageShell";
 import { MAX_SEND_USD, MIN_SEND_USD } from "@/lib/calc";
 import { DEMO_MID_MARKET_RATE } from "@/lib/pricing/demoData";
+import { CATEGORY_LABELS, PROVIDER_LIST } from "@/lib/providers";
 
 export const metadata: Metadata = {
   title: "Methodology",
@@ -27,6 +28,19 @@ export default function MethodologyPage() {
         sources: official provider APIs or partnerships, licensed exchange-rate feeds, or prices checked by hand on
         the provider&apos;s own site and recorded with a timestamp. We do not scrape provider websites.
       </p>
+
+      <h2>Providers covered</h2>
+      <p>
+        The comparison includes money transfer services and a bank. All are compared with the same formulas and the
+        same assumptions (bank-funded transfer, bank deposit in India). Their figures here are demonstration data.
+      </p>
+      <ul>
+        {PROVIDER_LIST.map((provider) => (
+          <li key={provider.id}>
+            <strong>{provider.name}</strong> ({CATEGORY_LABELS[provider.category].toLowerCase()})
+          </li>
+        ))}
+      </ul>
 
       <h2>Definitions</h2>
       <ul>
