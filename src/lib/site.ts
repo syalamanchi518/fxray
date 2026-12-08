@@ -1,6 +1,6 @@
 /** Site-wide settings. Rename the product here and it changes everywhere. */
-// "Tarazu" is Hindi/Urdu for a weighing scale: the site weighs providers against each other.
-export const SITE_NAME = "Tarazu";
+// "FXray" = FX (foreign exchange) + x-ray: the site sees through hidden exchange-rate markups.
+export const SITE_NAME = "FXray";
 export const SITE_TAGLINE = "Compare what your family in India actually receives.";
 
 export const NAV_LINKS = [

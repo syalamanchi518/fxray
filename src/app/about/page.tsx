@@ -19,8 +19,8 @@ export default function AboutPage() {
     >
       <h2>The name</h2>
       <p>
-        <em>Tarazu</em> is the Hindi and Urdu word for a weighing scale. The site does the same job: it puts providers
-        on the scale side by side and shows which one gives your recipient more.
+        <em>FXray</em> combines FX, short for foreign exchange, with x-ray: the site looks through the markup hidden in
+        each exchange rate so you can see what a transfer really costs.
       </p>
 
       <h2>Why this exists</h2>
