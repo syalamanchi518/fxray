@@ -36,6 +36,15 @@ export function buildComparison(sendAmountUsd: number, snapshot: PricingSnapshot
     sourceLabel: snapshot.sourceLabel,
     asOf: snapshot.asOf,
     midMarketRate,
+    midMarketSource: snapshot.midMarketSource,
+    checkedAmountUsd: snapshot.checkedAmountUsd,
+    notChecked: (snapshot.notChecked ?? []).map((entry) => ({
+      ...entry,
+      providerName: PROVIDERS[entry.providerId].name,
+      officialUrl: PROVIDERS[entry.providerId].officialUrl,
+    })),
+    // The API route adds today's market rate; building a comparison never needs the network.
+    marketReference: null,
     standard: rankQuotes(standardQuotes),
     promos,
     summary: summarizeSavings(standardQuotes, midMarketRate),

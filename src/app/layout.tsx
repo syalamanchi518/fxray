@@ -12,7 +12,7 @@ import { SITE_NAME, SITE_TAGLINE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: { default: `${SITE_NAME}: US to India transfer comparison`, template: `%s | ${SITE_NAME}` },
-  description: `${SITE_TAGLINE} Compare exchange rates, fees, markups and delivery times. Currently shows demonstration data only.`,
+  description: `${SITE_TAGLINE} Compare exchange rates, fees, markups and delivery times. Prices are checked by hand on a known date, not live.`,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

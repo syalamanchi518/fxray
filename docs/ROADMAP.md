@@ -10,6 +10,7 @@ Each milestone ends with something working, tested and committed. Do not start t
 - [x] `/api/quotes` endpoint and interactive comparison page (sort by INR, fee, speed; promos separate)
 - [x] Landing, methodology, about, feedback and privacy pages
 - [x] Analytics event design (disabled), architecture and data-sourcing documents
+- [x] First hand-checked snapshot of real prices (December 18, 2026) shown by default, with today's ECB market rate alongside
 
 **Your learning goals:** run the app, read every file in `src/lib`, change a demo number and watch a test fail, then fix the test. Rewrite the About page in your own words.
 

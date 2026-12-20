@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { DataSourceKind } from "@/lib/types";
-import { formatDate } from "@/lib/format";
+import { daysSince, formatDate, formatUsd } from "@/lib/format";
 
 /**
  * Props are a component's inputs, like a method's parameters in Java.
@@ -9,6 +9,10 @@ import { formatDate } from "@/lib/format";
 interface DataSourceNoticeProps {
   source: DataSourceKind;
   asOf?: string;
+  /** For a snapshot: the amount prices were checked at. */
+  checkedAmountUsd?: number;
+  /** The amount the visitor is comparing. */
+  sendAmountUsd?: number;
 }
 
 const COPY: Record<DataSourceKind, { title: string; body: string }> = {
@@ -17,8 +21,8 @@ const COPY: Record<DataSourceKind, { title: string; body: string }> = {
     body: "These rates and fees were written by hand to show how the comparison works. They were not collected from any provider and will not match what you are quoted.",
   },
   "verified-snapshot": {
-    title: "Manually verified snapshot",
-    body: "These prices were checked by hand on the date shown. Prices change often; confirm on the provider's site.",
+    title: "Real prices, checked by hand (not live)",
+    body: "We read these rates and fees on each provider's own website, for a transfer paid from a US bank account to a bank account in India. Prices change every day, so today's quote will differ. Always confirm on the provider's site.",
   },
   "live-api": {
     title: "Live quotes",
@@ -26,9 +30,13 @@ const COPY: Record<DataSourceKind, { title: string; body: string }> = {
   },
 };
 
-export function DataSourceNotice({ source, asOf }: DataSourceNoticeProps) {
+export function DataSourceNotice({ source, asOf, checkedAmountUsd, sendAmountUsd }: DataSourceNoticeProps) {
   const copy = COPY[source];
   const isDemo = source === "demo";
+  const differentAmount =
+    checkedAmountUsd !== undefined && sendAmountUsd !== undefined && checkedAmountUsd !== sendAmountUsd;
+  // Hand-checked prices older than 2 days get an explicit warning (see docs/DATA_SOURCING_PLAN.md).
+  const ageDays = source === "verified-snapshot" && asOf ? daysSince(asOf) : 0;
   return (
     <div
       role="note"
@@ -42,13 +50,25 @@ export function DataSourceNotice({ source, asOf }: DataSourceNoticeProps) {
         {asOf && (
           <>
             {" "}
-            {isDemo ? "Dataset prepared" : "As of"} {formatDate(asOf)}.
+            {isDemo ? "Dataset prepared" : "Checked on"} {formatDate(asOf)}.
           </>
         )}{" "}
         <Link href="/methodology#data" className="font-medium underline underline-offset-2">
           About our data
         </Link>
       </p>
+      {ageDays > 2 && (
+        <p className="mt-2">
+          <strong>These prices are {ageDays} days old.</strong> Treat them as a guide to how providers compare, not as
+          today&apos;s quote.
+        </p>
+      )}
+      {differentAmount && (
+        <p className="mt-2">
+          <strong>Note:</strong> prices were checked for {formatUsd(checkedAmountUsd!)}. For {formatUsd(sendAmountUsd!)}{" "}
+          we apply the same rates and fees, but providers often charge differently at other amounts.
+        </p>
+      )}
     </div>
   );
 }

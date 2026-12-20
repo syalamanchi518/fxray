@@ -8,7 +8,7 @@
  /compare page                                    src/app/api/quotes/route.ts
    ComparisonTool (React, "use client")             1. parseAmount()        validate input again
      user types 1000, clicks Compare                2. getPricingSource()   pick the data source
-     fetch("/api/quotes?amount=1000")  ─── HTTP ──► 3. getSnapshot()        demo data today
+     fetch("/api/quotes?amount=1000")  ─── HTTP ──► 3. getSnapshot()        Dec 18 snapshot
                                                     4. buildComparison()    calc.ts math
      receives JSON, stores it in state ◄── JSON ─── 5. return JSON
      React re-draws the table
@@ -55,7 +55,7 @@ The rule that matters most: **all money math lives in `src/lib/calc.ts` as pure 
     │       └── feedback/route.ts POST /api/feedback
     ├── components/
     │   ├── SiteHeader.tsx, SiteFooter.tsx, PageShell.tsx
-    │   ├── DataSourceNotice.tsx  the "demonstration data" label
+    │   ├── DataSourceNotice.tsx  the data-source label (demo / checked by hand / live)
     │   ├── FeedbackForm.tsx
     │   └── compare/              pieces of the comparison page
     │       ├── ComparisonTool.tsx      owns the state, calls the API
@@ -78,7 +78,9 @@ The rule that matters most: **all money math lives in `src/lib/calc.ts` as pure 
             ├── PricingSource.ts       the interface every data source implements
             ├── demoData.ts            the hand-written demo dataset
             ├── demoPricingSource.ts   PricingSource that returns demoData
-            └── index.ts               picks which source the app uses
+            ├── snapshots/2026-12-18.ts real prices checked by hand on Dec 18, 2026
+            ├── verifiedSnapshotSource.ts PricingSource that returns the latest snapshot
+            └── index.ts               picks which source the app uses (snapshot by default)
 ```
 
 ## Routing
@@ -93,10 +95,11 @@ A file that starts with `"use client"` is a **client component**: its code is al
 
 ## The pricing-source seam
 
-`PricingSource` (in `src/lib/pricing/PricingSource.ts`) is an interface with one method, `getSnapshot(corridor)`. Today one class implements it, `demoPricingSource`. Every snapshot carries a `source` field (`"demo"`, `"verified-snapshot"` or `"live-api"`) and an `asOf` timestamp, and the UI label (`DataSourceNotice`) is chosen from that field. So:
+`PricingSource` (in `src/lib/pricing/PricingSource.ts`) is an interface with one method, `getSnapshot(corridor)`. Two objects implement it: `verifiedSnapshotSource` (the default, real prices checked by hand) and `demoPricingSource` (made-up numbers, used when `PRICING_SOURCE=demo`). Every snapshot carries a `source` field (`"demo"`, `"verified-snapshot"` or `"live-api"`) and an `asOf` timestamp, and the UI label (`DataSourceNotice`) is chosen from that field. So:
 
 - Adding real data means writing a new `PricingSource` and changing one line in `pricing/index.ts`. No page or component changes.
 - It is structurally impossible for demo data to be shown with a "live" label, because the label comes from the data itself.
+- Today's market rate comes from `src/lib/marketRate.ts`, which the API route calls alongside the pricing source. It is shown as a separate note and never mixed into the snapshot's markups, because comparing older prices with today's market would make every markup wrong. If the rate service is down, the note is simply left out.
 
 ## Key decisions and trade-offs
 

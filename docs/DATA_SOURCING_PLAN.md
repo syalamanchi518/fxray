@@ -63,7 +63,8 @@ Organizations such as the World Bank publish remittance price surveys (for examp
 
 ## Recommended sequence
 
-1. **Now:** demo data, clearly labeled (done).
-2. **Milestone 3:** licensed or official mid-market reference, plus weekly or daily manual snapshots at fixed amounts.
-3. **In parallel:** contact providers about APIs or partnerships.
-4. **When access is granted:** add `liveApiSource` for those providers; keep verified snapshots for the rest, and label each provider's data source individually.
+1. **Demo data, clearly labeled** (done).
+2. **First verified snapshot** (done, December 18, 2026): `src/lib/pricing/snapshots/2026-12-18.ts`, raw readings in `data/snapshots/`. Reference rate: ECB daily reference rate via the free Frankfurter service, which is also fetched automatically to show today's market rate.
+3. **Next:** a new snapshot every week at a fixed day and time, recording the time of day as well as the date, and checking more than one amount.
+4. **In parallel:** contact providers about APIs or partnerships.
+5. **When access is granted:** add `liveApiSource` for those providers; keep verified snapshots for the rest, and label each provider's data source individually.

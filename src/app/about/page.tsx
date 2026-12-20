@@ -33,9 +33,9 @@ export default function AboutPage() {
 
       <h2>Where the project is today</h2>
       <p>
-        This is an early version. The comparison logic, formulas and interface are complete and tested, but the prices
-        are <strong>demonstration data</strong>, not real quotes. The next step is adding prices from authorized
-        sources with clear timestamps. See the <Link href="/methodology#data">methodology page</Link> for details.
+        This is an early version. The comparison logic, formulas and interface are complete and tested. The prices are a{" "}
+        <strong>snapshot checked by hand</strong> on each provider&apos;s website on a known date, not live quotes. The
+        next steps are checking prices regularly and asking providers for official data access. See the <Link href="/methodology#data">methodology page</Link> for details.
       </p>
 
       <h2>Who builds it</h2>

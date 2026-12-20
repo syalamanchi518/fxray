@@ -20,9 +20,11 @@ export type ProviderCategory = "bank" | "money-transfer-service";
 export type RateType = "standard" | "promo";
 
 /**
- * Where a set of prices came from. Only "demo" exists today.
- * The other two are planned (see docs/DATA_SOURCING_PLAN.md) and the UI
- * already knows how to label them, so nothing will ever be mislabeled as live.
+ * Where a set of prices came from.
+ * - "demo": numbers written by hand to test the logic. Not real.
+ * - "verified-snapshot": real prices read by hand from each provider's own site on a known date.
+ * - "live-api": prices fetched automatically from an authorized source. Not built yet.
+ * The UI labels every result with its kind, so nothing is ever mislabeled as live.
  */
 export type DataSourceKind = "demo" | "verified-snapshot" | "live-api";
 
@@ -82,7 +84,40 @@ export interface PricingSnapshot {
   asOf: string;
   /** Reference mid-market rate (INR per USD) used to measure markups. */
   midMarketRate: number;
+  /** Where that reference rate came from, e.g. "European Central Bank reference rate, Dec 18". */
+  midMarketSource?: string;
   offers: RateOffer[];
+  /**
+   * For a hand-checked snapshot: the amount the prices were checked at.
+   * Results at other amounts reuse the same rate and fee, which may not hold.
+   */
+  checkedAmountUsd?: number;
+  /** Providers with no usable prices in this snapshot, and why. Shown to users, never ranked. */
+  notChecked?: NotCheckedProvider[];
+}
+
+export interface NotCheckedProvider {
+  providerId: ProviderId;
+  reason: string;
+}
+
+/** A not-checked provider, with the name and link the browser needs to display it. */
+export interface NotCheckedEntry extends NotCheckedProvider {
+  providerName: string;
+  officialUrl: string;
+}
+
+/**
+ * Today's market exchange rate, fetched automatically from a free public source.
+ * This is a market reference only. It is NOT any provider's price.
+ */
+export interface MarketReference {
+  /** INR per 1 USD. */
+  rate: number;
+  /** The date the source published this rate for (YYYY-MM-DD). */
+  date: string;
+  sourceName: string;
+  sourceUrl: string;
 }
 
 /** The calculated result for one provider at one amount. */
@@ -144,6 +179,11 @@ export interface ComparisonResponse {
   sourceLabel: string;
   asOf: string;
   midMarketRate: number;
+  midMarketSource?: string;
+  checkedAmountUsd?: number;
+  notChecked: NotCheckedEntry[];
+  /** Today's market rate, or null if it could not be fetched. Filled in by the API route. */
+  marketReference: MarketReference | null;
   standard: RankedQuote[];
   promos: PromoComparison[];
   summary: SavingsSummary;

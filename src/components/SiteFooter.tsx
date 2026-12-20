@@ -12,8 +12,8 @@ export function SiteFooter() {
             Provider names are used only to identify them.
           </p>
           <p>
-            All figures currently shown are demonstration data, not live prices. Always confirm the final amount on
-            the provider&apos;s own website before sending money.
+            Prices shown were checked by hand on the date stated with each comparison. They are not live. Always
+            confirm the final amount on the provider&apos;s own website before sending money.
           </p>
         </div>
         <nav aria-label="Footer">

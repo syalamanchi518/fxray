@@ -27,6 +27,8 @@ import { SortControls } from "./SortControls";
 import { ResultsTable } from "./ResultsTable";
 import { SavingsSummaryCard } from "./SavingsSummaryCard";
 import { PromoSection } from "./PromoSection";
+import { NotCheckedList } from "./NotCheckedList";
+import { MarketReferenceNote } from "./MarketReferenceNote";
 
 type Status = "idle" | "loading" | "ready" | "error";
 
@@ -117,7 +119,15 @@ export function ComparisonTool({ initialAmount }: ComparisonToolProps) {
 
       {data && (
         <div className={`space-y-6 transition-opacity ${status === "loading" ? "opacity-60" : ""}`}>
-          <DataSourceNotice source={data.source} asOf={data.asOf} />
+          <DataSourceNotice
+            source={data.source}
+            asOf={data.asOf}
+            checkedAmountUsd={data.checkedAmountUsd}
+            sendAmountUsd={data.sendAmountUsd}
+          />
+          {data.source !== "demo" && (
+            <MarketReferenceNote reference={data.marketReference} snapshotMidRate={data.midMarketRate} />
+          )}
           <SavingsSummaryCard data={data} />
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <SortControls value={sortBy} onChange={handleSortChange} />
@@ -133,6 +143,7 @@ export function ComparisonTool({ initialAmount }: ComparisonToolProps) {
           </div>
           <ResultsTable quotes={sortedQuotes} sendAmountUsd={data.sendAmountUsd} midMarketRate={data.midMarketRate} />
           {showPromos && <PromoSection promos={data.promos} />}
+          <NotCheckedList entries={data.notChecked} />
         </div>
       )}
     </div>

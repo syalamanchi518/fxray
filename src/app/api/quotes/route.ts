@@ -5,7 +5,7 @@
  * `npm run dev`), never in the visitor's browser. The browser asks for a URL,
  * this function answers with JSON, the browser displays it.
  *
- * Why a server endpoint at all, when demo data could live in the browser?
+ * Why a server endpoint at all, when the prices could live in the browser?
  * Because real pricing will need secret API keys and rate limits, which must
  * never be sent to browsers. Building the endpoint now means the frontend will
  * not change when real data arrives.
@@ -16,6 +16,7 @@ import { NextResponse } from "next/server";
 import { parseAmount } from "@/lib/calc";
 import { buildComparison } from "@/lib/compare";
 import { getPricingSource } from "@/lib/pricing";
+import { fetchMarketReference } from "@/lib/marketRate";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -27,8 +28,12 @@ export async function GET(request: Request) {
   }
 
   try {
-    const snapshot = await getPricingSource().getSnapshot("USD-INR");
-    const comparison = buildComparison(parsed.amountUsd, snapshot);
+    // Load the prices and today's market rate at the same time.
+    const [snapshot, marketReference] = await Promise.all([
+      getPricingSource().getSnapshot("USD-INR"),
+      fetchMarketReference(),
+    ]);
+    const comparison = { ...buildComparison(parsed.amountUsd, snapshot), marketReference };
     return NextResponse.json(comparison, {
       headers: { "Cache-Control": "no-store" },
     });

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Formula, PageShell } from "@/components/PageShell";
 import { MAX_SEND_USD, MIN_SEND_USD } from "@/lib/calc";
 import { DEMO_MID_MARKET_RATE } from "@/lib/pricing/demoData";
+import { LATEST_SNAPSHOT } from "@/lib/pricing/verifiedSnapshotSource";
+import { formatDate, formatRate, formatUsd } from "@/lib/format";
 import { CATEGORY_LABELS, PROVIDER_LIST } from "@/lib/providers";
 
 export const metadata: Metadata = {
@@ -18,21 +20,44 @@ export default function MethodologyPage() {
     >
       <h2 id="data">Where the data comes from</h2>
       <p>
-        <strong>All prices currently on this site are demonstration data.</strong> They were written by hand to test
-        the comparison logic, with different fee structures, limits, promotions and delivery speeds. They were not
-        collected from, provided by, or checked with any provider, and they will not match a real quote. The reference
-        mid-market rate in the demo dataset is {DEMO_MID_MARKET_RATE.toFixed(2)} INR per USD, which is also illustrative.
+        <strong>
+          Prices on this site are a snapshot checked by hand on {formatDate(LATEST_SNAPSHOT.asOf)}. They are not live.
+        </strong>{" "}
+        We opened each provider&apos;s own public website, entered{" "}
+        {formatUsd(LATEST_SNAPSHOT.checkedAmountUsd ?? 1000)}, chose payment from a US bank account and delivery to a
+        bank account in India, and wrote down the rate, fee and delivery time shown. We do not scrape provider
+        websites.
+      </p>
+      <p>Known limits of the current snapshot:</p>
+      <ul>
+        <li>
+          Prices were checked at one amount. At other amounts we reuse the same rate and fee, and the comparison page
+          says so, because providers often price differently at other amounts.
+        </li>
+        <li>Only the date was recorded, not the time of day. Rates can change within a day.</li>
+        <li>Providers whose prices could not be read are listed as not ranked, with the reason, rather than guessed.</li>
+      </ul>
+      <p>
+        <strong>Reference rate.</strong> Markups are measured against the European Central Bank&apos;s USD to INR
+        reference rate for the same day ({formatRate(LATEST_SNAPSHOT.midMarketRate)} INR per USD). We use an
+        independent source on purpose: using one provider&apos;s own &quot;mid-market&quot; rate would give that
+        provider zero markup by definition.
       </p>
       <p>
-        Every comparison is labeled with its data source. When real data is added it will come only from authorized
-        sources: official provider APIs or partnerships, licensed exchange-rate feeds, or prices checked by hand on
-        the provider&apos;s own site and recorded with a timestamp. We do not scrape provider websites.
+        <strong>Market rate now.</strong> The comparison page also shows today&apos;s ECB reference rate, fetched
+        automatically from the free Frankfurter service (no visitor data is sent). It shows how far the market has
+        moved since prices were checked. It is not mixed into the markup math, since comparing older prices with
+        today&apos;s market would make every markup wrong.
+      </p>
+      <p>
+        The site can also run on made-up demonstration data for testing (reference rate{" "}
+        {DEMO_MID_MARKET_RATE.toFixed(2)}); when it does, every result is labeled as demonstration data.
       </p>
 
       <h2>Providers covered</h2>
       <p>
         The comparison includes money transfer services and a bank. All are compared with the same formulas and the
-        same assumptions (bank-funded transfer, bank deposit in India). Their figures here are demonstration data.
+        same assumptions (bank-funded transfer, bank deposit in India).
       </p>
       <ul>
         {PROVIDER_LIST.map((provider) => (
@@ -99,13 +124,16 @@ difference (USD) ~ difference (INR) / mid-market rate`}</Formula>
         receiving, and will be shown separately from estimates.
       </p>
 
-      <h2>Worked example (demo data)</h2>
-      <p>Sending $1,000 with a provider whose demo rate is 87.40 and demo fee is $3.99:</p>
-      <Formula>{`fee              = $3.99
-amount converted = $1,000.00 - $3.99      = $996.01
-INR received     = 996.01 x 87.40         = 87,051.27 INR
-markup           = (88.00 - 87.40) / 88.00 = 0.68%
-total cost       = 1,000 - 87,051.27 / 88.00 = $10.78`}</Formula>
+      <h2>Worked example (December 18, 2026 snapshot)</h2>
+      <p>Sending $1,000 with Ria&apos;s standard offer that day: rate 92.02, fee $0.99, reference rate 92.31.</p>
+      <Formula>{`fee              = $0.99
+amount converted = $1,000.00 - $0.99         = $999.01
+INR received     = 999.01 x 92.02            = 91,928.90 INR
+markup           = (92.31 - 92.02) / 92.31   = 0.31%
+total cost       = 1,000 - 91,928.90 / 92.31 = $4.13`}</Formula>
+      <p>
+        Most of that $4.13 is the rate markup, not the fee. That is why we rank by rupees received rather than by fee.
+      </p>
 
       <h2>Ranking and sorting</h2>
       <ul>

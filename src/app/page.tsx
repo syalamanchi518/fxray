@@ -27,7 +27,7 @@ const STEPS = [
 const PRINCIPLES = [
   {
     title: "Data is labeled honestly",
-    body: "Every result states where its numbers came from and when. Today that is demonstration data, and the site says so on every comparison.",
+    body: "Every result states where its numbers came from and when. Today that is a snapshot of real prices checked by hand on a known date, and the site says so on every comparison.",
   },
   {
     title: "Promotions are kept apart",
@@ -50,13 +50,13 @@ export default function HomePage() {
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-[1.2fr_1fr] md:items-center md:py-24">
           <div>
             <p className="mb-3 inline-flex rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-900">
-              Early preview: demonstration data only
+              Early preview: real prices checked by hand, not live
             </p>
             <h1 className="text-4xl font-semibold tracking-tight text-navy-950 sm:text-5xl">
               Sending money to India? See what actually arrives.
             </h1>
             <p className="mt-4 max-w-xl text-lg text-navy-600">
-              {SITE_TAGLINE} Fees, exchange-rate markups and delivery times for {PROVIDER_LIST.length} providers,
+              {SITE_TAGLINE} Fees, exchange-rate markups and delivery times for up to {PROVIDER_LIST.length} providers,
               including money transfer services and a bank, compared in one place.
             </p>
           </div>

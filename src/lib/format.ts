@@ -41,3 +41,13 @@ export function formatDate(iso: string): string {
     timeZone: "UTC",
   });
 }
+
+/**
+ * Whole days between a date like "2026-12-18" and now, counted in UTC.
+ * Used to warn visitors when hand-checked prices are getting old.
+ */
+export function daysSince(isoDate: string, now: Date = new Date()): number {
+  const then = Date.parse(isoDate.length === 10 ? `${isoDate}T00:00:00Z` : isoDate);
+  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  return Math.max(0, Math.floor((today - then) / 86_400_000));
+}

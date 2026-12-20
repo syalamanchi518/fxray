@@ -38,7 +38,8 @@ export function SavingsSummaryCard({ data }: { data: ComparisonResponse }) {
         </p>
       </div>
       <p className="text-sm text-navy-200 sm:max-w-xs">
-        {summary.bestProviderName} delivers the most and {summary.worstProviderName} the least in this demo dataset.
+        {summary.bestProviderName} delivers the most and {summary.worstProviderName} the least{" "}
+        {data.source === "demo" ? "in this demo dataset" : "among the providers ranked here, using the prices we checked"}.
         Estimate only; your actual quote will differ.
       </p>
     </div>
