@@ -19,11 +19,11 @@ export function buildComparison(sendAmountUsd: number, snapshot: PricingSnapshot
   const promos: PromoComparison[] = [];
   for (const offer of snapshot.offers) {
     if (offer.rateType !== "promo") continue;
-    const standard = standardQuotes.find((q) => q.providerId === offer.providerId);
-    if (!standard) continue; // A promo without a standard offer would have nothing to compare to.
+    // Some providers (Xoom, for example) publish only a promo rate. Show it anyway, with nothing to compare to.
+    const standard = standardQuotes.find((q) => q.providerId === offer.providerId) ?? null;
     const promo = calculateQuote(sendAmountUsd, offer, midMarketRate, PROVIDERS[offer.providerId]);
     const extraInrVsStandard =
-      promo.available && standard.available
+      promo.available && standard?.available
         ? roundTo(promo.inrReceived - standard.inrReceived, 2)
         : 0;
     promos.push({ promo, standard, extraInrVsStandard });
@@ -37,6 +37,7 @@ export function buildComparison(sendAmountUsd: number, snapshot: PricingSnapshot
     asOf: snapshot.asOf,
     midMarketRate,
     midMarketSource: snapshot.midMarketSource,
+    checkedTimeLabel: snapshot.checkedTimeLabel,
     checkedAmountUsd: snapshot.checkedAmountUsd,
     notChecked: (snapshot.notChecked ?? []).map((entry) => ({
       ...entry,

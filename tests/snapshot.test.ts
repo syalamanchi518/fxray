@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildComparison } from "@/lib/compare";
 import { getPricingSource } from "@/lib/pricing";
 import { SNAPSHOT_2026_12_18 } from "@/lib/pricing/snapshots/2026-12-18";
-import { marketMovePercent, parseMarketRate } from "@/lib/marketRate";
+import { isReferenceNewer, marketMovePercent, parseMarketRate } from "@/lib/marketRate";
 import { daysSince } from "@/lib/format";
 
 describe("December 18, 2026 snapshot at $1,000", () => {
@@ -121,5 +121,66 @@ describe("daysSince", () => {
 
   it("never returns a negative age", () => {
     expect(daysSince("2026-12-18", new Date("2026-12-01T00:00:00Z"))).toBe(0);
+  });
+});
+
+import { SNAPSHOT_2026_12_20 } from "@/lib/pricing/snapshots/2026-12-20";
+import { LATEST_SNAPSHOT } from "@/lib/pricing/verifiedSnapshotSource";
+
+describe("December 20, 2026 snapshot at $1,000", () => {
+  const comparison = buildComparison(1000, SNAPSHOT_2026_12_20);
+
+  it("is the snapshot the site shows, with the time of day recorded", () => {
+    expect(LATEST_SNAPSHOT).toBe(SNAPSHOT_2026_12_20);
+    expect(comparison.asOf).toBe("2026-12-20T23:27:00Z");
+    expect(comparison.checkedTimeLabel).toMatch(/6:27.*6:33 pm Eastern/);
+  });
+
+  it("ranks the four providers with full public prices by INR received", () => {
+    // Remitly:       fee 0.00, 1000.00 x 92.03                    = 92,030.00
+    // Ria:           fee 0.99,  999.01 x 92.04                    = 91,948.88
+    // Western Union: fee 0.00, 1000.00 x 91.8867                  = 91,886.70
+    // Wise:          fee 6.86,  993.14 x 92.224                   = 91,591.34
+    expect(comparison.standard.map((q) => [q.providerName, q.inrReceived, q.rank])).toEqual([
+      ["Remitly", 92_030, 1],
+      ["Ria", 91_948.88, 2],
+      ["Western Union", 91_886.7, 3],
+      ["Wise", 91_591.34, 4],
+    ]);
+  });
+
+  it("measures markups against Xe's mid-market rate, 92.3479", () => {
+    // Ria: (92.3479 - 92.04) / 92.3479 = 0.3334%
+    const ria = comparison.standard.find((q) => q.providerId === "ria")!;
+    expect(ria.markupPercent).toBeCloseTo(0.3334, 3);
+  });
+
+  it("shows Xoom's promo-only rate with no standard to compare against", () => {
+    const xoom = comparison.promos.find((p) => p.promo.providerId === "xoom")!;
+    expect(xoom.standard).toBeNull();
+    expect(xoom.promo.inrReceived).toBe(92_111.6);
+    expect(comparison.standard.some((q) => q.providerId === "xoom")).toBe(false);
+  });
+
+  it("compares the other promos with the same provider's standard offer", () => {
+    // WU 92,928.40 - 91,886.70 = 1,041.70; Ria 93,076.80 - 91,948.88 = 1,127.92
+    const extras = Object.fromEntries(comparison.promos.map((p) => [p.promo.providerId, p.extraInrVsStandard]));
+    expect(extras).toMatchObject({ "western-union": 1041.7, wise: 364.29, remitly: 690, ria: 1127.92 });
+  });
+
+  it("lists only Xoom and ICICI as not ranked, with reasons about the provider, not about us", () => {
+    expect(comparison.notChecked.map((e) => e.providerName)).toEqual(["Xoom", "ICICI Money2India"]);
+    for (const entry of comparison.notChecked) {
+      expect(entry.reason).not.toMatch(/did not load|could not/i);
+    }
+  });
+});
+
+describe("isReferenceNewer", () => {
+  it("only allows a 'market moved since' comparison when the reference is not older than the prices", () => {
+    expect(isReferenceNewer("2026-12-18", "2026-12-20T23:27:00Z")).toBe(false); // Friday ECB vs Sunday prices
+    expect(isReferenceNewer("2026-12-20", "2026-12-20T23:27:00Z")).toBe(true);
+    expect(isReferenceNewer("2026-12-22", "2026-12-20T23:27:00Z")).toBe(true);
+    expect(isReferenceNewer("2026-12-18", "2026-12-18")).toBe(true);
   });
 });

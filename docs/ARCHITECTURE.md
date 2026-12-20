@@ -8,7 +8,7 @@
  /compare page                                    src/app/api/quotes/route.ts
    ComparisonTool (React, "use client")             1. parseAmount()        validate input again
      user types 1000, clicks Compare                2. getPricingSource()   pick the data source
-     fetch("/api/quotes?amount=1000")  ─── HTTP ──► 3. getSnapshot()        Dec 18 snapshot
+     fetch("/api/quotes?amount=1000")  ─── HTTP ──► 3. getSnapshot()        latest snapshot
                                                     4. buildComparison()    calc.ts math
      receives JSON, stores it in state ◄── JSON ─── 5. return JSON
      React re-draws the table

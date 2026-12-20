@@ -122,11 +122,16 @@ export function ComparisonTool({ initialAmount }: ComparisonToolProps) {
           <DataSourceNotice
             source={data.source}
             asOf={data.asOf}
+            checkedTimeLabel={data.checkedTimeLabel}
             checkedAmountUsd={data.checkedAmountUsd}
             sendAmountUsd={data.sendAmountUsd}
           />
           {data.source !== "demo" && (
-            <MarketReferenceNote reference={data.marketReference} snapshotMidRate={data.midMarketRate} />
+            <MarketReferenceNote
+              reference={data.marketReference}
+              snapshotMidRate={data.midMarketRate}
+              snapshotAsOf={data.asOf}
+            />
           )}
           <SavingsSummaryCard data={data} />
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">

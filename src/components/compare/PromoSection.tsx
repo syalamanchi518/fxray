@@ -16,7 +16,7 @@ export function PromoSection({ promos }: { promos: PromoComparison[] }) {
       </h2>
       <p className="mt-1 text-sm text-navy-700">
         Introductory offers, usually for new customers only. They are not included in the ranking above. Each one is
-        compared with the same provider&apos;s standard rate.
+        compared with the same provider&apos;s standard rate where one is published.
       </p>
 
       {promos.length === 0 ? (
@@ -45,9 +45,11 @@ export function PromoSection({ promos }: { promos: PromoComparison[] }) {
                   <dd className="text-right font-semibold tabular-nums">{formatInr(promo.inrReceived)}</dd>
                   <dt className="text-navy-500">Vs. standard</dt>
                   <dd className="text-right tabular-nums text-emerald-700">
-                    {standard.available
-                      ? `${extraInrVsStandard >= 0 ? "+" : ""}${formatInr(extraInrVsStandard)}`
-                      : "Standard N/A"}
+                    {standard === null
+                      ? "Regular rate not public"
+                      : standard.available
+                        ? `${extraInrVsStandard >= 0 ? "+" : ""}${formatInr(extraInrVsStandard)}`
+                        : "Standard N/A"}
                   </dd>
                 </dl>
               ) : (

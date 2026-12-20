@@ -9,6 +9,8 @@ import { daysSince, formatDate, formatUsd } from "@/lib/format";
 interface DataSourceNoticeProps {
   source: DataSourceKind;
   asOf?: string;
+  /** For a snapshot: when in the day prices were read. */
+  checkedTimeLabel?: string;
   /** For a snapshot: the amount prices were checked at. */
   checkedAmountUsd?: number;
   /** The amount the visitor is comparing. */
@@ -30,7 +32,13 @@ const COPY: Record<DataSourceKind, { title: string; body: string }> = {
   },
 };
 
-export function DataSourceNotice({ source, asOf, checkedAmountUsd, sendAmountUsd }: DataSourceNoticeProps) {
+export function DataSourceNotice({
+  source,
+  asOf,
+  checkedTimeLabel,
+  checkedAmountUsd,
+  sendAmountUsd,
+}: DataSourceNoticeProps) {
   const copy = COPY[source];
   const isDemo = source === "demo";
   const differentAmount =
@@ -50,7 +58,8 @@ export function DataSourceNotice({ source, asOf, checkedAmountUsd, sendAmountUsd
         {asOf && (
           <>
             {" "}
-            {isDemo ? "Dataset prepared" : "Checked on"} {formatDate(asOf)}.
+            {isDemo ? "Dataset prepared" : "Checked on"} {formatDate(asOf)}
+            {checkedTimeLabel && !isDemo ? `, ${checkedTimeLabel}` : ""}.
           </>
         )}{" "}
         <Link href="/methodology#data" className="font-medium underline underline-offset-2">

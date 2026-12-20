@@ -82,6 +82,8 @@ export interface PricingSnapshot {
   sourceLabel: string;
   /** ISO-8601 timestamp of when the data was prepared or collected. */
   asOf: string;
+  /** For a hand-checked snapshot: when in the day prices were read, e.g. "between 6:27 and 6:33 pm Eastern time". */
+  checkedTimeLabel?: string;
   /** Reference mid-market rate (INR per USD) used to measure markups. */
   midMarketRate: number;
   /** Where that reference rate came from, e.g. "European Central Bank reference rate, Dec 18". */
@@ -156,7 +158,8 @@ export interface RankedQuote extends QuoteResult {
 /** A promo quote shown next to the same provider's standard quote. */
 export interface PromoComparison {
   promo: QuoteResult;
-  standard: QuoteResult;
+  /** The same provider's standard quote, or null if the provider publishes only a promo rate. */
+  standard: QuoteResult | null;
   /** Extra INR the promo gives compared with that provider's standard rate. */
   extraInrVsStandard: number;
 }
@@ -180,6 +183,7 @@ export interface ComparisonResponse {
   asOf: string;
   midMarketRate: number;
   midMarketSource?: string;
+  checkedTimeLabel?: string;
   checkedAmountUsd?: number;
   notChecked: NotCheckedEntry[];
   /** Today's market rate, or null if it could not be fetched. Filled in by the API route. */

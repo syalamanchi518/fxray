@@ -4,7 +4,7 @@
 
 A comparison website for sending money from the United States to India. Enter a US dollar amount and see what a recipient would get from Wise, Remitly, Western Union, Xoom, Ria and ICICI Money2India after fees and exchange-rate markup.
 
-> **Status: MVP showing one hand-checked snapshot of real prices (December 18, 2026).** The rates and fees were read by hand from each provider's own website for a $1,000 bank-to-bank transfer. They are not live, and the site shows their date on every comparison. Western Union, Xoom and ICICI are listed as "not ranked" because their prices could not all be read. The comparison page also shows today's market rate, fetched automatically from the European Central Bank's free reference rates, so visitors can see how far the market has moved since. Set `PRICING_SOURCE=demo` to run on the made-up demonstration data instead.
+> **Status: MVP showing hand-checked snapshots of real prices (latest: December 20, 2026, 6:27 to 6:33 pm Eastern).** The rates and fees were read by hand from each provider's own website for a $1,000 bank-to-bank transfer. They are not live, and the site shows their date and time on every comparison. Xoom and ICICI are listed as "not ranked" because they hide part of their pricing until sign-up or login. The comparison page also shows today's market rate, fetched automatically from the European Central Bank's free reference rates, so visitors can see how far the market has moved since. Set `PRICING_SOURCE=demo` to run on the made-up demonstration data instead.
 
 Built with Next.js (App Router), React, TypeScript and Tailwind CSS. Tests use Vitest. Designed to deploy on Vercel.
 

@@ -34,14 +34,21 @@ export default function MethodologyPage() {
           Prices were checked at one amount. At other amounts we reuse the same rate and fee, and the comparison page
           says so, because providers often price differently at other amounts.
         </li>
-        <li>Only the date was recorded, not the time of day. Rates can change within a day.</li>
-        <li>Providers whose prices could not be read are listed as not ranked, with the reason, rather than guessed.</li>
+        <li>
+          Prices were read one provider at a time, a few minutes apart
+          {LATEST_SNAPSHOT.checkedTimeLabel ? ` (${LATEST_SNAPSHOT.checkedTimeLabel})` : ""}. Rates can change within a
+          day.
+        </li>
+        <li>
+          Providers that hide part of their pricing until you sign up or log in are listed as not ranked, with the
+          reason, rather than guessed.
+        </li>
       </ul>
       <p>
-        <strong>Reference rate.</strong> Markups are measured against the European Central Bank&apos;s USD to INR
-        reference rate for the same day ({formatRate(LATEST_SNAPSHOT.midMarketRate)} INR per USD). We use an
-        independent source on purpose: using one provider&apos;s own &quot;mid-market&quot; rate would give that
-        provider zero markup by definition.
+        <strong>Reference rate.</strong> Markups are measured against an independent mid-market rate read at the
+        same time as the prices: {LATEST_SNAPSHOT.midMarketSource} ({formatRate(LATEST_SNAPSHOT.midMarketRate)} INR
+        per USD). We use an independent source on purpose: using one provider&apos;s own &quot;mid-market&quot; rate
+        would give that provider zero markup by definition.
       </p>
       <p>
         <strong>Market rate now.</strong> The comparison page also shows today&apos;s ECB reference rate, fetched
@@ -124,15 +131,15 @@ difference (USD) ~ difference (INR) / mid-market rate`}</Formula>
         receiving, and will be shown separately from estimates.
       </p>
 
-      <h2>Worked example (December 18, 2026 snapshot)</h2>
-      <p>Sending $1,000 with Ria&apos;s standard offer that day: rate 92.02, fee $0.99, reference rate 92.31.</p>
+      <h2>Worked example (December 20, 2026 snapshot)</h2>
+      <p>Sending $1,000 with Ria&apos;s standard offer that day: rate 92.04, fee $0.99, reference rate 92.3479.</p>
       <Formula>{`fee              = $0.99
-amount converted = $1,000.00 - $0.99         = $999.01
-INR received     = 999.01 x 92.02            = 91,928.90 INR
-markup           = (92.31 - 92.02) / 92.31   = 0.31%
-total cost       = 1,000 - 91,928.90 / 92.31 = $4.13`}</Formula>
+amount converted = $1,000.00 - $0.99           = $999.01
+INR received     = 999.01 x 92.04              = 91,948.88 INR
+markup           = (92.3479 - 92.04) / 92.3479 = 0.33%
+total cost       = 1,000 - 91,948.88 / 92.3479 = $4.32`}</Formula>
       <p>
-        Most of that $4.13 is the rate markup, not the fee. That is why we rank by rupees received rather than by fee.
+        Most of that $4.32 is the rate markup, not the fee. That is why we rank by rupees received rather than by fee.
       </p>
 
       <h2>Ranking and sorting</h2>

@@ -8,18 +8,18 @@ import type { NotCheckedEntry } from "@/lib/types";
 export function NotCheckedList({ entries }: { entries: NotCheckedEntry[] }) {
   if (entries.length === 0) return null;
   return (
-    <section aria-labelledby="not-checked-heading" className="rounded-xl border border-navy-100 p-4">
-      <h2 id="not-checked-heading" className="text-base font-semibold text-navy-900">
-        Not ranked in this snapshot
+    <section aria-labelledby="not-checked-heading" className="text-sm text-navy-600">
+      <h2 id="not-checked-heading" className="font-medium text-navy-800">
+        Also available, not ranked
       </h2>
-      <ul className="mt-2 space-y-2 text-sm text-navy-700">
+      <ul className="mt-1 space-y-1">
         {entries.map((entry) => (
           <li key={entry.providerId}>
             <a
               href={entry.officialUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-navy-900 underline underline-offset-2 hover:text-emerald-700"
+              className="font-medium text-navy-800 underline underline-offset-2 hover:text-emerald-700"
             >
               {entry.providerName}
               <span className="sr-only"> (official website, opens in a new tab)</span>

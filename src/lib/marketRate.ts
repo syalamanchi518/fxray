@@ -53,6 +53,15 @@ export async function fetchMarketReference(): Promise<MarketReference | null> {
 }
 
 /**
+ * True if the market reference was published on or after the day prices were
+ * checked. On weekends the ECB's latest rate can be OLDER than our prices; then
+ * "how far has the market moved since" has no meaning and we must not show it.
+ */
+export function isReferenceNewer(referenceDate: string, snapshotAsOf: string): boolean {
+  return referenceDate >= snapshotAsOf.slice(0, 10);
+}
+
+/**
  * How much the market rate has moved since the snapshot, in percent.
  * Positive = one dollar now buys more rupees than when prices were checked.
  */
