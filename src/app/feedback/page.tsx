@@ -13,8 +13,8 @@ export default function FeedbackPage() {
     >
       <FeedbackForm />
       <p className="mt-8 text-sm">
-        Please do not include bank details, ID numbers or other sensitive information. In this early version, feedback
-        is stored in our server logs only. Details are on the <Link href="/privacy">privacy page</Link>.
+        Please do not include bank details, ID numbers or other sensitive information. Feedback is saved to a private
+        spreadsheet that only the maintainer can open. Details are on the <Link href="/privacy">privacy page</Link>.
       </p>
     </PageShell>
   );

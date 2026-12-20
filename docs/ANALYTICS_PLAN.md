@@ -1,6 +1,8 @@
 # Privacy-conscious analytics plan
 
-**Status: designed, not enabled.** `src/lib/analytics.ts` defines the events and a `track()` function. It sends nothing unless the environment variable `NEXT_PUBLIC_ANALYTICS_ENDPOINT` is set. In development it prints what it would send to the browser console, so you can check it.
+**Status: page-view counting is on; custom events are not.** Vercel Web Analytics counts page views (`src/components/VercelAnalytics.tsx`). Before each page view is sent, `src/lib/analyticsPrivacy.ts` removes everything after "?" in the address, so exact amounts are never recorded, and drops visits marked as the maintainer's own testing. The privacy page describes exactly this.
+
+The custom events below are designed but not enabled. `src/lib/analytics.ts` defines the events and a `track()` function. It sends nothing unless the environment variable `NEXT_PUBLIC_ANALYTICS_ENDPOINT` is set. In development it prints what it would send to the browser console, so you can check it.
 
 ## Principles
 

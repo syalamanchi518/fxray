@@ -1,14 +1,17 @@
 /**
  * BACKEND: POST /api/feedback
  *
- * Validates feedback and records it. In this first version "records" means
- * writing one line to the server log (visible to the maintainer in the
- * terminal running `npm run dev`, or in Vercel's Logs tab). Vercel keeps logs
- * only for a limited time, so the next milestone replaces this with a small
- * database. The feedback page tells visitors exactly this.
+ * Validates feedback and saves it to the maintainer's private Google Sheet
+ * (see src/lib/feedbackDelivery.ts and docs/FEEDBACK_SETUP.md).
+ *
+ * If saving fails, the visitor is told so and can try again. We never answer
+ * "thanks, received" for a message that was not actually saved.
+ * On your own computer, with the sheet not set up, messages are printed in the
+ * terminal running `npm run dev` instead.
  */
 import { NextResponse } from "next/server";
 import { validateFeedback, type FeedbackInput } from "@/lib/feedback";
+import { deliverFeedback, toFeedbackRecord } from "@/lib/feedbackDelivery";
 
 export async function POST(request: Request) {
   let body: FeedbackInput;
@@ -23,17 +26,24 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, errors: result.errors }, { status: 400 });
   }
 
-  // No IP address, browser fingerprint or location is recorded here.
-  console.info(
-    "[feedback]",
-    JSON.stringify({
-      receivedAt: new Date().toISOString(),
-      category: result.value.category,
-      message: result.value.message,
-      replyEmailProvided: result.value.email !== null,
-      email: result.value.email,
-    }),
-  );
+  // No IP address, browser fingerprint or location is recorded.
+  const record = toFeedbackRecord(result.value);
+  const delivery = await deliverFeedback(record, {
+    url: process.env.FEEDBACK_WEBHOOK_URL,
+    secret: process.env.FEEDBACK_WEBHOOK_SECRET,
+  });
 
-  return NextResponse.json({ ok: true });
+  if (delivery === "saved") return NextResponse.json({ ok: true });
+
+  if (delivery === "not-configured" && process.env.NODE_ENV !== "production") {
+    console.info("[feedback] (sheet not set up, printed here instead)", JSON.stringify(record));
+    return NextResponse.json({ ok: true });
+  }
+
+  // 503 = "Service Unavailable". Log the reason for the maintainer, not the message itself.
+  console.error(`[feedback] could not save: ${delivery}`);
+  return NextResponse.json(
+    { ok: false, errors: { form: "Sorry, we could not save your feedback right now. Please try again later." } },
+    { status: 503 },
+  );
 }

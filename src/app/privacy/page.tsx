@@ -11,7 +11,7 @@ export default function PrivacyPage() {
       title="Privacy"
       intro={`${SITE_NAME} is designed to work without knowing who you are. This page explains exactly what is and is not collected.`}
     >
-      <p className="text-sm">Last updated: December 7, 2026</p>
+      <p className="text-sm">Last updated: December 20, 2026</p>
 
       <h2>What we never ask for</h2>
       <ul>
@@ -35,23 +35,32 @@ export default function PrivacyPage() {
       <h2>Feedback</h2>
       <p>
         If you send feedback, we receive your message, the topic you chose, and an email address only if you choose to
-        give one. In this early version, feedback is kept in our hosting provider&apos;s server logs, which only the
-        maintainer can access and which are deleted automatically after a limited period. Please do not include
-        financial or personal details in your message.
+        give one, plus the time it arrived. It is saved to a private Google Sheet that only the maintainer can open,
+        and is used only to improve the site and, if you asked, to reply to you. We do not record your IP address or
+        browser with it. Ask through the form and we will delete your message. Please do not include financial or
+        personal details in your message.
       </p>
 
       <h2>Analytics</h2>
       <p>
-        <strong>Usage analytics are not currently turned on.</strong> When they are, they will follow these rules,
-        and this page will be updated before they start:
+        We use <strong>Vercel Web Analytics</strong> to count visits, so we know whether the site is useful. For each
+        page view it records the page address, the site you came from, an approximate location, and your browser,
+        operating system and device type. According to Vercel, it uses no third-party cookies, does not link you
+        across other websites, and counts visitors with a hash of the request that is discarded after 24 hours. See{" "}
+        <a href="https://vercel.com/docs/analytics/privacy-policy" target="_blank" rel="noopener noreferrer">
+          Vercel&apos;s analytics privacy page
+        </a>{" "}
+        for details.
       </p>
+      <p>Our own rules on top of that:</p>
       <ul>
-        <li>No advertising or cross-site tracking cookies.</li>
-        <li>No exact amounts. Amounts are grouped into ranges such as $1,000 to $2,499.</li>
         <li>
-          Only aggregate counts: visits, comparisons run, outbound clicks to providers and feedback submissions.
+          No amounts. We remove the part of the address after &quot;?&quot; before it is sent, so the amount you
+          compared (for example <code>?amount=1000</code>) is never recorded.
         </li>
-        <li>Testing by the maintainer is labeled separately and never counted as real usage.</li>
+        <li>No advertising, no selling of data, and no cross-site tracking cookies.</li>
+        <li>We look only at totals, such as how many people visited, never at individual visitors.</li>
+        <li>Visits by the maintainer while testing are not sent, so they are never counted as real usage.</li>
       </ul>
 
       <h2>Hosting</h2>

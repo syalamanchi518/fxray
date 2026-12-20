@@ -17,6 +17,7 @@ Built with Next.js (App Router), React, TypeScript and Tailwind CSS. Tests use V
 | [docs/METHODOLOGY.md](docs/METHODOLOGY.md) | Every financial formula, rounding rule and ranking rule. |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Milestones from this MVP to a product with real users. |
 | [docs/DATA_SOURCING_PLAN.md](docs/DATA_SOURCING_PLAN.md) | How to get reliable, authorized pricing data. |
+| [docs/FEEDBACK_SETUP.md](docs/FEEDBACK_SETUP.md) | Connecting the feedback form to a private Google Sheet (needed before sharing the site). |
 | [docs/ANALYTICS_PLAN.md](docs/ANALYTICS_PLAN.md) | Privacy-conscious analytics design: what to measure and how to keep the numbers honest. |
 
 ## Run it on your computer
@@ -60,7 +61,7 @@ Run `npm test`, `npm run typecheck` and `npm run build` before every commit you 
 3. Keep the defaults (Vercel detects Next.js) and click **Deploy**.
 4. Every later `git push` to the main branch deploys automatically. Pull requests get preview URLs.
 
-**Before sharing the site publicly**, finish Milestone 2 in the roadmap: feedback is currently written only to server logs, and Vercel keeps those for a short time on the free plan. Connect a database so no feedback is lost.
+**Before sharing the site publicly**, connect the feedback form to a Google Sheet by following [docs/FEEDBACK_SETUP.md](docs/FEEDBACK_SETUP.md). Until then, the live site tells visitors their feedback could not be saved, rather than losing it.
 
 ## Project rules
 
