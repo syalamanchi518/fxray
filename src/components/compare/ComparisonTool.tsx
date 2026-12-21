@@ -95,7 +95,7 @@ export function ComparisonTool({ initialAmount }: ComparisonToolProps) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-5">
       <AmountForm
         value={amountInput}
         error={inputError}
@@ -118,23 +118,23 @@ export function ComparisonTool({ initialAmount }: ComparisonToolProps) {
       )}
 
       {data && (
-        <div className={`space-y-6 transition-opacity ${status === "loading" ? "opacity-60" : ""}`}>
+        <div className={`space-y-4 transition-opacity sm:space-y-5 ${status === "loading" ? "opacity-60" : ""}`}>
           <DataSourceNotice
             source={data.source}
             asOf={data.asOf}
             checkedTimeLabel={data.checkedTimeLabel}
             checkedAmountUsd={data.checkedAmountUsd}
             sendAmountUsd={data.sendAmountUsd}
-          />
-          {data.source !== "demo" && (
-            <MarketReferenceNote
-              reference={data.marketReference}
-              snapshotMidRate={data.midMarketRate}
-              snapshotAsOf={data.asOf}
-            />
-          )}
-          <SavingsSummaryCard data={data} />
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          >
+            {data.source !== "demo" && (
+              <MarketReferenceNote
+                reference={data.marketReference}
+                snapshotMidRate={data.midMarketRate}
+                snapshotAsOf={data.asOf}
+              />
+            )}
+          </DataSourceNotice>
+          <div className="flex flex-wrap items-end justify-between gap-3">
             <SortControls value={sortBy} onChange={handleSortChange} />
             <label className="flex cursor-pointer items-center gap-2 text-sm text-navy-700">
               <input
@@ -147,6 +147,7 @@ export function ComparisonTool({ initialAmount }: ComparisonToolProps) {
             </label>
           </div>
           <ResultsTable quotes={sortedQuotes} sendAmountUsd={data.sendAmountUsd} midMarketRate={data.midMarketRate} />
+          <SavingsSummaryCard data={data} />
           {showPromos && <PromoSection promos={data.promos} />}
           <NotCheckedList entries={data.notChecked} />
         </div>

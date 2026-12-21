@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import type { DataSourceKind } from "@/lib/types";
 import { daysSince, formatDate, formatUsd } from "@/lib/format";
 
@@ -15,6 +16,8 @@ interface DataSourceNoticeProps {
   checkedAmountUsd?: number;
   /** The amount the visitor is comparing. */
   sendAmountUsd?: number;
+  /** Extra detail shown when the visitor opens "Details" (for example the market rate note). */
+  children?: ReactNode;
 }
 
 const COPY: Record<DataSourceKind, { title: string; body: string }> = {
@@ -32,12 +35,19 @@ const COPY: Record<DataSourceKind, { title: string; body: string }> = {
   },
 };
 
+/**
+ * Says where the prices come from. The essentials (hand-checked, not live, the
+ * date, and any warning) are always visible; the longer explanation folds into
+ * "Details" so the results start higher on the page. Demo data is never folded:
+ * it must be impossible to miss.
+ */
 export function DataSourceNotice({
   source,
   asOf,
   checkedTimeLabel,
   checkedAmountUsd,
   sendAmountUsd,
+  children,
 }: DataSourceNoticeProps) {
   const copy = COPY[source];
   const isDemo = source === "demo";
@@ -45,27 +55,9 @@ export function DataSourceNotice({
     checkedAmountUsd !== undefined && sendAmountUsd !== undefined && checkedAmountUsd !== sendAmountUsd;
   // Hand-checked prices older than 2 days get an explicit warning (see docs/DATA_SOURCING_PLAN.md).
   const ageDays = source === "verified-snapshot" && asOf ? daysSince(asOf) : 0;
-  return (
-    <div
-      role="note"
-      className={`rounded-lg border px-4 py-3 text-sm ${
-        isDemo ? "border-amber-300 bg-amber-50 text-amber-950" : "border-navy-200 bg-navy-50 text-navy-800"
-      }`}
-    >
-      <p className="font-semibold">{copy.title}</p>
-      <p className="mt-1">
-        {copy.body}
-        {asOf && (
-          <>
-            {" "}
-            {isDemo ? "Dataset prepared" : "Checked on"} {formatDate(asOf)}
-            {checkedTimeLabel && !isDemo ? `, ${checkedTimeLabel}` : ""}.
-          </>
-        )}{" "}
-        <Link href="/methodology#data" className="font-medium underline underline-offset-2">
-          About our data
-        </Link>
-      </p>
+
+  const warnings = (
+    <>
       {ageDays > 2 && (
         <p className="mt-2">
           <strong>These prices are {ageDays} days old.</strong> Treat them as a guide to how providers compare, not as
@@ -78,6 +70,50 @@ export function DataSourceNotice({
           we apply the same rates and fees, but providers often charge differently at other amounts.
         </p>
       )}
+    </>
+  );
+
+  if (isDemo) {
+    return (
+      <div role="note" className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+        <p className="font-semibold">{copy.title}</p>
+        <p className="mt-1">
+          {copy.body}
+          {asOf && <> Dataset prepared {formatDate(asOf)}.</>}{" "}
+          <Link href="/methodology#data" className="font-medium underline underline-offset-2">
+            About our data
+          </Link>
+        </p>
+        {warnings}
+      </div>
+    );
+  }
+
+  return (
+    <div role="note" className="rounded-lg border border-navy-200 bg-navy-50 px-4 py-3 text-sm text-navy-800">
+      <p>
+        <span className="font-semibold">{copy.title}.</span>
+        {asOf && (
+          <>
+            {" "}
+            Checked {formatDate(asOf)}
+            {checkedTimeLabel ? `, ${checkedTimeLabel}` : ""}.
+          </>
+        )}
+      </p>
+      {warnings}
+      <details className="group mt-1">
+        <summary className="cursor-pointer font-medium text-navy-700 underline underline-offset-2">Details</summary>
+        <div className="mt-2 space-y-2">
+          <p>
+            {copy.body}{" "}
+            <Link href="/methodology#data" className="font-medium underline underline-offset-2">
+              About our data
+            </Link>
+          </p>
+          {children}
+        </div>
+      </details>
     </div>
   );
 }

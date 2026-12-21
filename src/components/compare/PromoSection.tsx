@@ -2,6 +2,7 @@
 import type { PromoComparison } from "@/lib/types";
 import { formatInr, formatPercent, formatRate, formatUsd } from "@/lib/format";
 import { ProviderLink } from "./ProviderLink";
+import { ProviderBadge } from "./ProviderBadge";
 
 /**
  * Promotions are kept out of the main ranking on purpose: they usually apply
@@ -26,7 +27,10 @@ export function PromoSection({ promos }: { promos: PromoComparison[] }) {
           {promos.map(({ promo, standard, extraInrVsStandard }) => (
             <li key={promo.providerId} className="rounded-lg border border-navy-100 bg-white p-4">
               <div className="flex items-start justify-between gap-3">
-                <h3 className="font-semibold text-navy-900">{promo.providerName}</h3>
+                <div className="flex items-center gap-2">
+                  <ProviderBadge providerId={promo.providerId} />
+                  <h3 className="font-semibold text-navy-900">{promo.providerName}</h3>
+                </div>
                 <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">
                   Promo
                 </span>

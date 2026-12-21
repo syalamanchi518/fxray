@@ -29,10 +29,10 @@ export function SavingsSummaryCard({ data }: { data: ComparisonResponse }) {
   }
 
   return (
-    <div className="grid gap-4 rounded-xl border border-navy-100 bg-navy-950 p-5 text-white sm:grid-cols-[1fr_auto] sm:items-center">
+    <div className="grid gap-2 rounded-xl border border-navy-100 bg-navy-950 px-5 py-4 text-white sm:grid-cols-[1fr_auto] sm:items-center sm:gap-4">
       <div>
         <p className="text-sm text-navy-200">Estimated difference between best and worst option</p>
-        <p className="mt-1 text-2xl font-semibold tabular-nums">
+        <p className="mt-1 text-xl font-semibold tabular-nums sm:text-2xl">
           {formatInr(summary.spreadInr)}
           <span className="ml-2 text-base font-normal text-navy-300">about {formatUsd(summary.spreadUsd)}</span>
         </p>

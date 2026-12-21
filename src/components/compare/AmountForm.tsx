@@ -23,11 +23,11 @@ export function AmountForm({ value, error, loading, onChange, onSubmit }: Amount
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="rounded-xl border border-navy-100 bg-white p-5 shadow-sm">
+    <form onSubmit={handleSubmit} noValidate className="rounded-xl border border-navy-100 bg-white p-4 shadow-sm sm:p-5">
       <label htmlFor="amount" className="block text-sm font-medium text-navy-800">
         You send (USD, fee included)
       </label>
-      <div className="mt-2 flex flex-col gap-3 sm:flex-row">
+      <div className="mt-2 flex gap-2 sm:gap-3">
         <div className="relative flex-1">
           <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-navy-500">$</span>
           <input
@@ -39,7 +39,7 @@ export function AmountForm({ value, error, loading, onChange, onSubmit }: Amount
             onChange={(event) => onChange(event.target.value)}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? "amount-error amount-hint" : "amount-hint"}
-            className={`w-full rounded-lg border bg-white py-3 pl-7 pr-3 text-lg tabular-nums text-navy-900 outline-none transition-colors focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 ${
+            className={`w-full rounded-lg border bg-white py-2.5 pl-7 pr-3 text-lg tabular-nums text-navy-900 outline-none transition-colors focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 ${
               error ? "border-red-400" : "border-navy-200"
             }`}
           />
@@ -47,7 +47,7 @@ export function AmountForm({ value, error, loading, onChange, onSubmit }: Amount
         <button
           type="submit"
           disabled={loading}
-          className="rounded-lg bg-navy-900 px-6 py-3 font-medium text-white transition-colors hover:bg-navy-800 disabled:cursor-wait disabled:opacity-70"
+          className="rounded-lg bg-navy-900 px-4 py-2.5 font-medium sm:px-6 text-white transition-colors hover:bg-navy-800 disabled:cursor-wait disabled:opacity-70"
         >
           {loading ? "Comparing..." : "Compare"}
         </button>

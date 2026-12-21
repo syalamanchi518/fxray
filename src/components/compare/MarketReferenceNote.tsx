@@ -20,7 +20,7 @@ export function MarketReferenceNote({ reference, snapshotMidRate, snapshotAsOf }
   const move = marketMovePercent(snapshotMidRate, reference.rate);
   const direction = move > 0 ? "up" : "down";
   return (
-    <p className="rounded-lg border border-navy-100 bg-white px-4 py-3 text-sm text-navy-700">
+    <p>
       <span className="font-semibold text-navy-900">Market rate now:</span> 1 USD = {formatRate(reference.rate)} INR (
       <a href={reference.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
         {reference.sourceName}

@@ -29,12 +29,12 @@ export default async function ComparePage({ searchParams }: ComparePageProps) {
   const initialAmount = raw && raw.trim() !== "" ? raw : DEFAULT_AMOUNT;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <header className="mb-8 max-w-3xl">
-        <h1 className="text-3xl font-semibold tracking-tight text-navy-900">Compare US to India transfers</h1>
-        <p className="mt-2 text-navy-600">
-          Enter the total you want to spend. We show what the recipient would get with each provider after fees and
-          exchange-rate markup, ranked by rupees received.
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
+      <header className="mb-5 max-w-3xl sm:mb-8">
+        <h1 className="text-2xl font-semibold tracking-tight text-navy-900 sm:text-3xl">Compare US to India transfers</h1>
+        <p className="mt-2 text-sm text-navy-600 sm:text-base">
+          See what your recipient gets with each provider after fees and exchange-rate markup, ranked by rupees
+          received.
         </p>
       </header>
       <ComparisonTool initialAmount={initialAmount} />
