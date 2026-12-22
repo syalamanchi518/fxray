@@ -12,6 +12,7 @@ Each milestone ends with something working, tested and committed. Do not start t
 - [x] Analytics event design (disabled), architecture and data-sourcing documents
 - [x] First hand-checked snapshot of real prices (December 18, 2026) shown by default, with today's ECB market rate alongside
 - [x] Second snapshot (December 20, 2026) with the time of day recorded and Western Union added
+- [x] Third snapshot (December 21, 2026) with MoneyGram added, and new-customer amounts shown beside existing-customer amounts
 
 **Your learning goals:** run the app, read every file in `src/lib`, change a demo number and watch a test fail, then fix the test. Rewrite the About page in your own words.
 

@@ -8,7 +8,7 @@
  */
 
 /** The providers this MVP compares. Adding one means adding it here first. */
-export type ProviderId = "wise" | "remitly" | "western-union" | "xoom" | "ria" | "icici-money2india";
+export type ProviderId = "wise" | "remitly" | "western-union" | "xoom" | "ria" | "moneygram" | "icici-money2india";
 
 /**
  * What kind of company a provider is. Banks and money transfer services are
@@ -72,6 +72,8 @@ export interface RateOffer {
   maxSendUsd: number;
   /** Plain-language conditions, required for promos (e.g. "First transfer only"). */
   conditions?: string;
+  /** True for a discount whose page does not say who qualifies, so we never call it a new-customer rate. */
+  eligibilityUnclear?: boolean;
 }
 
 /** Everything a pricing source returns: the offers plus where and when they came from. */
@@ -94,6 +96,8 @@ export interface PricingSnapshot {
    * Results at other amounts reuse the same rate and fee, which may not hold.
    */
   checkedAmountUsd?: number;
+  /** Extra caveats about specific prices, shown to users under "Details". */
+  notes?: string[];
   /** Providers with no usable prices in this snapshot, and why. Shown to users, never ranked. */
   notChecked?: NotCheckedProvider[];
 }
@@ -144,6 +148,7 @@ export interface QuoteResult {
   available: boolean;
   unavailableReason?: string;
   conditions?: string;
+  eligibilityUnclear?: boolean;
 }
 
 /** A standard quote after ranking: its position and how far it is from the best. */
@@ -185,6 +190,7 @@ export interface ComparisonResponse {
   midMarketSource?: string;
   checkedTimeLabel?: string;
   checkedAmountUsd?: number;
+  notes: string[];
   notChecked: NotCheckedEntry[];
   /** Today's market rate, or null if it could not be fetched. Filled in by the API route. */
   marketReference: MarketReference | null;

@@ -29,6 +29,12 @@ export const PROVIDERS: Record<ProviderId, ProviderInfo> = {
     category: "money-transfer-service",
     officialUrl: "https://www.riamoneytransfer.com/",
   },
+  moneygram: {
+    id: "moneygram",
+    name: "MoneyGram",
+    category: "money-transfer-service",
+    officialUrl: "https://www.moneygram.com/",
+  },
   // ICICI Bank's remittance service. money2india.icicibank.com redirects to this
   // address (Indian banks moved to the ".bank.in" domain); checked December 2026.
   "icici-money2india": {

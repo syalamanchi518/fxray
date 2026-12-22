@@ -4,7 +4,7 @@ This matches the public `/methodology` page and the code in `src/lib/calc.ts`. I
 
 ## Providers
 
-Six providers, each with a `category`: Wise, Remitly, Western Union, Xoom and Ria (money transfer services) and ICICI Money2India (bank). The list lives in `src/lib/providers.ts`. Every provider, bank or not, goes through the same formulas below. Their figures come from the latest hand-checked snapshot (December 20, 2026, at $1,000). Providers that hide part of their pricing until sign-up or login are listed as "not ranked" with the reason, never guessed.
+Seven providers, each with a `category`: Wise, Remitly, Western Union, Xoom, Ria and MoneyGram (money transfer services) and ICICI Money2India (bank). The list lives in `src/lib/providers.ts`. Every provider, bank or not, goes through the same formulas below. Their figures come from the latest hand-checked snapshot (December 21, 2026, at $1,000). Providers that hide part of their pricing until sign-up or login are listed as "not ranked" with the reason, never guessed.
 
 ## Inputs
 

@@ -39,6 +39,7 @@ export function buildComparison(sendAmountUsd: number, snapshot: PricingSnapshot
     midMarketSource: snapshot.midMarketSource,
     checkedTimeLabel: snapshot.checkedTimeLabel,
     checkedAmountUsd: snapshot.checkedAmountUsd,
+    notes: snapshot.notes ?? [],
     notChecked: (snapshot.notChecked ?? []).map((entry) => ({
       ...entry,
       providerName: PROVIDERS[entry.providerId].name,

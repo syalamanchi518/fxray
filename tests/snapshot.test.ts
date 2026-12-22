@@ -130,8 +130,7 @@ import { LATEST_SNAPSHOT } from "@/lib/pricing/verifiedSnapshotSource";
 describe("December 20, 2026 snapshot at $1,000", () => {
   const comparison = buildComparison(1000, SNAPSHOT_2026_12_20);
 
-  it("is the snapshot the site shows, with the time of day recorded", () => {
-    expect(LATEST_SNAPSHOT).toBe(SNAPSHOT_2026_12_20);
+  it("records the time of day", () => {
     expect(comparison.asOf).toBe("2026-12-20T23:27:00Z");
     expect(comparison.checkedTimeLabel).toMatch(/6:27.*6:33 pm Eastern/);
   });
@@ -182,5 +181,45 @@ describe("isReferenceNewer", () => {
     expect(isReferenceNewer("2026-12-20", "2026-12-20T23:27:00Z")).toBe(true);
     expect(isReferenceNewer("2026-12-22", "2026-12-20T23:27:00Z")).toBe(true);
     expect(isReferenceNewer("2026-12-18", "2026-12-18")).toBe(true);
+  });
+});
+
+import { SNAPSHOT_2026_12_21 } from "@/lib/pricing/snapshots/2026-12-21";
+
+describe("December 21, 2026 snapshot at $1,000", () => {
+  const comparison = buildComparison(1000, SNAPSHOT_2026_12_21);
+
+  it("is the snapshot the site shows", () => {
+    expect(LATEST_SNAPSHOT).toBe(SNAPSHOT_2026_12_21);
+  });
+
+  it("ranks five providers, including MoneyGram, by what existing customers get", () => {
+    // Remitly 1000 x 92.09; Ria 999.01 x 92.102; WU 1000 x 91.9095;
+    // MoneyGram 998.01 x 92.00; Wise 993.14 x 92.3639
+    expect(comparison.standard.map((q) => [q.providerName, q.inrReceived, q.rank])).toEqual([
+      ["Remitly", 92_090, 1],
+      ["Ria", 92_010.82, 2],
+      ["Western Union", 91_909.5, 3],
+      ["MoneyGram", 91_816.92, 4],
+      ["Wise", 91_730.28, 5],
+    ]);
+  });
+
+  it("gives the new-customer amounts the providers' own pages showed", () => {
+    const promo = Object.fromEntries(comparison.promos.map((p) => [p.promo.providerId, p.promo.inrReceived]));
+    expect(promo.moneygram).toBe(93_224);
+    expect(promo.remitly).toBe(92_790);
+    expect(promo.wise).toBe(92_095.12);
+    // Ria's page showed 93,127.85: its rate has more decimals than it displays.
+    expect(Math.abs(promo.ria - 93_127.85)).toBeLessThan(0.1);
+  });
+
+  it("flags only Western Union's discount as having unclear eligibility", () => {
+    const unclear = comparison.promos.filter((p) => p.promo.eligibilityUnclear).map((p) => p.promo.providerId);
+    expect(unclear).toEqual(["western-union"]);
+  });
+
+  it("tells users MoneyGram's payment method is not stated", () => {
+    expect(comparison.notes.join(" ")).toMatch(/MoneyGram.*payment method/);
   });
 });

@@ -13,10 +13,10 @@ export function PromoSection({ promos }: { promos: PromoComparison[] }) {
   return (
     <section aria-labelledby="promo-heading" className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-5">
       <h2 id="promo-heading" className="text-lg font-semibold text-navy-900">
-        First-transfer promotions
+        Promotions
       </h2>
       <p className="mt-1 text-sm text-navy-700">
-        Introductory offers, usually for new customers only. They are not included in the ranking above. Each one is
+        Mostly first-transfer offers for new customers. They are not included in the ranking above. Each one is
         compared with the same provider&apos;s standard rate where one is published.
       </p>
 

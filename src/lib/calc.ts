@@ -185,6 +185,7 @@ export function calculateQuote(
     markupPercent: calculateMarkupPercent(offer.exchangeRate, midMarketRate),
     delivery: offer.delivery,
     conditions: offer.conditions,
+    eligibilityUnclear: offer.eligibilityUnclear,
     feeUsd: 0,
     amountConvertedUsd: 0,
     inrReceived: 0,

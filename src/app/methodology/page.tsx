@@ -43,6 +43,9 @@ export default function MethodologyPage() {
           Providers that hide part of their pricing until you sign up or log in are listed as not ranked, with the
           reason, rather than guessed.
         </li>
+        {(LATEST_SNAPSHOT.notes ?? []).map((note) => (
+          <li key={note}>{note}</li>
+        ))}
       </ul>
       <p>
         <strong>Reference rate.</strong> Markups are measured against an independent mid-market rate read at the
@@ -164,8 +167,9 @@ total cost       = 1,000 - 91,948.88 / 92.3479 = $4.32`}</Formula>
 
       <h2>Promotions</h2>
       <p>
-        Introductory offers, such as better rates for a first transfer, are kept out of the ranking and shown in a
-        separate section beside the same provider&apos;s standard rate. Most people qualify for a promotion once, so
+        Introductory offers, such as better rates for a first transfer, are kept out of the ranking. The
+        results show what a new customer would get next to what an existing customer gets, and the conditions are listed
+        under &quot;Show promotion details&quot;. If a provider does not say who qualifies for a discount, we say so. Most people qualify for a promotion once, so
         ranking by it would overstate how good a provider is for regular transfers. A promotion is shown as not
         available when the amount is outside its limit.
       </p>

@@ -126,6 +126,9 @@ export function ComparisonTool({ initialAmount }: ComparisonToolProps) {
             checkedAmountUsd={data.checkedAmountUsd}
             sendAmountUsd={data.sendAmountUsd}
           >
+            {data.notes.map((note) => (
+              <p key={note}>{note}</p>
+            ))}
             {data.source !== "demo" && (
               <MarketReferenceNote
                 reference={data.marketReference}
@@ -143,10 +146,15 @@ export function ComparisonTool({ initialAmount }: ComparisonToolProps) {
                 checked={showPromos}
                 onChange={(event) => setShowPromos(event.target.checked)}
               />
-              Show first-transfer promotions
+              Show promotion details
             </label>
           </div>
-          <ResultsTable quotes={sortedQuotes} sendAmountUsd={data.sendAmountUsd} midMarketRate={data.midMarketRate} />
+          <ResultsTable
+            quotes={sortedQuotes}
+            promos={data.promos}
+            sendAmountUsd={data.sendAmountUsd}
+            midMarketRate={data.midMarketRate}
+          />
           <SavingsSummaryCard data={data} />
           {showPromos && <PromoSection promos={data.promos} />}
           <NotCheckedList entries={data.notChecked} />

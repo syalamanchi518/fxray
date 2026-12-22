@@ -24,8 +24,8 @@ export function ProviderLink({ href, providerId, providerName, rateType, rank }:
       onClick={() => track({ name: "outbound_click", providerId, rateType, rank })}
       className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-navy-200 px-3 py-1.5 text-sm font-medium text-navy-800 transition-colors hover:border-emerald-600 hover:text-emerald-700"
     >
-      Visit {providerName}
-      <span className="sr-only">(official website, opens in a new tab)</span>
+      Visit
+      <span className="sr-only">{providerName} (official website, opens in a new tab)</span>
       <svg aria-hidden="true" viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.5">
         <path d="M6 3h7v7M13 3 4 12" />
       </svg>
