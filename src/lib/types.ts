@@ -8,7 +8,7 @@
  */
 
 /** The providers this MVP compares. Adding one means adding it here first. */
-export type ProviderId = "wise" | "remitly" | "western-union" | "xoom" | "ria" | "moneygram" | "icici-money2india";
+export type ProviderId = "wise" | "remitly" | "western-union" | "xoom" | "ria" | "moneygram" | "crobo" | "icici-money2india";
 
 /**
  * What kind of company a provider is. Banks and money transfer services are
@@ -58,6 +58,8 @@ export interface DeliveryEstimate {
   maxHours: number;
   /** Human-readable text, for example "Within 1 business day". */
   label: string;
+  /** A short extra line, such as a quicker way to pay: "Under 1 hour by debit card ($7.99 fee)". */
+  note?: string;
 }
 
 /** The raw pricing inputs for one provider + one rate type. */
@@ -179,6 +181,25 @@ export interface SavingsSummary {
   availableCount: number;
 }
 
+/** One provider named in the "Top picks" box, with the amount its customer gets. */
+export interface TopPick {
+  providerNames: string[];
+  inrReceived: number;
+}
+
+/**
+ * Winners by three plain rules. Deliberately not one "best overall" score:
+ * how much speed is worth in rupees depends on the person sending.
+ */
+export interface TopPicks {
+  /** Most rupees at regular prices. */
+  existing: TopPick | null;
+  /** Most rupees from an offer whose page says who qualifies. */
+  newCustomer: TopPick | null;
+  /** Fastest among providers whose public page states a delivery time. */
+  fastest: (TopPick & { deliveryLabel: string; inrBehindBest: number }) | null;
+}
+
 /** What the /api/quotes endpoint sends back to the browser. */
 export interface ComparisonResponse {
   sendAmountUsd: number;
@@ -196,6 +217,7 @@ export interface ComparisonResponse {
   marketReference: MarketReference | null;
   standard: RankedQuote[];
   promos: PromoComparison[];
+  topPicks: TopPicks;
   summary: SavingsSummary;
 }
 

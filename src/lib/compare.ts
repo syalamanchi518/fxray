@@ -2,7 +2,7 @@
  * Puts the pieces from calc.ts together into one full comparison.
  * The API route calls `buildComparison` and sends the result to the browser.
  */
-import { calculateQuote, rankQuotes, roundTo, summarizeSavings } from "./calc";
+import { calculateQuote, rankQuotes, roundTo, selectTopPicks, summarizeSavings } from "./calc";
 import { PROVIDERS } from "./providers";
 import type { ComparisonResponse, PricingSnapshot, PromoComparison, QuoteResult } from "./types";
 
@@ -29,6 +29,8 @@ export function buildComparison(sendAmountUsd: number, snapshot: PricingSnapshot
     promos.push({ promo, standard, extraInrVsStandard });
   }
 
+  const standard = rankQuotes(standardQuotes);
+
   return {
     sendAmountUsd,
     corridor: snapshot.corridor,
@@ -47,8 +49,9 @@ export function buildComparison(sendAmountUsd: number, snapshot: PricingSnapshot
     })),
     // The API route adds today's market rate; building a comparison never needs the network.
     marketReference: null,
-    standard: rankQuotes(standardQuotes),
+    standard,
     promos,
+    topPicks: selectTopPicks(standard, promos),
     summary: summarizeSavings(standardQuotes, midMarketRate),
   };
 }

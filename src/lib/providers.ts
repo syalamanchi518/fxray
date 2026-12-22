@@ -35,6 +35,8 @@ export const PROVIDERS: Record<ProviderId, ProviderInfo> = {
     category: "money-transfer-service",
     officialUrl: "https://www.moneygram.com/",
   },
+  // Crobo is an app run by GetBit Technologies; its terms say regulated partners move the money.
+  crobo: { id: "crobo", name: "Crobo", category: "money-transfer-service", officialUrl: "https://www.crobo.money/" },
   // ICICI Bank's remittance service. money2india.icicibank.com redirects to this
   // address (Indian banks moved to the ".bank.in" domain); checked December 2026.
   "icici-money2india": {

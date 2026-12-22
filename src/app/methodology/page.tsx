@@ -162,6 +162,12 @@ total cost       = 1,000 - 91,948.88 / 92.3479 = $4.32`}</Formula>
           <strong>Ties.</strong> Providers delivering the same amount to the paisa share a rank (shown as T1, T2...),
           and the next rank is skipped. Ties are ordered by lower fee, then faster delivery, then name.
         </li>
+        <li>
+          <strong>Top picks</strong> name a winner for three separate questions: most money for an existing customer, most
+          money for a new customer, and the fastest delivery time a provider states. We do not combine them into one
+          &quot;best overall&quot; score, because how much speed is worth depends on you. A provider that gives no delivery
+          time cannot be the fastest pick, and a discount that does not say who qualifies cannot be the new-customer pick.
+        </li>
         <li>Providers that cannot send the amount (outside their limits, or fee too large) are listed last.</li>
       </ul>
 
@@ -180,7 +186,9 @@ total cost       = 1,000 - 91,948.88 / 92.3479 = $4.32`}</Formula>
         <li>Payout method (bank deposit, cash pickup, UPI) can change both price and speed. We assume bank deposit.</li>
         <li>Some providers vary prices by customer, state or transfer history.</li>
         <li>Your bank, or the recipient&apos;s bank, may charge additional fees we cannot see.</li>
-        <li>Delivery times are typical estimates and can be delayed by compliance checks and bank holidays.</li>
+        <li>
+          Delivery times are each provider&apos;s own estimates and can be delayed by compliance checks and bank holidays.
+        </li>
         <li>
           Amounts from ${MIN_SEND_USD} to ${MAX_SEND_USD.toLocaleString("en-US")} are supported in this version.
         </li>

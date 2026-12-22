@@ -189,10 +189,6 @@ import { SNAPSHOT_2026_12_21 } from "@/lib/pricing/snapshots/2026-12-21";
 describe("December 21, 2026 snapshot at $1,000", () => {
   const comparison = buildComparison(1000, SNAPSHOT_2026_12_21);
 
-  it("is the snapshot the site shows", () => {
-    expect(LATEST_SNAPSHOT).toBe(SNAPSHOT_2026_12_21);
-  });
-
   it("ranks five providers, including MoneyGram, by what existing customers get", () => {
     // Remitly 1000 x 92.09; Ria 999.01 x 92.102; WU 1000 x 91.9095;
     // MoneyGram 998.01 x 92.00; Wise 993.14 x 92.3639
@@ -221,5 +217,87 @@ describe("December 21, 2026 snapshot at $1,000", () => {
 
   it("tells users MoneyGram's payment method is not stated", () => {
     expect(comparison.notes.join(" ")).toMatch(/MoneyGram.*payment method/);
+  });
+});
+
+import { SNAPSHOT_2026_12_22 } from "@/lib/pricing/snapshots/2026-12-22";
+
+describe("December 22, 2026 snapshot at $1,000", () => {
+  const comparison = buildComparison(1000, SNAPSHOT_2026_12_22);
+
+  it("is the snapshot the site shows", () => {
+    expect(LATEST_SNAPSHOT).toBe(SNAPSHOT_2026_12_22);
+  });
+
+  it("ranks six providers, including Crobo, by what existing customers get", () => {
+    // Crobo 1000 x 92.75; Remitly 1000 x 92.41; Ria 999.01 x 92.42;
+    // WU 1000 x 92.2704; MoneyGram 998.01 x 92.44; Wise 993.14 x 92.7914
+    expect(comparison.standard.map((q) => [q.providerName, q.inrReceived, q.rank])).toEqual([
+      ["Crobo", 92_750, 1],
+      ["Remitly", 92_410, 2],
+      ["Ria", 92_328.5, 3],
+      ["Western Union", 92_270.4, 4],
+      ["MoneyGram", 92_256.04, 5],
+      ["Wise", 92_154.85, 6],
+    ]);
+  });
+
+  it("gives the new-customer amounts the providers' own pages showed", () => {
+    const promo = Object.fromEntries(comparison.promos.map((p) => [p.promo.providerId, p.promo.inrReceived]));
+    expect(promo.moneygram).toBe(93_578.5);
+    expect(promo.crobo).toBe(93_250);
+    expect(promo.remitly).toBe(93_100);
+    expect(promo.wise).toBe(92_521.38);
+    // Pages round: Ria showed 93,484.88, Western Union 93,317, Xoom 92,586.
+    expect(Math.abs(promo.ria - 93_484.88)).toBeLessThan(0.1);
+    expect(Math.abs(promo["western-union"] - 93_317)).toBeLessThan(1);
+    expect(Math.abs(promo.xoom - 92_586)).toBeLessThan(1);
+  });
+
+  it("names a top pick for each rule", () => {
+    expect(comparison.topPicks).toEqual({
+      existing: { providerNames: ["Crobo"], inrReceived: 92_750 },
+      newCustomer: { providerNames: ["MoneyGram"], inrReceived: 93_578.5 },
+      fastest: {
+        providerNames: ["Wise"],
+        inrReceived: 92_154.85,
+        deliveryLabel: "Same day, often in seconds",
+        inrBehindBest: 595.15,
+      },
+    });
+  });
+
+  it("tells users what Crobo's page leaves out", () => {
+    expect(comparison.notes.join(" ")).toMatch(/Crobo.*previously.*how fast/);
+  });
+});
+
+describe("top picks rules", () => {
+  const base = SNAPSHOT_2026_12_22;
+  const only = (keep: (o: (typeof base.offers)[number]) => boolean) =>
+    buildComparison(1000, { ...base, offers: base.offers.filter(keep) }).topPicks;
+
+  it("never picks a provider with no stated time as fastest", () => {
+    expect(only((o) => o.providerId === "crobo" || o.providerId === "remitly").fastest).toBeNull();
+  });
+
+  it("never picks a discount whose page does not say who qualifies", () => {
+    expect(only((o) => o.providerId === "western-union").newCustomer).toBeNull();
+  });
+
+  it("names every provider in a tie for the most money", () => {
+    const offers = base.offers
+      .filter((o) => o.rateType === "standard" && (o.providerId === "crobo" || o.providerId === "remitly"))
+      .map((o) => ({ ...o, exchangeRate: 92.5 }));
+    expect(buildComparison(1000, { ...base, offers }).topPicks.existing?.providerNames).toEqual(["Crobo", "Remitly"]);
+  });
+
+  it("skips offers that do not cover the amount", () => {
+    const picks = buildComparison(7000, {
+      ...base,
+      offers: base.offers.filter((o) => o.providerId === "remitly"),
+    }).topPicks;
+    expect(picks.newCustomer).toBeNull();
+    expect(picks.existing?.providerNames).toEqual(["Remitly"]);
   });
 });

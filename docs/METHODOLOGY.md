@@ -4,7 +4,7 @@ This matches the public `/methodology` page and the code in `src/lib/calc.ts`. I
 
 ## Providers
 
-Seven providers, each with a `category`: Wise, Remitly, Western Union, Xoom, Ria and MoneyGram (money transfer services) and ICICI Money2India (bank). The list lives in `src/lib/providers.ts`. Every provider, bank or not, goes through the same formulas below. Their figures come from the latest hand-checked snapshot (December 21, 2026, at $1,000). Providers that hide part of their pricing until sign-up or login are listed as "not ranked" with the reason, never guessed.
+Eight providers, each with a `category`: Wise, Remitly, Western Union, Xoom, Ria, MoneyGram and Crobo (money transfer services) and ICICI Money2India (bank). The list lives in `src/lib/providers.ts`. Every provider, bank or not, goes through the same formulas below. Their figures come from the latest hand-checked snapshot (December 21, 2026, at $1,000). Providers that hide part of their pricing until sign-up or login are listed as "not ranked" with the reason, never guessed.
 
 ## Inputs
 
@@ -64,6 +64,7 @@ cost = 1000 - 87,051.27/88  = 1000 - 989.219 = 10.78 USD
 ## Ranking and sorting
 
 - **Default ranking:** most INR received among available standard offers. For a fixed `A`, this is identical to ranking by lowest total cost.
+- **Top picks:** three separate winners (`selectTopPicks`): most INR at regular prices, most INR from a new-customer offer with stated eligibility, and fastest stated delivery time. No combined "best overall" score, because the value of speed depends on the sender.
 - **Ties:** equal INR to the paisa share a rank with the next rank skipped (1, 1, 3), shown as "T1". Order within a tie: lower fee, then faster delivery, then name A to Z.
 - **Sort by fee:** lowest upfront fee, then most INR, then speed, then name.
 - **Sort by speed:** smallest `maxHours`, then smallest `minHours`, then most INR, then name.

@@ -12,12 +12,14 @@
 import type {
   DeliveryEstimate,
   FeeRule,
+  PromoComparison,
   ProviderInfo,
   QuoteResult,
   RankedQuote,
   RateOffer,
   SavingsSummary,
   SortKey,
+  TopPicks,
 } from "./types";
 
 /** Smallest and largest amounts the comparison accepts. */
@@ -310,5 +312,37 @@ export function summarizeSavings(quotes: QuoteResult[], midMarketRate: number): 
     spreadInr,
     spreadUsd: roundTo(spreadInr / midMarketRate, 2),
     availableCount: available.length,
+  };
+}
+
+/** Delivery times that a provider does not state are stored as this many hours, so they sort last. */
+export const DELIVERY_NOT_STATED_HOURS = 9999;
+
+/**
+ * Pick the winners shown above the results. The rules are simple on purpose, so
+ * anyone can check them against the table:
+ *   existing:    most INR at regular prices (ties name every winner)
+ *   newCustomer: most INR from a new-customer offer; discounts with unclear eligibility are skipped
+ *   fastest:     shortest stated delivery time paying by bank; "Not shown" never wins
+ */
+export function selectTopPicks(standard: RankedQuote[], promos: PromoComparison[]): TopPicks {
+  const winners = standard.filter((q) => q.available && q.rank === 1);
+  const offers = promos.map((p) => p.promo).filter((q) => q.available && !q.eligibilityUnclear);
+  const bestOffer = sortQuotes(offers, "inr")[0];
+  const timed = standard.filter((q) => q.available && q.delivery.maxHours < DELIVERY_NOT_STATED_HOURS);
+  const fastest = sortQuotes(timed, "speed")[0];
+  return {
+    existing: winners.length
+      ? { providerNames: winners.map((q) => q.providerName), inrReceived: winners[0].inrReceived }
+      : null,
+    newCustomer: bestOffer ? { providerNames: [bestOffer.providerName], inrReceived: bestOffer.inrReceived } : null,
+    fastest: fastest
+      ? {
+          providerNames: [fastest.providerName],
+          inrReceived: fastest.inrReceived,
+          deliveryLabel: fastest.delivery.label,
+          inrBehindBest: fastest.inrBehindBest,
+        }
+      : null,
   };
 }

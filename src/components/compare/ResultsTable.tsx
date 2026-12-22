@@ -1,13 +1,15 @@
 "use client";
-import type { PromoComparison, RankedQuote } from "@/lib/types";
+import type { PromoComparison, RankedQuote, TopPicks as Picks } from "@/lib/types";
 import { formatInr, formatPercent, formatRate, formatUsd } from "@/lib/format";
 import { CATEGORY_LABELS } from "@/lib/providers";
 import { ProviderLink } from "./ProviderLink";
 import { ProviderBadge } from "./ProviderBadge";
+import { TopPicks } from "./TopPicks";
 
 interface ResultsTableProps {
   quotes: RankedQuote[];
   promos: PromoComparison[];
+  picks: Picks;
   sendAmountUsd: number;
   midMarketRate: number;
 }
@@ -57,24 +59,15 @@ function NewCustomerAmount({ comparison }: { comparison: PromoComparison | undef
   );
 }
 
-/** One line naming the top provider for each kind of customer. */
-function BestLine({ quotes, promos }: { quotes: RankedQuote[]; promos: PromoComparison[] }) {
-  const best = quotes.filter((q) => q.rank === 1).map((q) => q.providerName);
-  const bestNew = promos
-    .map((p) => p.promo)
-    .filter((q) => q.available && !q.eligibilityUnclear)
-    .sort((a, b) => b.inrReceived - a.inrReceived)[0];
-  if (best.length === 0) return null;
+/** The provider's own delivery estimate, plus a short note such as a quicker way to pay. */
+function Delivery({ quote }: { quote: RankedQuote }) {
   return (
-    <p className="mb-3 text-sm text-navy-700">
-      Most for existing customers: <strong className="text-navy-900">{best.join(", ")}</strong>.
-      {bestNew && (
-        <>
-          {" "}
-          Most for new customers: <strong className="text-navy-900">{bestNew.providerName}</strong>.
-        </>
+    <>
+      {quote.delivery.label}
+      {quote.delivery.note && (
+        <span className="block text-xs text-navy-500">{quote.delivery.note}</span>
       )}
-    </p>
+    </>
   );
 }
 
@@ -83,14 +76,14 @@ function BestLine({ quotes, promos }: { quotes: RankedQuote[]; promos: PromoComp
  * stacked cards on phones, where seven columns would not fit.
  * `hidden md:block` = hidden by default, shown from the "md" breakpoint (768px) up.
  */
-export function ResultsTable({ quotes, promos, sendAmountUsd, midMarketRate }: ResultsTableProps) {
+export function ResultsTable({ quotes, promos, picks, sendAmountUsd, midMarketRate }: ResultsTableProps) {
   const promoFor = (quote: RankedQuote) => promos.find((p) => p.promo.providerId === quote.providerId);
   return (
     <section aria-labelledby="results-heading">
-      <h2 id="results-heading" className="mb-1 text-lg font-semibold text-navy-900">
+      <h2 id="results-heading" className="mb-2 text-lg font-semibold text-navy-900">
         What {formatUsd(sendAmountUsd)} becomes in India
       </h2>
-      <BestLine quotes={quotes} promos={promos} />
+      <TopPicks picks={picks} />
 
       {/* Desktop table */}
       <div className="hidden overflow-x-auto rounded-xl border border-navy-100 md:block">
@@ -106,7 +99,7 @@ export function ResultsTable({ quotes, promos, sendAmountUsd, midMarketRate }: R
               <th scope="col" className="px-3 py-3 text-right font-medium">Exchange rate</th>
               <th scope="col" className="px-3 py-3 text-right font-medium">Fee</th>
               <th scope="col" className="px-3 py-3 text-right font-medium">Rate markup</th>
-              <th scope="col" className="px-3 py-3 font-medium">Delivery</th>
+              <th scope="col" className="px-3 py-3 font-medium">Delivery time</th>
               <th scope="col" className="px-3 py-3 text-right font-medium">Existing customer</th>
               <th scope="col" className="px-3 py-3 text-right font-medium">New customer</th>
               <th scope="col" className="px-3 py-3 font-medium"><span className="sr-only">Official site</span></th>
@@ -131,7 +124,7 @@ export function ResultsTable({ quotes, promos, sendAmountUsd, midMarketRate }: R
                 <td className="px-3 py-3 text-right tabular-nums">{formatRate(quote.exchangeRate)}</td>
                 <td className="px-3 py-3 text-right tabular-nums">{quote.available ? formatUsd(quote.feeUsd) : "N/A"}</td>
                 <td className="px-3 py-3 text-right tabular-nums">{formatPercent(quote.markupPercent)}</td>
-                <td className="px-3 py-3">{quote.delivery.label}</td>
+                <td className="px-3 py-3"><Delivery quote={quote} /></td>
                 <td className="px-3 py-3 text-right">
                   <div className="text-base font-semibold tabular-nums text-navy-900">
                     {quote.available ? formatInr(quote.inrReceived) : "N/A"}
@@ -192,7 +185,7 @@ export function ResultsTable({ quotes, promos, sendAmountUsd, midMarketRate }: R
               <div className="text-right"><NewCustomerAmount comparison={promoFor(quote)} /></div>
             </div>
             <div className="mt-2 flex items-center justify-between gap-3">
-              <p className="text-xs text-navy-500">Delivery: {quote.delivery.label}</p>
+              <p className="text-sm text-navy-800"><span className="text-navy-500">Arrives:</span> <Delivery quote={quote} /></p>
               <ProviderLink
                 href={quote.officialUrl}
                 providerId={quote.providerId}
@@ -208,7 +201,8 @@ export function ResultsTable({ quotes, promos, sendAmountUsd, midMarketRate }: R
       <p className="mt-3 text-xs text-navy-500">
         Ranked by what existing customers get. Rate, fee and markup are the regular ones; new-customer amounts use
         first-transfer offers. Rate markup compares each rate with a mid-market reference of {formatRate(midMarketRate)} INR per USD.
-        Delivery times assume a bank-funded transfer to an Indian bank account.
+        Delivery times are each provider&apos;s own estimate for paying from a bank account; &quot;Not shown&quot; means its
+        public page gives none. Rates can differ if you pay by card.
       </p>
     </section>
   );

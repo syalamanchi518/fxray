@@ -153,6 +153,7 @@ export function ComparisonTool({ initialAmount }: ComparisonToolProps) {
           <ResultsTable
             quotes={sortedQuotes}
             promos={data.promos}
+            picks={data.topPicks}
             sendAmountUsd={data.sendAmountUsd}
             midMarketRate={data.midMarketRate}
           />
