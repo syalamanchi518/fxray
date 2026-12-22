@@ -11,7 +11,7 @@ export default function PrivacyPage() {
       title="Privacy"
       intro={`${SITE_NAME} is designed to work without knowing who you are. This page explains exactly what is and is not collected.`}
     >
-      <p className="text-sm">Last updated: December 20, 2026</p>
+      <p className="text-sm">Last updated: December 21, 2026</p>
 
       <h2>What we never ask for</h2>
       <ul>
@@ -39,6 +39,10 @@ export default function PrivacyPage() {
         and is used only to improve the site and, if you asked, to reply to you. We do not record your IP address or
         browser with it. Ask through the form and we will delete your message. Please do not include financial or
         personal details in your message.
+      </p>
+      <p>
+        If you tap an answer to &quot;Was this helpful?&quot; on the compare page, we save only your answer and the
+        time to the same private sheet. We do not save the amount you compared or anything about who answered.
       </p>
 
       <h2>Analytics</h2>

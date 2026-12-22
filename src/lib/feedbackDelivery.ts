@@ -9,7 +9,7 @@
  *   FEEDBACK_WEBHOOK_URL     the web app address
  *   FEEDBACK_WEBHOOK_SECRET  any long random text, also pasted into the script
  */
-import type { CleanFeedback } from "./feedback";
+import type { CleanFeedback, FeedbackCategory } from "./feedback";
 
 export interface FeedbackRecord {
   receivedAt: string;
@@ -27,7 +27,10 @@ export function sheetSafe(text: string): string {
   return /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
 }
 
-export function toFeedbackRecord(feedback: CleanFeedback, now: Date = new Date()): FeedbackRecord {
+export function toFeedbackRecord(
+  feedback: Omit<CleanFeedback, "category"> & { category: FeedbackCategory | "quick-answer" },
+  now: Date = new Date(),
+): FeedbackRecord {
   return {
     receivedAt: now.toISOString(),
     category: sheetSafe(feedback.category),

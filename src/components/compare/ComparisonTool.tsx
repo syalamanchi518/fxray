@@ -27,6 +27,7 @@ import { SortControls } from "./SortControls";
 import { ResultsTable } from "./ResultsTable";
 import { SavingsSummaryCard } from "./SavingsSummaryCard";
 import { PromoSection } from "./PromoSection";
+import { QuickQuestion } from "./QuickQuestion";
 import { NotCheckedList } from "./NotCheckedList";
 import { MarketReferenceNote } from "./MarketReferenceNote";
 
@@ -156,6 +157,7 @@ export function ComparisonTool({ initialAmount }: ComparisonToolProps) {
             midMarketRate={data.midMarketRate}
           />
           <SavingsSummaryCard data={data} />
+          <QuickQuestion />
           {showPromos && <PromoSection promos={data.promos} />}
           <NotCheckedList entries={data.notChecked} />
         </div>

@@ -72,6 +72,7 @@ Open your live site's feedback page and send a test message. A new row should ap
 
 ## Notes
 
+- The one-tap "Was this helpful?" question on the compare page saves to the same tab, with the topic `quick-answer`. Taps from localhost or from a browser marked with `?internal=1` say "(maintainer testing)"; leave those out when you count answers.
 - If you edit the script later, use **Deploy > Manage deployments > Edit > New version**, or the changes will not go live.
 - On your own computer (`npm run dev`) with no variables set, messages are printed in the terminal instead.
 - Messages starting with `=`, `+`, `-` or `@` get an apostrophe in front before saving, so the Sheet never runs them as formulas.

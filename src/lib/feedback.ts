@@ -56,3 +56,16 @@ export function validateFeedback(input: FeedbackInput): FeedbackValidation {
   if (Object.keys(errors).length > 0) return { ok: false, errors };
   return { ok: true, value: { category, message, email: email === "" ? null : email } };
 }
+
+/** The one-tap "Was this helpful?" question on the compare page. */
+export type QuickAnswer = "yes" | "no";
+
+/**
+ * Turn a one-tap answer into the row text for the Sheet, or null if it is not
+ * one of the two allowed answers. Only fixed text is ever saved.
+ */
+export function quickAnswerText(input: { answer?: unknown; testing?: unknown }): string | null {
+  if (input.answer !== "yes" && input.answer !== "no") return null;
+  const text = input.answer === "yes" ? "Helpful: yes" : "Helpful: not really";
+  return input.testing === true ? `${text} (maintainer testing)` : text;
+}

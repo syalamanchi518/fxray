@@ -1,5 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
-import { validateFeedback } from "@/lib/feedback";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { POST } from "@/app/api/feedback/route";
+import { quickAnswerText, validateFeedback } from "@/lib/feedback";
 import { amountBucket } from "@/lib/analytics";
 import { deliverFeedback, sheetSafe, toFeedbackRecord } from "@/lib/feedbackDelivery";
 import { prepareAnalyticsEvent, scrubAnalyticsUrl } from "@/lib/analyticsPrivacy";
@@ -27,6 +28,62 @@ describe("validateFeedback", () => {
 
   it("rejects submissions where the hidden honeypot field is filled in", () => {
     expect(validateFeedback({ ...valid, website: "http://spam.example" }).ok).toBe(false);
+  });
+});
+
+describe("one-tap answer", () => {
+  it("saves only fixed text for the two allowed answers", () => {
+    expect(quickAnswerText({ answer: "yes" })).toBe("Helpful: yes");
+    expect(quickAnswerText({ answer: "no", testing: false })).toBe("Helpful: not really");
+  });
+
+  it("labels the maintainer's own taps", () => {
+    expect(quickAnswerText({ answer: "yes", testing: true })).toBe("Helpful: yes (maintainer testing)");
+  });
+
+  it("rejects anything else", () => {
+    for (const answer of ["maybe", "=IMPORTXML(1)", "", null, true, undefined]) {
+      expect(quickAnswerText({ answer })).toBeNull();
+    }
+  });
+});
+
+describe("POST /api/feedback", () => {
+  const post = (body: unknown) =>
+    POST(new Request("http://localhost/api/feedback", { method: "POST", body: JSON.stringify(body) }));
+
+  beforeEach(() => {
+    vi.stubEnv("FEEDBACK_WEBHOOK_URL", "https://script.example/exec");
+    vi.stubEnv("FEEDBACK_WEBHOOK_SECRET", "test-only");
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("saves a one-tap answer without the amount or an email", async () => {
+    const f = vi.fn(async (_url: string, _init: RequestInit) => new Response(JSON.stringify({ ok: true })));
+    vi.stubGlobal("fetch", f);
+    expect((await post({ answer: "no", amount: 1000 })).status).toBe(200);
+    const row = JSON.parse(String(f.mock.calls[0][1].body));
+    expect(row).toMatchObject({ category: "quick-answer", message: "Helpful: not really", email: "" });
+    expect(Object.keys(row).sort()).toEqual(["category", "email", "message", "receivedAt", "secret"]);
+  });
+
+  it("never says saved when the sheet refused it", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ ok: false }))));
+    expect((await post({ answer: "yes" })).status).toBe(503);
+  });
+
+  it("rejects bad answers and still checks written messages", async () => {
+    const f = vi.fn();
+    vi.stubGlobal("fetch", f);
+    expect((await post({ answer: "maybe" })).status).toBe(400);
+    expect((await post(null)).status).toBe(400);
+    expect((await post({ category: "accuracy", message: "short" })).status).toBe(400);
+    expect(f).not.toHaveBeenCalled();
   });
 });
 
