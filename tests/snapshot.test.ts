@@ -227,10 +227,6 @@ import { SNAPSHOT_2026_12_22 } from "@/lib/pricing/snapshots/2026-12-22";
 describe("December 22, 2026 snapshot at $1,000", () => {
   const comparison = buildComparison(1000, SNAPSHOT_2026_12_22);
 
-  it("is the snapshot the site shows", () => {
-    expect(LATEST_SNAPSHOT).toBe(SNAPSHOT_2026_12_22);
-  });
-
   it("ranks six providers, including Crobo, by what existing customers get", () => {
     // Crobo 1000 x 92.75; Remitly 1000 x 92.41; Ria 999.01 x 92.42;
     // WU 1000 x 92.2704; MoneyGram 998.01 x 92.44; Wise 993.14 x 92.7914
@@ -329,5 +325,47 @@ describe("sort order and its explanation", () => {
     expect(describeSort(standard, "inr")).toBeNull();
     const noTie = standard.filter((q) => q.providerId === "wise" || q.providerId === "ria");
     expect(describeSort(sortQuotes(noTie, "fee"), "fee")).toMatch(/^Lowest fee first/);
+  });
+});
+
+import { SNAPSHOT_2026_12_24 } from "@/lib/pricing/snapshots/2026-12-24";
+
+describe("December 24, 2026 snapshot at $1,000", () => {
+  const comparison = buildComparison(1000, SNAPSHOT_2026_12_24);
+
+  it("is the snapshot the site shows", () => {
+    expect(LATEST_SNAPSHOT).toBe(SNAPSHOT_2026_12_24);
+  });
+
+  it("ranks six providers by what existing customers get", () => {
+    // Crobo 1000 x 92.88; Remitly 1000 x 92.56; Ria 999.01 x 92.57;
+    // WU 1000 x 92.4458; MoneyGram 998.01 x 92.58; Wise 993.14 x 92.8602
+    expect(comparison.standard.map((q) => [q.providerName, q.inrReceived])).toEqual([
+      ["Crobo", 92_880],
+      ["Remitly", 92_560],
+      ["Ria", 92_478.36],
+      ["Western Union", 92_445.8],
+      ["MoneyGram", 92_395.77],
+      ["Wise", 92_223.18],
+    ]);
+  });
+
+  it("gives the new-customer amounts the providers' own pages showed", () => {
+    const promo = Object.fromEntries(comparison.promos.map((p) => [p.promo.providerId, p.promo.inrReceived]));
+    expect(promo.moneygram).toBe(93_730.8);
+    expect(promo.ria).toBe(93_637.9);
+    expect(promo.crobo).toBe(93_380);
+    expect(promo.remitly).toBe(93_250);
+    expect(promo.wise).toBe(92_589.98);
+    // These two pages round to whole rupees.
+    expect(Math.abs(promo["western-union"] - 93_494)).toBeLessThan(1);
+    expect(Math.abs(promo.xoom - 92_731)).toBeLessThan(1);
+  });
+
+  it("names Crobo, MoneyGram and Wise as top picks", () => {
+    const { existing, newCustomer, fastest } = comparison.topPicks;
+    expect(existing?.providerNames).toEqual(["Crobo"]);
+    expect(newCustomer?.providerNames).toEqual(["MoneyGram"]);
+    expect(fastest?.providerNames).toEqual(["Wise"]);
   });
 });

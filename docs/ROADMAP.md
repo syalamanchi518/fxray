@@ -14,6 +14,7 @@ Each milestone ends with something working, tested and committed. Do not start t
 - [x] Second snapshot (December 20, 2026) with the time of day recorded and Western Union added
 - [x] Third snapshot (December 21, 2026) with MoneyGram added, and new-customer amounts shown beside existing-customer amounts
 - [x] Fourth snapshot (December 22, 2026) with Crobo added, faster-by-card delivery notes, and a top picks box
+- [x] Fifth snapshot (December 24, 2026): same eight providers, same order, rates up slightly
 
 **Your learning goals:** run the app, read every file in `src/lib`, change a demo number and watch a test fail, then fix the test. Rewrite the About page in your own words.
 
