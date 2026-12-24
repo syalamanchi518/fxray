@@ -220,6 +220,8 @@ describe("December 21, 2026 snapshot at $1,000", () => {
   });
 });
 
+import { describeSort, sortQuotes } from "@/lib/calc";
+import type { SortKey } from "@/lib/types";
 import { SNAPSHOT_2026_12_22 } from "@/lib/pricing/snapshots/2026-12-22";
 
 describe("December 22, 2026 snapshot at $1,000", () => {
@@ -278,18 +280,22 @@ describe("top picks rules", () => {
     buildComparison(1000, { ...base, offers: base.offers.filter(keep) }).topPicks;
 
   it("never picks a provider with no stated time as fastest", () => {
-    expect(only((o) => o.providerId === "crobo" || o.providerId === "remitly").fastest).toBeNull();
+    expect(only((o) => o.providerId === "crobo").fastest).toBeNull();
   });
 
   it("never picks a discount whose page does not say who qualifies", () => {
-    expect(only((o) => o.providerId === "western-union").newCustomer).toBeNull();
+    const offers = base.offers
+      .filter((o) => o.providerId === "western-union")
+      .map((o) => ({ ...o, eligibilityUnclear: o.rateType === "promo" }));
+    expect(buildComparison(1000, { ...base, offers }).topPicks.newCustomer).toBeNull();
   });
 
   it("names every provider in a tie for the most money", () => {
     const offers = base.offers
       .filter((o) => o.rateType === "standard" && (o.providerId === "crobo" || o.providerId === "remitly"))
       .map((o) => ({ ...o, exchangeRate: 92.5 }));
-    expect(buildComparison(1000, { ...base, offers }).topPicks.existing?.providerNames).toEqual(["Crobo", "Remitly"]);
+    // Equal money and fee, so the one with a stated delivery time is listed first.
+    expect(buildComparison(1000, { ...base, offers }).topPicks.existing?.providerNames).toEqual(["Remitly", "Crobo"]);
   });
 
   it("skips offers that do not cover the amount", () => {
@@ -299,5 +305,29 @@ describe("top picks rules", () => {
     }).topPicks;
     expect(picks.newCustomer).toBeNull();
     expect(picks.existing?.providerNames).toEqual(["Remitly"]);
+  });
+});
+
+describe("sort order and its explanation", () => {
+  const { standard } = buildComparison(1000, SNAPSHOT_2026_12_22);
+  const names = (key: SortKey) => sortQuotes(standard, key).map((q) => q.providerName);
+
+  it("moves Western Union ahead of Ria when sorting by fee", () => {
+    expect(names("inr")).toEqual(["Crobo", "Remitly", "Ria", "Western Union", "MoneyGram", "Wise"]);
+    expect(names("fee")).toEqual(["Crobo", "Remitly", "Western Union", "Ria", "MoneyGram", "Wise"]);
+  });
+
+  it("sorts by stated delivery time, with open-ended and unconfirmed times last", () => {
+    expect(names("speed")).toEqual(["Wise", "Western Union", "Ria", "Remitly", "MoneyGram", "Crobo"]);
+  });
+
+  it("names the providers that tie on fee, and says nothing for the default order", () => {
+    expect(describeSort(sortQuotes(standard, "fee"), "fee")).toMatch(
+      /^Crobo, Remitly and Western Union tie for the lowest fee \(\$0\.00\)/,
+    );
+    expect(describeSort(sortQuotes(standard, "speed"), "speed")).toMatch(/^Fastest first/);
+    expect(describeSort(standard, "inr")).toBeNull();
+    const noTie = standard.filter((q) => q.providerId === "wise" || q.providerId === "ria");
+    expect(describeSort(sortQuotes(noTie, "fee"), "fee")).toMatch(/^Lowest fee first/);
   });
 });

@@ -17,8 +17,8 @@
  *   3. The server replies with JSON (a ComparisonResponse).
  *   4. We store it in state; React re-draws the results.
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { parseAmount, sortQuotes } from "@/lib/calc";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { describeSort, parseAmount, sortQuotes } from "@/lib/calc";
 import { amountBucket, track } from "@/lib/analytics";
 import type { ComparisonResponse, SortKey } from "@/lib/types";
 import { DataSourceNotice } from "@/components/DataSourceNotice";
@@ -28,7 +28,6 @@ import { ResultsTable } from "./ResultsTable";
 import { SavingsSummaryCard } from "./SavingsSummaryCard";
 import { PromoSection } from "./PromoSection";
 import { QuickQuestion } from "./QuickQuestion";
-import { NotCheckedList } from "./NotCheckedList";
 import { MarketReferenceNote } from "./MarketReferenceNote";
 
 type Status = "idle" | "loading" | "ready" | "error";
@@ -45,6 +44,8 @@ export function ComparisonTool({ initialAmount }: ComparisonToolProps) {
   const [data, setData] = useState<ComparisonResponse | null>(null);
   const [sortBy, setSortBy] = useState<SortKey>("inr");
   const [showPromos, setShowPromos] = useState(false);
+  // A ref points at a real element on the page, here so we can scroll to it.
+  const promoRef = useRef<HTMLDivElement>(null);
 
   const runComparison = useCallback(
     async (rawAmount: string) => {
@@ -86,6 +87,15 @@ export function ComparisonTool({ initialAmount }: ComparisonToolProps) {
     runComparison(initialAmount);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // The details open far below the checkbox, so take the visitor there.
+  // Moving focus too means keyboard and screen reader users land in the same place.
+  useEffect(() => {
+    if (!showPromos || !promoRef.current) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    promoRef.current.focus({ preventScroll: true });
+    promoRef.current.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  }, [showPromos]);
 
   // useMemo re-sorts only when the data or the sort choice changes.
   const sortedQuotes = useMemo(() => (data ? sortQuotes(data.standard, sortBy) : []), [data, sortBy]);
@@ -154,13 +164,18 @@ export function ComparisonTool({ initialAmount }: ComparisonToolProps) {
             quotes={sortedQuotes}
             promos={data.promos}
             picks={data.topPicks}
+            unranked={data.notChecked}
+            sortNote={describeSort(sortedQuotes, sortBy)}
             sendAmountUsd={data.sendAmountUsd}
             midMarketRate={data.midMarketRate}
           />
           <SavingsSummaryCard data={data} />
           <QuickQuestion />
-          {showPromos && <PromoSection promos={data.promos} />}
-          <NotCheckedList entries={data.notChecked} />
+          {showPromos && (
+            <div ref={promoRef} tabIndex={-1} className="scroll-mt-20 outline-none">
+              <PromoSection promos={data.promos} />
+            </div>
+          )}
         </div>
       )}
     </div>

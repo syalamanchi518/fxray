@@ -11,9 +11,9 @@ import type { Metadata } from "next";
 import { ComparisonTool } from "@/components/compare/ComparisonTool";
 
 export const metadata: Metadata = {
-  title: "Compare providers",
+  title: "Compare US to India Money Transfers",
   description:
-    "Compare Wise, Remitly, Western Union, Xoom, Ria, MoneyGram and ICICI Money2India for sending US dollars to India (prices checked by hand on a known date, not live).",
+    "Compare Wise, Remitly, Western Union, Xoom, Ria, MoneyGram, Crobo and ICICI Money2India for sending US dollars to India (prices checked by hand on a known date, not live).",
 };
 
 const DEFAULT_AMOUNT = "1000";
@@ -31,7 +31,7 @@ export default async function ComparePage({ searchParams }: ComparePageProps) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
       <header className="mb-5 max-w-3xl sm:mb-8">
-        <h1 className="text-2xl font-semibold tracking-tight text-navy-900 sm:text-3xl">Compare US to India transfers</h1>
+        <h1 className="text-xl font-semibold tracking-tight text-navy-900 sm:text-3xl">Compare US to India Money Transfers</h1>
         <p className="mt-2 text-sm text-navy-600 sm:text-base">
           See what your recipient gets with each provider after fees and exchange-rate markup, ranked by rupees
           received.

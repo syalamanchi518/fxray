@@ -1,5 +1,5 @@
 "use client";
-import type { PromoComparison, RankedQuote, TopPicks as Picks } from "@/lib/types";
+import type { NotCheckedEntry, PromoComparison, RankedQuote, TopPicks as Picks } from "@/lib/types";
 import { formatInr, formatPercent, formatRate, formatUsd } from "@/lib/format";
 import { CATEGORY_LABELS } from "@/lib/providers";
 import { ProviderLink } from "./ProviderLink";
@@ -10,6 +10,10 @@ interface ResultsTableProps {
   quotes: RankedQuote[];
   promos: PromoComparison[];
   picks: Picks;
+  /** Providers we list but cannot rank, shown at the bottom so nobody wonders where they went. */
+  unranked: NotCheckedEntry[];
+  /** Explains the current order when it is not the default one. */
+  sortNote: string | null;
   sendAmountUsd: number;
   midMarketRate: number;
 }
@@ -48,13 +52,15 @@ function BehindBest({ quote }: { quote: RankedQuote }) {
  */
 function NewCustomerAmount({ comparison }: { comparison: PromoComparison | undefined }) {
   if (!comparison) return <span className="text-xs text-navy-500">No offer shown</span>;
-  const { promo, extraInrVsStandard } = comparison;
+  const { promo, standard, extraInrVsStandard } = comparison;
   if (!promo.available) return <span className="text-xs text-navy-500">Not at this amount</span>;
   return (
     <>
       <span className="font-semibold tabular-nums text-navy-900">{formatInr(promo.inrReceived)}</span>
-      <span className="block text-xs text-emerald-700">+{formatInr(extraInrVsStandard)}</span>
-      {promo.eligibilityUnclear && <span className="block text-xs text-navy-500">Who qualifies not stated</span>}
+      {standard?.available && (
+        <span className="block text-xs text-emerald-700">+{formatInr(extraInrVsStandard)}</span>
+      )}
+      {promo.eligibilityUnclear && <span className="block text-xs text-navy-500">Check if you qualify</span>}
     </>
   );
 }
@@ -76,14 +82,17 @@ function Delivery({ quote }: { quote: RankedQuote }) {
  * stacked cards on phones, where seven columns would not fit.
  * `hidden md:block` = hidden by default, shown from the "md" breakpoint (768px) up.
  */
-export function ResultsTable({ quotes, promos, picks, sendAmountUsd, midMarketRate }: ResultsTableProps) {
-  const promoFor = (quote: RankedQuote) => promos.find((p) => p.promo.providerId === quote.providerId);
+export function ResultsTable({ quotes, promos, picks, unranked, sortNote, sendAmountUsd, midMarketRate }: ResultsTableProps) {
+  const promoFor = (entry: { providerId: string }) => promos.find((p) => p.promo.providerId === entry.providerId);
   return (
     <section aria-labelledby="results-heading">
       <h2 id="results-heading" className="mb-2 text-lg font-semibold text-navy-900">
         What {formatUsd(sendAmountUsd)} becomes in India
       </h2>
       <TopPicks picks={picks} />
+      <p aria-live="polite" className={sortNote ? "mb-3 text-sm text-navy-700" : "sr-only"}>
+        {sortNote}
+      </p>
 
       {/* Desktop table */}
       <div className="hidden overflow-x-auto rounded-xl border border-navy-100 md:block">
@@ -143,6 +152,28 @@ export function ResultsTable({ quotes, promos, picks, sendAmountUsd, midMarketRa
                 </td>
               </tr>
             ))}
+            {unranked.map((entry) => (
+              <tr key={entry.providerId} className="bg-navy-50/40">
+                <td className="px-3 py-3 text-xs text-navy-500">Not ranked</td>
+                <th scope="row" className="whitespace-nowrap px-3 py-3 font-semibold text-navy-900">
+                  <div className="flex items-center gap-3">
+                    <ProviderBadge providerId={entry.providerId} />
+                    {entry.providerName}
+                  </div>
+                </th>
+                <td colSpan={5} className="px-3 py-3 text-xs text-navy-600">{entry.reason}</td>
+                <td className="px-3 py-3 text-right"><NewCustomerAmount comparison={promoFor(entry)} /></td>
+                <td className="px-3 py-3 text-right">
+                  <ProviderLink
+                    href={entry.officialUrl}
+                    providerId={entry.providerId}
+                    providerName={entry.providerName}
+                    rateType={promoFor(entry) ? "promo" : "standard"}
+                    rank={0}
+                  />
+                </td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
@@ -196,13 +227,40 @@ export function ResultsTable({ quotes, promos, picks, sendAmountUsd, midMarketRa
             </div>
           </li>
         ))}
+        {unranked.map((entry) => (
+          <li key={entry.providerId} className="rounded-xl border border-navy-100 bg-navy-50/40 p-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <ProviderBadge providerId={entry.providerId} />
+                <h3 className="font-semibold leading-tight text-navy-900">{entry.providerName}</h3>
+              </div>
+              <span className="text-xs text-navy-500">Not ranked</span>
+            </div>
+            {promoFor(entry) && (
+              <div className="mt-2 flex items-start justify-between gap-3 rounded-lg bg-emerald-50 px-3 py-1.5 text-sm">
+                <span className="text-navy-700">New customer gets</span>
+                <div className="text-right"><NewCustomerAmount comparison={promoFor(entry)} /></div>
+              </div>
+            )}
+            <div className="mt-2 flex items-center justify-between gap-3">
+              <p className="text-xs text-navy-600">{entry.reason}</p>
+              <ProviderLink
+                href={entry.officialUrl}
+                providerId={entry.providerId}
+                providerName={entry.providerName}
+                rateType={promoFor(entry) ? "promo" : "standard"}
+                rank={0}
+              />
+            </div>
+          </li>
+        ))}
       </ul>
 
       <p className="mt-3 text-xs text-navy-500">
         Ranked by what existing customers get. Rate, fee and markup are the regular ones; new-customer amounts use
         first-transfer offers. Rate markup compares each rate with a mid-market reference of {formatRate(midMarketRate)} INR per USD.
-        Delivery times are each provider&apos;s own estimate for paying from a bank account; &quot;Not shown&quot; means its
-        public page gives none. Rates can differ if you pay by card.
+        Delivery times are each provider&apos;s own estimate for paying from a bank account, not a guarantee.
+        Your bank, weekends and holidays can change them. Rates can differ if you pay by card.
       </p>
     </section>
   );

@@ -315,6 +315,25 @@ export function summarizeSavings(quotes: QuoteResult[], midMarketRate: number): 
   };
 }
 
+/**
+ * One sentence explaining the current order, or null for the default order.
+ * Needed because several providers charge the same fee: sorting by fee then
+ * looks almost the same as sorting by rupees, which testers took for a bug.
+ */
+export function describeSort(sorted: QuoteResult[], sortBy: SortKey): string | null {
+  const available = sorted.filter((q) => q.available);
+  if (sortBy === "inr" || available.length === 0) return null;
+  const rankNote = "Rank numbers still show who delivers the most rupees.";
+  if (sortBy === "speed") {
+    return `Fastest first, paying from a bank account. Providers without a confirmed time are last. ${rankNote}`;
+  }
+  const lowest = toCents(available[0].feeUsd);
+  const tied = available.filter((q) => toCents(q.feeUsd) === lowest).map((q) => q.providerName);
+  if (tied.length === 1) return `Lowest fee first. ${rankNote}`;
+  const names = `${tied.slice(0, -1).join(", ")} and ${tied[tied.length - 1]}`;
+  return `${names} tie for the lowest fee ($${(lowest / 100).toFixed(2)}), so they are ordered by rupees received. ${rankNote}`;
+}
+
 /** Delivery times that a provider does not state are stored as this many hours, so they sort last. */
 export const DELIVERY_NOT_STATED_HOURS = 9999;
 
@@ -323,7 +342,7 @@ export const DELIVERY_NOT_STATED_HOURS = 9999;
  * anyone can check them against the table:
  *   existing:    most INR at regular prices (ties name every winner)
  *   newCustomer: most INR from a new-customer offer; discounts with unclear eligibility are skipped
- *   fastest:     shortest stated delivery time paying by bank; "Not shown" never wins
+ *   fastest:     shortest stated delivery time paying by bank; an unconfirmed time never wins
  */
 export function selectTopPicks(standard: RankedQuote[], promos: PromoComparison[]): TopPicks {
   const winners = standard.filter((q) => q.available && q.rank === 1);
