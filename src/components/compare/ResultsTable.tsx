@@ -261,6 +261,7 @@ export function ResultsTable({ quotes, promos, picks, unranked, sortNote, sendAm
         first-transfer offers. Rate markup compares each rate with a mid-market reference of {formatRate(midMarketRate)} INR per USD.
         Delivery times are each provider&apos;s own estimate for paying from a bank account, not a guarantee.
         Your bank, weekends and holidays can change them. Rates can differ if you pay by card.
+        Rates are rounded to 2 decimals here; totals use the full rate.
       </p>
     </section>
   );

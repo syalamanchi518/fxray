@@ -328,6 +328,7 @@ describe("sort order and its explanation", () => {
   });
 });
 
+import { formatRate } from "@/lib/format";
 import { SNAPSHOT_2026_12_24 } from "@/lib/pricing/snapshots/2026-12-24";
 
 describe("December 24, 2026 snapshot at $1,000", () => {
@@ -367,5 +368,13 @@ describe("December 24, 2026 snapshot at $1,000", () => {
     expect(existing?.providerNames).toEqual(["Crobo"]);
     expect(newCustomer?.providerNames).toEqual(["MoneyGram"]);
     expect(fastest?.providerNames).toEqual(["Wise"]);
+  });
+});
+
+describe("rate display", () => {
+  it("rounds rates to 2 decimals on screen without changing the total", () => {
+    const wu = buildComparison(1000, SNAPSHOT_2026_12_24).standard.find((q) => q.providerId === "western-union")!;
+    expect(formatRate(wu.exchangeRate)).toBe("92.45");
+    expect(wu.inrReceived).toBe(92_445.8); // the rounded rate would give 92,450
   });
 });

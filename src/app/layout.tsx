@@ -11,7 +11,7 @@ import { VercelAnalytics } from "@/components/VercelAnalytics";
 import { SITE_NAME, SITE_TAGLINE } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: { default: `Compare US to India Money Transfers | ${SITE_NAME}`, template: `%s | ${SITE_NAME}` },
+  title: { default: `${SITE_NAME}: Compare US to India Money Transfers`, template: `%s | ${SITE_NAME}` },
   description: `${SITE_TAGLINE} Compare exchange rates, fees, markups and delivery times. Prices are checked by hand on a known date, not live.`,
 };
 

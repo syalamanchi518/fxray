@@ -4,7 +4,7 @@ import { Formula, PageShell } from "@/components/PageShell";
 import { MAX_SEND_USD, MIN_SEND_USD } from "@/lib/calc";
 import { DEMO_MID_MARKET_RATE } from "@/lib/pricing/demoData";
 import { LATEST_SNAPSHOT } from "@/lib/pricing/verifiedSnapshotSource";
-import { formatDate, formatRate, formatUsd } from "@/lib/format";
+import { formatDate, formatUsd } from "@/lib/format";
 import { CATEGORY_LABELS, PROVIDER_LIST } from "@/lib/providers";
 
 export const metadata: Metadata = {
@@ -49,7 +49,7 @@ export default function MethodologyPage() {
       </ul>
       <p>
         <strong>Reference rate.</strong> Markups are measured against an independent mid-market rate read at the
-        same time as the prices: {LATEST_SNAPSHOT.midMarketSource} ({formatRate(LATEST_SNAPSHOT.midMarketRate)} INR
+        same time as the prices: {LATEST_SNAPSHOT.midMarketSource} ({LATEST_SNAPSHOT.midMarketRate} INR
         per USD). We use an independent source on purpose: using one provider&apos;s own &quot;mid-market&quot; rate
         would give that provider zero markup by definition.
       </p>
@@ -161,6 +161,10 @@ total cost       = 1,000 - 91,948.88 / 92.3479 = $4.32`}</Formula>
         <li>
           <strong>Ties.</strong> Providers delivering the same amount to the paisa share a rank (shown as T1, T2...),
           and the next rank is skipped. Ties are ordered by lower fee, then faster delivery, then name.
+        </li>
+        <li>
+          Exchange rates on the compare page are rounded to 2 decimals so they are easier to read. The math uses the full
+          rate, so multiplying the rounded rate yourself can differ from our total by a few rupees.
         </li>
         <li>
           <strong>Top picks</strong> name a winner for three separate questions: most money for an existing customer, most

@@ -145,7 +145,7 @@ export const SNAPSHOT_2026_12_24: PricingSnapshot = {
     {
       providerId: "xoom",
       reason:
-        "Shows its regular rate only after sign-up, so it isn't ranked. Its first-time rate on December 24 was 92.7314 INR per USD with no fee. Its page says bank deposits typically arrive in minutes.",
+        "Shows its regular rate only after sign-up, so it isn't ranked. Its first-time rate on December 24 was 92.73 INR per USD with no fee. Its page says bank deposits typically arrive in minutes.",
     },
     {
       providerId: "icici-money2india",

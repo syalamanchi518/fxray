@@ -21,9 +21,12 @@ export function formatInr(value: number): string {
   return inr.format(value);
 }
 
-/** Exchange rates are shown with 4 decimals, e.g. 87.4000. */
+/**
+ * Exchange rates are shown with 2 decimals, e.g. 92.45, because that is easier to read.
+ * Display only: calc.ts always uses the full rate (92.4458), so totals stay exact.
+ */
 export function formatRate(value: number): string {
-  return value.toFixed(4);
+  return value.toFixed(2);
 }
 
 /** Percent with 2 decimals. Uses a real minus sign for negatives. */
