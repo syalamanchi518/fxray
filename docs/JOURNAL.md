@@ -1,0 +1,56 @@
+# FXray project journal
+
+A dated record of what happened on FXray and why. Code changes are in the
+git history, and tester feedback is in [FEEDBACK_LOG.md](FEEDBACK_LOG.md).
+This file covers milestones and decisions.
+
+This repository is public, so keep private details (testers' names, emails,
+family information) out of this file.
+
+FXray was built with AI coding help (Claude Code). The idea, the price
+research, the decisions and the outreach are the founder's.
+
+## Timeline
+
+| Date | What happened |
+|---|---|
+| 2026-12-07 | Built the first version: price calculator, comparison page, About, Methodology, Feedback and Privacy pages, and 51 unit tests. Started with clearly labeled demo data, never shown as live prices. |
+| 2026-12-07 | Added ICICI Money2India because family members use it. |
+| 2026-12-07 | Picked a name. "RemitLens" and "Tarazu" were already used by existing businesses, so the project became **FXray**. |
+| 2026-12-07 | Put the code on GitHub and launched the site at fxray.vercel.app. Added privacy-friendly Vercel Web Analytics (no cookies). |
+| 2026-12-18 | First hand-checked price snapshot replaced the demo data. |
+| 2026-12-20 | Second snapshot, adding Western Union and the time of day for each price. Feedback form now saves to a Google Sheet. Privacy page updated to match what the site really collects. |
+| 2026-12-21 | First round of tester feedback from family friends. Cut scrolling on the compare page, added MoneyGram, and showed new vs. existing customer amounts. Added a one-tap "Was this helpful?" question. |
+| 2026-12-22 | A tester pointed out that Crobo was missing and had the best rate. Added Crobo, clearer delivery times and top picks. |
+| 2026-12-24 | Second round of feedback: explained the sort order, found official delivery times, and listed every provider. New price snapshot. |
+| 2026-12-25 | Rates show 2 decimals. Clearer title: "FXray: Compare US to India Money Transfers". |
+| 2026-12-26 | Emailed Crobo to ask about its delivery time. Crobo support confirmed that its homepage rate is for Crobo Max (3-5 business days). Updated the site with the confirmed time and the source. |
+
+## Decisions and why
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-12-07 | Never call prices "live". Every price shows the date and time it was checked. | Prices change during the day. Saying "live" without live data would mislead people about their money. |
+| 2026-12-21 | Use initials badges instead of provider logos. | Logos are trademarks and could suggest a partnership FXray doesn't have. |
+| 2026-12-22 | Show three top picks instead of one overall winner. | Whether speed or price matters more depends on the person sending. |
+| 2026-12-24 | Keep Xoom and ICICI "Not ranked". | Xoom hides its regular rate and ICICI hides its fee, so a rank would be a guess. |
+| 2026-12-25 | Don't build email alerts or a monthly planner yet. | Both need automatic price data, which FXray doesn't have. Copying prices from provider websites automatically usually breaks their terms. A weekly price update is the honest alternative. |
+| 2026-12-25 | Don't add LemFi until its price has been checked by hand. | Every provider on the site needs a real, dated price. |
+| 2026-12-25 | No paid ads for now. | Community sharing fits this audience better, and real users who find it on their own say more about the project. |
+
+## Numbers to track
+
+Count real users only from the public launch date. Visits before then were
+testing.
+
+| Date | Price snapshots logged | Providers | Feedback messages | "Helpful: yes" answers | Visitors since launch |
+|---|---|---|---|---|---|
+| 2026-12-26 | 3 published on the site (Dec 18, 20, 24) | 8 | about 10 written | 5 | not launched yet |
+
+## Next up
+
+- Fresh price check before sharing the link again, including Crobo Instant if its rate is shown without signing up.
+- Check LemFi's price by hand, then add it.
+- Watch one person use the site on a phone without help.
+- Public launch in early January, in waves. Write the launch date here.
+- Rate trend charts, once there are enough snapshots.
