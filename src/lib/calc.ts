@@ -325,7 +325,9 @@ export function describeSort(sorted: QuoteResult[], sortBy: SortKey): string | n
   if (sortBy === "inr" || available.length === 0) return null;
   const rankNote = "Rank numbers still show who delivers the most rupees.";
   if (sortBy === "speed") {
-    return `Fastest first, paying from a bank account. Providers without a confirmed time are last. ${rankNote}`;
+    const someUnknown = available.some((q) => q.delivery.maxHours >= DELIVERY_NOT_STATED_HOURS);
+    const unknownNote = someUnknown ? " Providers without a confirmed time are last." : "";
+    return `Fastest first, paying from a bank account.${unknownNote} ${rankNote}`;
   }
   const lowest = toCents(available[0].feeUsd);
   const tied = available.filter((q) => toCents(q.feeUsd) === lowest).map((q) => q.providerName);

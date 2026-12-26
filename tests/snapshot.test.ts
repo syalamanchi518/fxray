@@ -378,3 +378,25 @@ describe("rate display", () => {
     expect(wu.inrReceived).toBe(92_445.8); // the rounded rate would give 92,450
   });
 });
+
+describe("Crobo delivery time, confirmed by Crobo support on December 26, 2026", () => {
+  const comparison = buildComparison(1000, SNAPSHOT_2026_12_24);
+  const crobo = comparison.standard.find((q) => q.providerId === "crobo")!;
+
+  it("shows the Crobo Max time, its source, and that Crobo Instant's rate is unchecked", () => {
+    expect(crobo.delivery.label).toBe("3-5 business days (Crobo Max)");
+    expect(crobo.delivery.note).toMatch(/Confirmed by Crobo support, Dec 26, 2026.*Crobo Instant.*haven't checked its rate/);
+    const promo = comparison.promos.find((p) => p.promo.providerId === "crobo")!.promo;
+    expect(promo.delivery).toEqual(crobo.delivery);
+  });
+
+  it("sorts Crobo by 3-5 business days, so it is never presented as fast", () => {
+    const bySpeed = sortQuotes(comparison.standard, "speed");
+    expect(bySpeed.map((q) => q.providerName)).toEqual([
+      "Wise", "Western Union", "Ria", "Crobo", "Remitly", "MoneyGram",
+    ]);
+    expect(comparison.topPicks.fastest?.providerNames).toEqual(["Wise"]);
+    // Every provider now has a stated time, so the message about missing times is gone.
+    expect(describeSort(bySpeed, "speed")).not.toMatch(/without a confirmed time/);
+  });
+});

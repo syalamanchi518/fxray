@@ -31,11 +31,12 @@ const MONEYGRAM_DELIVERY: DeliveryEstimate = {
   maxHours: DELIVERY_NOT_STATED_HOURS - 1,
   label: "At least 3 business days",
 };
-// Crobo's app listing advertises "seconds", but nothing ties that speed to the rate shown, so it never wins "fastest".
+// Crobo support told us by email (December 26) that its homepage rate is for Crobo Max, not Crobo Instant.
 const CROBO_DELIVERY: DeliveryEstimate = {
-  ...NOT_SHOWN,
-  label: "Not confirmed",
-  note: "Advertises \"in seconds\", but not for a specific rate",
+  minHours: 72,
+  maxHours: 120,
+  label: "3-5 business days (Crobo Max)",
+  note: "Confirmed by Crobo support, Dec 26, 2026. Crobo Instant takes about 15 minutes, but we haven't checked its rate.",
 };
 
 const MAX = 50_000;
@@ -138,7 +139,7 @@ export const SNAPSHOT_2026_12_24: PricingSnapshot = {
   checkedAmountUsd: 1000,
   notes: [
     "MoneyGram's page shows one fee without saying which payment method it is for, so its fee may differ when you pay from a bank account.",
-    "Crobo's regular rate is the crossed-out one its page labels \"previously\", next to its new-customer rate. Crobo advertises transfers \"in seconds\" but doesn't say how fast the money arrives at that rate, so check both in its app before you send.",
+    "Crobo's regular rate is the crossed-out one its page labels \"previously\", next to its new-customer rate. Crobo support told us on December 26, 2026 that this rate is for Crobo Max, which generally takes 3-5 business days. Crobo Instant is a separate option, typically done within 15 minutes. We haven't checked its rate, so nothing here applies to it.",
   ],
   offers: [...standardOffers, ...promoOffers],
   notChecked: [
