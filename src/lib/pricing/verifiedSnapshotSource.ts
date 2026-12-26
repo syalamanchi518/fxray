@@ -1,12 +1,12 @@
 import type { Corridor, PricingSnapshot } from "../types";
 import type { PricingSource } from "./PricingSource";
-import { SNAPSHOT_2026_12_24 } from "./snapshots/2026-12-24";
+import { PUBLISHED_SNAPSHOTS } from "./snapshots";
 
 /**
- * The newest hand-checked snapshot. When you record a new one, add a file in
- * ./snapshots and change this line to point at it.
+ * The newest hand-checked snapshot: the last one in the list in ./snapshots/index.ts.
+ * When you record a new one, add it there.
  */
-export const LATEST_SNAPSHOT: PricingSnapshot = SNAPSHOT_2026_12_24;
+export const LATEST_SNAPSHOT: PricingSnapshot = PUBLISHED_SNAPSHOTS[PUBLISHED_SNAPSHOTS.length - 1];
 
 /** A PricingSource that returns real prices checked by hand on a known date. */
 export const verifiedSnapshotSource: PricingSource = {

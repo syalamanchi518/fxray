@@ -27,6 +27,7 @@ research, the decisions and the outreach are the founder's.
 | 2026-12-26 | Emailed Crobo to ask about its delivery time. Crobo support confirmed that its homepage rate is for Crobo Max (3-5 business days). Updated the site with the confirmed time and the source. |
 | 2026-12-26 | Built the reverse search on the compare page: enter the rupees a family needs and see the fewest dollars to send with each provider. A tester asked for it on Dec 24, and the founder had the same idea for rent and tuition. |
 | 2026-12-26 | Added a "What's new" page that lists changes by date and marks the ones visitors asked for, with a one-line headline on the home and compare pages. |
+| 2026-12-26 | Added a "How prices changed" page with two charts: rupees received for $1,000, and hidden cost vs. the market rate. It uses only the published snapshots. This is the start of the research on what providers really charge over time. |
 
 ## Decisions and why
 
@@ -47,7 +48,7 @@ testing.
 
 | Date | Price snapshots logged | Providers | Feedback messages | "Helpful: yes" answers | Visitors since launch |
 |---|---|---|---|---|---|
-| 2026-12-26 | 3 published on the site (Dec 18, 20, 24) | 8 | about 10 written | 5 | not launched yet |
+| 2026-12-26 | 5 published on the site (Dec 18, 20, 21, 22, 24) | 8 | about 10 written | 5 | not launched yet |
 
 ## Next up
 
@@ -55,4 +56,4 @@ testing.
 - Check LemFi's price by hand, then add it.
 - Watch one person use the site on a phone without help.
 - Public launch in early January, in waves. Write the launch date here.
-- Rate trend charts, once there are enough snapshots.
+- More snapshots, so the charts cover at least two weeks. Record the time and use the same market-rate source (Xe) every time.

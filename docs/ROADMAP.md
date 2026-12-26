@@ -47,7 +47,6 @@ Required before sharing the site with anyone outside friends and family.
 Ideas to revisit only after Milestones 2 to 4 are solid:
 
 - More corridors (for example UK to India, US to Mexico)
-- Historical rate charts
 - Rate alerts by email
 - Markup statistics over time (a good statistics and economics project once you have verified data)
 - An admin dashboard for entering verified snapshots and reviewing feedback

@@ -17,6 +17,7 @@
  *   3. The server replies with JSON (a ComparisonResponse).
  *   4. We store it in state; React re-draws the results.
  */
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { parseAmount } from "@/lib/calc";
 import { buildResultsView } from "@/lib/resultsView";
@@ -204,6 +205,11 @@ export function ComparisonTool({ initialMode, initialAmounts, inrLimits }: Compa
             </label>
           </div>
           <ResultsTable view={view} />
+          <p className="text-sm">
+            <Link href="/trends" className="font-medium text-emerald-700 underline underline-offset-2">
+              See how prices changed →
+            </Link>
+          </p>
           {data.mode === "send" ? <SavingsSummaryCard data={data} /> : <CostSummaryCard data={data} />}
           <QuickQuestion />
           {showPromos && (

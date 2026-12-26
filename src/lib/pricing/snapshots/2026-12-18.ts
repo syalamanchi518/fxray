@@ -18,7 +18,7 @@ import type { DeliveryEstimate, PricingSnapshot, RateOffer } from "../../types";
  *   are listed as "not checked" instead of being guessed.
  *
  * To add a new snapshot: copy this file, rename it to the new date, replace the
- * numbers with new readings, and point verifiedSnapshotSource.ts at it.
+ * numbers with new readings, and add it to the list in index.ts.
  */
 
 /**

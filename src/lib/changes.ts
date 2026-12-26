@@ -24,6 +24,12 @@ export const MAX_TITLE_LENGTH = 34;
 export const CHANGES: SiteChange[] = [
   {
     date: "2026-12-26",
+    title: "Charts of past prices",
+    detail: "See what each provider gave, and what it really cost, every time we checked prices.",
+    youAsked: true,
+  },
+  {
+    date: "2026-12-26",
     title: "Search by rupees needed",
     detail: "Enter the rupees your family needs and see the fewest dollars to send with each provider.",
     youAsked: true,
