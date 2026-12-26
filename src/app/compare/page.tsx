@@ -11,6 +11,7 @@
 import type { Metadata } from "next";
 import { getPricingSource } from "@/lib/pricing";
 import { inrLimits } from "@/lib/reverse";
+import { WhatsNewHeadline } from "@/components/WhatsNewHeadline";
 import { ComparisonTool } from "@/components/compare/ComparisonTool";
 
 export const metadata: Metadata = {
@@ -37,9 +38,10 @@ export default async function ComparePage({ searchParams }: ComparePageProps) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
       <header className="mb-5 max-w-3xl sm:mb-8">
+        <WhatsNewHeadline />
         <h1 className="text-xl font-semibold tracking-tight text-navy-900 sm:text-3xl">Compare US to India Money Transfers</h1>
         <p className="mt-2 text-sm text-navy-600 sm:text-base">
-          Compare providers after fees and exchange-rate markup. Start with the dollars you send or the rupees they need.
+          Compare providers after fees and exchange-rate markup, by dollars sent or rupees needed.
         </p>
       </header>
       <ComparisonTool

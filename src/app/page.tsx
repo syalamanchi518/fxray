@@ -6,6 +6,7 @@
  * sends the browser to /compare?amount=<value>. No JavaScript needed.
  */
 import Link from "next/link";
+import { WhatsNewHeadline } from "@/components/WhatsNewHeadline";
 import { PROVIDER_LIST } from "@/lib/providers";
 import { SITE_TAGLINE } from "@/lib/site";
 
@@ -49,6 +50,7 @@ export default function HomePage() {
       <section className="border-b border-navy-100 bg-gradient-to-b from-navy-50 to-white">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-[1.2fr_1fr] md:items-center md:py-24">
           <div>
+            <WhatsNewHeadline />
             <p className="mb-3 inline-flex rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-900">
               Early preview: real prices checked by hand, not live
             </p>

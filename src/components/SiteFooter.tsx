@@ -19,6 +19,11 @@ export function SiteFooter() {
         <nav aria-label="Footer">
           <ul className="space-y-2">
             <li>
+              <Link className="hover:text-navy-900" href="/whats-new">
+                What&apos;s new
+              </Link>
+            </li>
+            <li>
               <Link className="hover:text-navy-900" href="/methodology">
                 Methodology
               </Link>
