@@ -1,5 +1,6 @@
 /**
- * BACKEND: GET /api/quotes?amount=1000
+ * BACKEND: GET /api/quotes?amount=1000   (I want to send $1,000)
+ *          GET /api/quotes?receive=50000 (they need to receive ₹50,000)
  *
  * This file runs only on the server (on Vercel, or your computer during
  * `npm run dev`), never in the visitor's browser. The browser asks for a URL,
@@ -15,17 +16,18 @@
 import { NextResponse } from "next/server";
 import { parseAmount } from "@/lib/calc";
 import { buildComparison } from "@/lib/compare";
+import { buildReverseComparison, inrLimits, parseInrTarget } from "@/lib/reverse";
 import { getPricingSource } from "@/lib/pricing";
 import { fetchMarketReference } from "@/lib/marketRate";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
-  const parsed = parseAmount(url.searchParams.get("amount"));
-
+  const receive = url.searchParams.get("receive");
   // 400 = "Bad Request": the caller sent something invalid.
-  if (!parsed.ok) {
-    return NextResponse.json({ error: parsed.error }, { status: 400 });
-  }
+  const badRequest = (error: string) => NextResponse.json({ error }, { status: 400 });
+
+  const parsed = receive === null ? parseAmount(url.searchParams.get("amount")) : null;
+  if (parsed && !parsed.ok) return badRequest(parsed.error);
 
   try {
     // Load the prices and today's market rate at the same time.
@@ -33,7 +35,15 @@ export async function GET(request: Request) {
       getPricingSource().getSnapshot("USD-INR"),
       fetchMarketReference(),
     ]);
-    const comparison = { ...buildComparison(parsed.amountUsd, snapshot), marketReference };
+    let comparison;
+    if (parsed) {
+      comparison = { ...buildComparison(parsed.amountUsd, snapshot), marketReference };
+    } else {
+      // The rupee limits depend on the exchange rate, so they are checked after loading prices.
+      const target = parseInrTarget(receive, inrLimits(snapshot.midMarketRate));
+      if (!target.ok) return badRequest(target.error);
+      comparison = { ...buildReverseComparison(target.targetInr, snapshot), marketReference };
+    }
     return NextResponse.json(comparison, {
       headers: { "Cache-Control": "no-store" },
     });

@@ -1,6 +1,8 @@
 "use client";
 import type { FormEvent } from "react";
 import { MAX_SEND_USD, MIN_SEND_USD } from "@/lib/calc";
+import type { InrLimits } from "@/lib/reverse";
+import type { CompareMode } from "@/lib/types";
 
 /**
  * A "controlled" input: the parent owns the value (in its state) and passes it
@@ -9,14 +11,24 @@ import { MAX_SEND_USD, MIN_SEND_USD } from "@/lib/calc";
  * callback functions. That one-way flow is the core idea of React.
  */
 interface AmountFormProps {
+  mode: CompareMode;
   value: string;
   error: string | null;
   loading: boolean;
+  inrLimits: InrLimits;
+  onModeChange: (mode: CompareMode) => void;
   onChange: (value: string) => void;
   onSubmit: () => void;
 }
 
-export function AmountForm({ value, error, loading, onChange, onSubmit }: AmountFormProps) {
+const MODES: { value: CompareMode; label: string }[] = [
+  { value: "send", label: "I want to send $" },
+  { value: "receive", label: "They need to receive ₹" },
+];
+
+export function AmountForm({ mode, value, error, loading, inrLimits, onModeChange, onChange, onSubmit }: AmountFormProps) {
+  const receiving = mode === "receive";
+
   function handleSubmit(event: FormEvent) {
     event.preventDefault(); // Stop the browser's default full-page form submission.
     onSubmit();
@@ -24,15 +36,40 @@ export function AmountForm({ value, error, loading, onChange, onSubmit }: Amount
 
   return (
     <form onSubmit={handleSubmit} noValidate className="rounded-xl border border-navy-100 bg-white p-4 shadow-sm sm:p-5">
-      <label htmlFor="amount" className="block text-sm font-medium text-navy-800">
-        You send (USD, fee included)
+      {/* The chosen button says what the number means, so it also replaces a separate label above the box. */}
+      <div
+        role="group"
+        aria-label="What do you know?"
+        className="grid grid-cols-[2fr_3fr] gap-1 rounded-lg border border-navy-100 bg-navy-50 p-1 sm:inline-grid"
+      >
+        {MODES.map((option) => {
+          const active = option.value === mode;
+          return (
+            <button
+              key={option.value}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onModeChange(option.value)}
+              className={`whitespace-nowrap rounded-md px-1 py-1 text-sm transition-colors sm:px-4 ${
+                active ? "bg-white font-medium text-navy-900 shadow-sm" : "text-navy-600 hover:text-navy-900"
+              }`}
+            >
+              {option.label}
+            </button>
+          );
+        })}
+      </div>
+      <label htmlFor="amount" className="sr-only">
+        {receiving ? "Rupees they need to receive" : "US dollars you send, fee included"}
       </label>
       <div className="mt-2 flex gap-2 sm:gap-3">
         <div className="relative flex-1">
-          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-navy-500">$</span>
+          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-navy-500">
+            {receiving ? "₹" : "$"}
+          </span>
           <input
             id="amount"
-            name="amount"
+            name={receiving ? "receive" : "amount"}
             inputMode="decimal"
             autoComplete="off"
             value={value}
@@ -53,11 +90,20 @@ export function AmountForm({ value, error, loading, onChange, onSubmit }: Amount
         </button>
       </div>
       <p id="amount-hint" className="mt-2 text-xs text-navy-500">
-        Between ${MIN_SEND_USD} and ${MAX_SEND_USD.toLocaleString("en-US")}. Recipient receives Indian rupees (INR) by
-        bank deposit.
+        {receiving ? (
+          <>
+            Between ₹{inrLimits.min} and ₹{inrLimits.max.toLocaleString("en-IN")}, by bank deposit. We find the fewest
+            dollars that cover it, fee included.
+          </>
+        ) : (
+          <>
+            Fee included. Between ${MIN_SEND_USD} and ${MAX_SEND_USD.toLocaleString("en-US")}. Recipient receives Indian
+            rupees (INR) by bank deposit.
+          </>
+        )}
       </p>
       {error && (
-        <p id="amount-error" className="mt-2 text-sm text-red-700">
+        <p id="amount-error" role="alert" className="mt-2 text-sm text-red-700">
           {error}
         </p>
       )}

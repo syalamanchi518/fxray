@@ -62,36 +62,45 @@ export type AmountValidation =
   | { ok: false; error: string };
 
 /**
+ * Read a number a person typed: commas and spaces are fine, letters, blanks,
+ * zero and negatives are not. Shared by the dollar and rupee boxes.
+ */
+export function parsePositiveNumber(
+  text: string,
+  messages: { empty: string; invalid: string },
+): { ok: true; value: number } | { ok: false; error: string } {
+  const cleaned = text.replace(/[,\s]/g, "");
+  if (cleaned === "") return { ok: false, error: messages.empty };
+  if (cleaned.startsWith("-")) return { ok: false, error: "The amount must be greater than zero." };
+  // Only digits with an optional decimal part. This rejects "abc", "1e5", "0x10".
+  if (!/^\d+(\.\d+)?$/.test(cleaned)) return { ok: false, error: messages.invalid };
+  const value = Number(cleaned);
+  if (!Number.isFinite(value)) return { ok: false, error: messages.invalid };
+  if (value <= 0) return { ok: false, error: "The amount must be greater than zero." };
+  return { ok: true, value };
+}
+
+/**
  * Turn whatever the user typed into a safe dollar amount, or explain the problem.
  * Accepts "1000", "1,000", "$1,000.50". Rejects blanks, letters, negatives,
  * zero, amounts below MIN_SEND_USD and above MAX_SEND_USD.
  * More than two decimal places are rounded to the nearest cent.
  */
 export function parseAmount(input: string | number | null | undefined): AmountValidation {
-  if (input === null || input === undefined) {
-    return { ok: false, error: "Enter an amount in US dollars." };
-  }
-
+  const messages = {
+    empty: "Enter an amount in US dollars.",
+    invalid: "Enter a number, for example 1000 or 1,000.50.",
+  };
   let value: number;
   if (typeof input === "number") {
+    if (!Number.isFinite(input)) return { ok: false, error: messages.invalid };
+    if (input <= 0) return { ok: false, error: "The amount must be greater than zero." };
     value = input;
   } else {
-    const cleaned = input.trim().replace(/[$,\s]/g, "");
-    if (cleaned === "") return { ok: false, error: "Enter an amount in US dollars." };
-    if (cleaned.startsWith("-")) {
-      return { ok: false, error: "The amount must be greater than zero." };
-    }
-    // Only digits with an optional decimal part. This rejects "abc", "1e5", "0x10".
-    if (!/^\d+(\.\d+)?$/.test(cleaned)) {
-      return { ok: false, error: "Enter a number, for example 1000 or 1,000.50." };
-    }
-    value = Number(cleaned);
+    const parsed = parsePositiveNumber((input ?? "").replace(/\$/g, ""), messages);
+    if (!parsed.ok) return parsed;
+    value = parsed.value;
   }
-
-  if (!Number.isFinite(value)) {
-    return { ok: false, error: "Enter a number, for example 1000 or 1,000.50." };
-  }
-  if (value <= 0) return { ok: false, error: "The amount must be greater than zero." };
 
   const amountUsd = toCents(value) / 100;
   if (amountUsd < MIN_SEND_USD) {
@@ -243,11 +252,15 @@ function speedCompare(a: DeliveryEstimate, b: DeliveryEstimate): number {
  *   inr:   most INR, then lower fee, then faster, then name A-Z
  *   fee:   lowest fee, then most INR, then faster, then name A-Z
  *   speed: fastest (by max then min hours), then most INR, then name A-Z
+ * In the reverse search (`basis` "usd") the rupees are fixed, so "most INR" becomes "fewest dollars".
  * Returns a new array; the input is not modified.
  */
-export function sortQuotes<T extends QuoteResult>(quotes: T[], sortBy: SortKey): T[] {
+export function sortQuotes<T extends QuoteResult>(quotes: T[], sortBy: SortKey, basis: "inr" | "usd" = "inr"): T[] {
   const byName = (a: T, b: T) => a.providerName.localeCompare(b.providerName);
-  const byInr = (a: T, b: T) => toPaise(b.inrReceived) - toPaise(a.inrReceived);
+  const byInr = (a: T, b: T) =>
+    basis === "usd"
+      ? toCents(a.sendAmountUsd) - toCents(b.sendAmountUsd)
+      : toPaise(b.inrReceived) - toPaise(a.inrReceived);
   const byFee = (a: T, b: T) => toCents(a.feeUsd) - toCents(b.feeUsd);
   const bySpeed = (a: T, b: T) => speedCompare(a.delivery, b.delivery);
 
@@ -320,10 +333,12 @@ export function summarizeSavings(quotes: QuoteResult[], midMarketRate: number): 
  * Needed because several providers charge the same fee: sorting by fee then
  * looks almost the same as sorting by rupees, which testers took for a bug.
  */
-export function describeSort(sorted: QuoteResult[], sortBy: SortKey): string | null {
+export function describeSort(sorted: QuoteResult[], sortBy: SortKey, basis: "inr" | "usd" = "inr"): string | null {
   const available = sorted.filter((q) => q.available);
   if (sortBy === "inr" || available.length === 0) return null;
-  const rankNote = "Rank numbers still show who delivers the most rupees.";
+  const rankNote =
+    basis === "usd" ? "Rank numbers still show who costs the least." : "Rank numbers still show who delivers the most rupees.";
+  const tieOrder = basis === "usd" ? "total dollars" : "rupees received";
   if (sortBy === "speed") {
     const someUnknown = available.some((q) => q.delivery.maxHours >= DELIVERY_NOT_STATED_HOURS);
     const unknownNote = someUnknown ? " Providers without a confirmed time are last." : "";
@@ -333,7 +348,7 @@ export function describeSort(sorted: QuoteResult[], sortBy: SortKey): string | n
   const tied = available.filter((q) => toCents(q.feeUsd) === lowest).map((q) => q.providerName);
   if (tied.length === 1) return `Lowest fee first. ${rankNote}`;
   const names = `${tied.slice(0, -1).join(", ")} and ${tied[tied.length - 1]}`;
-  return `${names} tie for the lowest fee ($${(lowest / 100).toFixed(2)}), so they are ordered by rupees received. ${rankNote}`;
+  return `${names} tie for the lowest fee ($${(lowest / 100).toFixed(2)}), so they are ordered by ${tieOrder}. ${rankNote}`;
 }
 
 /** Delivery times that a provider does not state are stored as this many hours, so they sort last. */

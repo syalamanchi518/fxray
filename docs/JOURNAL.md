@@ -25,6 +25,7 @@ research, the decisions and the outreach are the founder's.
 | 2026-12-24 | Second round of feedback: explained the sort order, found official delivery times, and listed every provider. New price snapshot. |
 | 2026-12-25 | Rates show 2 decimals. Clearer title: "FXray: Compare US to India Money Transfers". |
 | 2026-12-26 | Emailed Crobo to ask about its delivery time. Crobo support confirmed that its homepage rate is for Crobo Max (3-5 business days). Updated the site with the confirmed time and the source. |
+| 2026-12-26 | Built the reverse search on the compare page: enter the rupees a family needs and see the fewest dollars to send with each provider. A tester asked for it on Dec 24, and the founder had the same idea for rent and tuition. |
 
 ## Decisions and why
 

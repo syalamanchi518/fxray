@@ -12,20 +12,22 @@
  *
  * How frontend and backend talk:
  *   1. User submits an amount.
- *   2. We call fetch("/api/quotes?amount=...") which sends an HTTP request
+ *   2. We call fetch("/api/quotes?amount=...") (or ?receive=... for a rupee target), which sends an HTTP request
  *      to src/app/api/quotes/route.ts on the server.
  *   3. The server replies with JSON (a ComparisonResponse).
  *   4. We store it in state; React re-draws the results.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { describeSort, parseAmount, sortQuotes } from "@/lib/calc";
+import { parseAmount } from "@/lib/calc";
+import { buildResultsView } from "@/lib/resultsView";
+import { type InrLimits, parseInrTarget } from "@/lib/reverse";
 import { amountBucket, track } from "@/lib/analytics";
-import type { ComparisonResponse, SortKey } from "@/lib/types";
+import type { CompareMode, ComparisonResponse, ReverseComparisonResponse, SortKey } from "@/lib/types";
 import { DataSourceNotice } from "@/components/DataSourceNotice";
 import { AmountForm } from "./AmountForm";
 import { SortControls } from "./SortControls";
 import { ResultsTable } from "./ResultsTable";
-import { SavingsSummaryCard } from "./SavingsSummaryCard";
+import { CostSummaryCard, SavingsSummaryCard } from "./SavingsSummaryCard";
 import { PromoSection } from "./PromoSection";
 import { QuickQuestion } from "./QuickQuestion";
 import { MarketReferenceNote } from "./MarketReferenceNote";
@@ -33,58 +35,84 @@ import { MarketReferenceNote } from "./MarketReferenceNote";
 type Status = "idle" | "loading" | "ready" | "error";
 
 interface ComparisonToolProps {
-  initialAmount: string;
+  initialMode: CompareMode;
+  /** The starting text for each direction. Each keeps its own number when you switch. */
+  initialAmounts: Record<CompareMode, string>;
+  inrLimits: InrLimits;
 }
 
-export function ComparisonTool({ initialAmount }: ComparisonToolProps) {
-  const [amountInput, setAmountInput] = useState(initialAmount);
+export function ComparisonTool({ initialMode, initialAmounts, inrLimits }: ComparisonToolProps) {
+  const [mode, setMode] = useState<CompareMode>(initialMode);
+  const [amounts, setAmounts] = useState(initialAmounts);
   const [inputError, setInputError] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>("idle");
   const [requestError, setRequestError] = useState<string | null>(null);
-  const [data, setData] = useState<ComparisonResponse | null>(null);
+  const [data, setData] = useState<ComparisonResponse | ReverseComparisonResponse | null>(null);
   const [sortBy, setSortBy] = useState<SortKey>("inr");
   const [showPromos, setShowPromos] = useState(false);
   // A ref points at a real element on the page, here so we can scroll to it.
   const promoRef = useRef<HTMLDivElement>(null);
+  // Counts requests, so a slow old answer can never replace a newer one.
+  const latestRequest = useRef(0);
 
   const runComparison = useCallback(
-    async (rawAmount: string) => {
+    async (searchMode: CompareMode, rawAmount: string) => {
       // Check the input in the browser first for an instant message.
       // The server checks again, because it can never trust the browser.
-      const parsed = parseAmount(rawAmount);
-      if (!parsed.ok) {
-        setInputError(parsed.error);
-        return;
+      const requestId = ++latestRequest.current;
+      const param = searchMode === "receive" ? "receive" : "amount";
+      let value: number;
+      if (searchMode === "receive") {
+        const parsed = parseInrTarget(rawAmount, inrLimits);
+        if (!parsed.ok) {
+          setInputError(parsed.error);
+          setStatus("idle");
+          return;
+        }
+        value = parsed.targetInr;
+      } else {
+        const parsed = parseAmount(rawAmount);
+        if (!parsed.ok) {
+          setInputError(parsed.error);
+          setStatus("idle");
+          return;
+        }
+        value = parsed.amountUsd;
       }
       setInputError(null);
       setStatus("loading");
       setRequestError(null);
 
       try {
-        const response = await fetch(`/api/quotes?amount=${encodeURIComponent(parsed.amountUsd)}`);
+        const response = await fetch(`/api/quotes?${param}=${encodeURIComponent(value)}`);
         const json = await response.json();
+        if (requestId !== latestRequest.current) return;
         if (!response.ok) throw new Error(json.error ?? "Request failed");
-        setData(json as ComparisonResponse);
+        const result = json as ComparisonResponse | ReverseComparisonResponse;
+        setData(result);
         setStatus("ready");
 
         // Keep the amount in the address bar so the comparison can be bookmarked or shared.
         const url = new URL(window.location.href);
-        url.searchParams.set("amount", String(parsed.amountUsd));
+        url.searchParams.delete(searchMode === "receive" ? "amount" : "receive");
+        url.searchParams.set(param, String(value));
         window.history.replaceState(null, "", url);
 
-        track({ name: "comparison_run", amountBucket: amountBucket(parsed.amountUsd), sortBy, showPromos });
+        const usd = result.mode === "send" ? result.sendAmountUsd : result.targetInr / result.midMarketRate;
+        track({ name: "comparison_run", amountBucket: amountBucket(usd), sortBy, showPromos });
       } catch (error) {
+        if (requestId !== latestRequest.current) return;
         setStatus("error");
         setRequestError(error instanceof Error ? error.message : "Something went wrong.");
       }
     },
-    [sortBy, showPromos],
+    [sortBy, showPromos, inrLimits],
   );
 
   // useEffect runs code after the component appears on screen.
   // The empty [] list means "only once", so we compare the starting amount on page load.
   useEffect(() => {
-    runComparison(initialAmount);
+    runComparison(initialMode, initialAmounts[initialMode]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -98,7 +126,14 @@ export function ComparisonTool({ initialAmount }: ComparisonToolProps) {
   }, [showPromos]);
 
   // useMemo re-sorts only when the data or the sort choice changes.
-  const sortedQuotes = useMemo(() => (data ? sortQuotes(data.standard, sortBy) : []), [data, sortBy]);
+  const view = useMemo(() => (data ? buildResultsView(data, sortBy) : null), [data, sortBy]);
+
+  // Switching direction compares right away, so the results always match the chosen button.
+  function handleModeChange(next: CompareMode) {
+    if (next === mode) return;
+    setMode(next);
+    runComparison(next, amounts[next]);
+  }
 
   function handleSortChange(next: SortKey) {
     setSortBy(next);
@@ -108,17 +143,23 @@ export function ComparisonTool({ initialAmount }: ComparisonToolProps) {
   return (
     <div className="space-y-4 sm:space-y-5">
       <AmountForm
-        value={amountInput}
+        mode={mode}
+        value={amounts[mode]}
+        inrLimits={inrLimits}
+        onModeChange={handleModeChange}
         error={inputError}
         loading={status === "loading"}
-        onChange={setAmountInput}
-        onSubmit={() => runComparison(amountInput)}
+        onChange={(text) => setAmounts((current) => ({ ...current, [mode]: text }))}
+        onSubmit={() => runComparison(mode, amounts[mode])}
       />
 
       {/* aria-live makes screen readers announce status changes. */}
       <div aria-live="polite" className="sr-only">
         {status === "loading" && "Loading comparison."}
-        {status === "ready" && data && `Comparison updated for ${data.sendAmountUsd} US dollars.`}
+        {status === "ready" && data &&
+          (data.mode === "send"
+            ? `Comparison updated for ${data.sendAmountUsd} US dollars.`
+            : `Comparison updated for ${data.targetInr} Indian rupees received.`)}
         {status === "error" && requestError}
       </div>
 
@@ -128,14 +169,16 @@ export function ComparisonTool({ initialAmount }: ComparisonToolProps) {
         </p>
       )}
 
-      {data && (
+      {/* After an invalid entry we hide results from the other direction, which would not match the form. */}
+      {data && view && data.mode === mode && (
         <div className={`space-y-4 transition-opacity sm:space-y-5 ${status === "loading" ? "opacity-60" : ""}`}>
           <DataSourceNotice
             source={data.source}
             asOf={data.asOf}
             checkedTimeLabel={data.checkedTimeLabel}
             checkedAmountUsd={data.checkedAmountUsd}
-            sendAmountUsd={data.sendAmountUsd}
+            sendAmountUsd={data.mode === "send" ? data.sendAmountUsd : undefined}
+            amountsVary={data.mode === "receive"}
           >
             {data.notes.map((note) => (
               <p key={note}>{note}</p>
@@ -149,7 +192,7 @@ export function ComparisonTool({ initialAmount }: ComparisonToolProps) {
             )}
           </DataSourceNotice>
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <SortControls value={sortBy} onChange={handleSortChange} />
+            <SortControls mode={data.mode} value={sortBy} onChange={handleSortChange} />
             <label className="flex cursor-pointer items-center gap-2 text-sm text-navy-700">
               <input
                 type="checkbox"
@@ -160,16 +203,8 @@ export function ComparisonTool({ initialAmount }: ComparisonToolProps) {
               Show promotion details
             </label>
           </div>
-          <ResultsTable
-            quotes={sortedQuotes}
-            promos={data.promos}
-            picks={data.topPicks}
-            unranked={data.notChecked}
-            sortNote={describeSort(sortedQuotes, sortBy)}
-            sendAmountUsd={data.sendAmountUsd}
-            midMarketRate={data.midMarketRate}
-          />
-          <SavingsSummaryCard data={data} />
+          <ResultsTable view={view} />
+          {data.mode === "send" ? <SavingsSummaryCard data={data} /> : <CostSummaryCard data={data} />}
           <QuickQuestion />
           {showPromos && (
             <div ref={promoRef} tabIndex={-1} className="scroll-mt-20 outline-none">

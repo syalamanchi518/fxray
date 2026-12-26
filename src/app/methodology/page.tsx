@@ -175,6 +175,15 @@ total cost       = 1,000 - 91,948.88 / 92.3479 = $4.32`}</Formula>
         <li>Providers that cannot send the amount (outside their limits, or fee too large) are listed last.</li>
       </ul>
 
+      <h2 id="reverse">When you know the rupees they need</h2>
+      <p>
+        Choose &quot;They need to receive&quot; and we work backwards: dollars needed = rupees / exchange rate + fee, using
+        the full rate and rounding <strong>up</strong> to the next cent, so the family gets at least the amount entered.
+        If a fee depends on the amount sent, we use the fee for the dollar total we worked out, and move to the next fee
+        level if the total crosses into it. A promotion counts only if that total is within its limits. Providers are
+        ranked by the fewest dollars an existing customer pays.
+      </p>
+
       <h2>Promotions</h2>
       <p>
         Introductory offers, such as better rates for a first transfer, are kept out of the ranking. The

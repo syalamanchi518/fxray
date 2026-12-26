@@ -4,7 +4,29 @@
  */
 import { calculateQuote, rankQuotes, roundTo, selectTopPicks, summarizeSavings } from "./calc";
 import { PROVIDERS } from "./providers";
-import type { ComparisonResponse, PricingSnapshot, PromoComparison, QuoteResult } from "./types";
+import type { ComparisonResponse, PricingSnapshot, PromoComparison, QuoteResult, SnapshotInfo } from "./types";
+
+/** The parts of a response that describe the prices themselves. Shared with the reverse search. */
+export function snapshotInfo(snapshot: PricingSnapshot): SnapshotInfo {
+  return {
+    corridor: snapshot.corridor,
+    source: snapshot.source,
+    sourceLabel: snapshot.sourceLabel,
+    asOf: snapshot.asOf,
+    midMarketRate: snapshot.midMarketRate,
+    midMarketSource: snapshot.midMarketSource,
+    checkedTimeLabel: snapshot.checkedTimeLabel,
+    checkedAmountUsd: snapshot.checkedAmountUsd,
+    notes: snapshot.notes ?? [],
+    notChecked: (snapshot.notChecked ?? []).map((entry) => ({
+      ...entry,
+      providerName: PROVIDERS[entry.providerId].name,
+      officialUrl: PROVIDERS[entry.providerId].officialUrl,
+    })),
+    // The API route adds today's market rate; building a comparison never needs the network.
+    marketReference: null,
+  };
+}
 
 export function buildComparison(sendAmountUsd: number, snapshot: PricingSnapshot): ComparisonResponse {
   const { midMarketRate } = snapshot;
@@ -32,23 +54,9 @@ export function buildComparison(sendAmountUsd: number, snapshot: PricingSnapshot
   const standard = rankQuotes(standardQuotes);
 
   return {
+    ...snapshotInfo(snapshot),
+    mode: "send",
     sendAmountUsd,
-    corridor: snapshot.corridor,
-    source: snapshot.source,
-    sourceLabel: snapshot.sourceLabel,
-    asOf: snapshot.asOf,
-    midMarketRate,
-    midMarketSource: snapshot.midMarketSource,
-    checkedTimeLabel: snapshot.checkedTimeLabel,
-    checkedAmountUsd: snapshot.checkedAmountUsd,
-    notes: snapshot.notes ?? [],
-    notChecked: (snapshot.notChecked ?? []).map((entry) => ({
-      ...entry,
-      providerName: PROVIDERS[entry.providerId].name,
-      officialUrl: PROVIDERS[entry.providerId].officialUrl,
-    })),
-    // The API route adds today's market rate; building a comparison never needs the network.
-    marketReference: null,
     standard,
     promos,
     topPicks: selectTopPicks(standard, promos),

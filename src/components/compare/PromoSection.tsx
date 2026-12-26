@@ -1,5 +1,5 @@
 "use client";
-import type { PromoComparison } from "@/lib/types";
+import type { PromoComparison, ReversePromo } from "@/lib/types";
 import { formatInr, formatPercent, formatRate, formatUsd } from "@/lib/format";
 import { ProviderLink } from "./ProviderLink";
 import { ProviderBadge } from "./ProviderBadge";
@@ -9,7 +9,7 @@ import { ProviderBadge } from "./ProviderBadge";
  * once (first transfer, new customers), so ranking by them would make a
  * provider look better than it is for every transfer after the first.
  */
-export function PromoSection({ promos }: { promos: PromoComparison[] }) {
+export function PromoSection({ promos }: { promos: PromoComparison[] | ReversePromo[] }) {
   return (
     <section aria-labelledby="promo-heading" className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-5">
       <h2 id="promo-heading" className="text-lg font-semibold text-navy-900">
@@ -24,7 +24,14 @@ export function PromoSection({ promos }: { promos: PromoComparison[] }) {
         <p className="mt-4 text-sm text-navy-600">No promotions in this dataset.</p>
       ) : (
         <ul className="mt-4 grid gap-3 md:grid-cols-2">
-          {promos.map(({ promo, standard, extraInrVsStandard }) => (
+          {promos.map((item) => {
+            const { promo, standard } = item;
+            // The reverse search fixes the rupees, so there the offer changes what you pay instead.
+            const reverse = "usdSavedVsStandard" in item;
+            const gain = reverse
+              ? `${formatUsd(item.usdSavedVsStandard)} less`
+              : `${item.extraInrVsStandard >= 0 ? "+" : ""}${formatInr(item.extraInrVsStandard)}`;
+            return (
             <li key={promo.providerId} className="rounded-lg border border-navy-100 bg-white p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-2">
@@ -45,14 +52,16 @@ export function PromoSection({ promos }: { promos: PromoComparison[] }) {
                   <dd className="text-right tabular-nums">{formatUsd(promo.feeUsd)}</dd>
                   <dt className="text-navy-500">Rate markup</dt>
                   <dd className="text-right tabular-nums">{formatPercent(promo.markupPercent)}</dd>
-                  <dt className="text-navy-500">Recipient gets</dt>
-                  <dd className="text-right font-semibold tabular-nums">{formatInr(promo.inrReceived)}</dd>
+                  <dt className="text-navy-500">{reverse ? "You pay" : "Recipient gets"}</dt>
+                  <dd className="text-right font-semibold tabular-nums">
+                    {reverse ? formatUsd(promo.sendAmountUsd) : formatInr(promo.inrReceived)}
+                  </dd>
                   <dt className="text-navy-500">Vs. standard</dt>
                   <dd className="text-right tabular-nums text-emerald-700">
                     {standard === null
                       ? "Regular rate not public"
                       : standard.available
-                        ? `${extraInrVsStandard >= 0 ? "+" : ""}${formatInr(extraInrVsStandard)}`
+                        ? gain
                         : "Standard N/A"}
                   </dd>
                 </dl>
@@ -70,7 +79,8 @@ export function PromoSection({ promos }: { promos: PromoComparison[] }) {
                 />
               </div>
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
     </section>

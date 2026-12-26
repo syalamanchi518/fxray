@@ -16,6 +16,8 @@ interface DataSourceNoticeProps {
   checkedAmountUsd?: number;
   /** The amount the visitor is comparing. */
   sendAmountUsd?: number;
+  /** In the reverse search every provider needs a different amount, so the warning is worded for all of them. */
+  amountsVary?: boolean;
   /** Extra detail shown when the visitor opens "Details" (for example the market rate note). */
   children?: ReactNode;
 }
@@ -47,6 +49,7 @@ export function DataSourceNotice({
   checkedTimeLabel,
   checkedAmountUsd,
   sendAmountUsd,
+  amountsVary = false,
   children,
 }: DataSourceNoticeProps) {
   const copy = COPY[source];
@@ -62,6 +65,12 @@ export function DataSourceNotice({
         <p className="mt-2">
           <strong>These prices are {ageDays} days old.</strong> Treat them as a guide to how providers compare, not as
           today&apos;s quote.
+        </p>
+      )}
+      {amountsVary && checkedAmountUsd !== undefined && (
+        <p className="mt-2">
+          <strong>Note:</strong> prices were checked for {formatUsd(checkedAmountUsd)}. We apply the same rates and fees
+          to other amounts, but providers often charge differently.
         </p>
       )}
       {differentAmount && (

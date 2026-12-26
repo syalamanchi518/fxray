@@ -1,5 +1,5 @@
 "use client";
-import type { SortKey } from "@/lib/types";
+import type { CompareMode, SortKey } from "@/lib/types";
 
 const OPTIONS: { value: SortKey; label: string }[] = [
   { value: "inr", label: "Most INR received" },
@@ -8,12 +8,13 @@ const OPTIONS: { value: SortKey; label: string }[] = [
 ];
 
 interface SortControlsProps {
+  mode: CompareMode;
   value: SortKey;
   onChange: (value: SortKey) => void;
 }
 
 /** A group of toggle buttons. aria-pressed tells screen readers which one is active. */
-export function SortControls({ value, onChange }: SortControlsProps) {
+export function SortControls({ mode, value, onChange }: SortControlsProps) {
   return (
     <div role="group" aria-labelledby="sort-label">
       <p id="sort-label" className="mb-2 text-sm font-medium text-navy-800">
@@ -32,7 +33,7 @@ export function SortControls({ value, onChange }: SortControlsProps) {
                 active ? "bg-white font-medium text-navy-900 shadow-sm" : "text-navy-600 hover:text-navy-900"
               }`}
             >
-              {option.label}
+              {mode === "receive" && option.value === "inr" ? "Lowest total cost" : option.label}
             </button>
           );
         })}

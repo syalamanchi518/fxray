@@ -200,9 +200,8 @@ export interface TopPicks {
   fastest: (TopPick & { deliveryLabel: string; inrBehindBest: number }) | null;
 }
 
-/** What the /api/quotes endpoint sends back to the browser. */
-export interface ComparisonResponse {
-  sendAmountUsd: number;
+/** Facts about the price snapshot, the same whichever way the visitor searches. */
+export interface SnapshotInfo {
   corridor: Corridor;
   source: DataSourceKind;
   sourceLabel: string;
@@ -215,10 +214,56 @@ export interface ComparisonResponse {
   notChecked: NotCheckedEntry[];
   /** Today's market rate, or null if it could not be fetched. Filled in by the API route. */
   marketReference: MarketReference | null;
+}
+
+/** What /api/quotes?amount=1000 sends back: a fixed number of dollars, compared by rupees. */
+export interface ComparisonResponse extends SnapshotInfo {
+  mode: "send";
+  sendAmountUsd: number;
   standard: RankedQuote[];
   promos: PromoComparison[];
   topPicks: TopPicks;
   summary: SavingsSummary;
 }
 
+/** A standard quote in the reverse search, ranked by how few dollars it needs. */
+export interface ReverseQuote extends QuoteResult {
+  /** 1 = fewest dollars. Providers with identical totals share a rank. */
+  rank: number;
+  isTied: boolean;
+  /** How many more dollars than the cheapest available provider (0 for the cheapest). */
+  usdMoreThanBest: number;
+}
+
+export interface ReversePromo {
+  promo: QuoteResult;
+  standard: QuoteResult | null;
+  /** Dollars saved compared with that provider's standard price. */
+  usdSavedVsStandard: number;
+}
+
+export interface ReverseTopPick {
+  providerNames: string[];
+  sendAmountUsd: number;
+}
+
+export interface ReverseTopPicks {
+  existing: ReverseTopPick | null;
+  newCustomer: ReverseTopPick | null;
+  fastest: (ReverseTopPick & { deliveryLabel: string; usdMoreThanBest: number }) | null;
+}
+
+/** What /api/quotes?receive=50000 sends back: a fixed number of rupees, compared by dollars. */
+export interface ReverseComparisonResponse extends SnapshotInfo {
+  mode: "receive";
+  targetInr: number;
+  standard: ReverseQuote[];
+  promos: ReversePromo[];
+  topPicks: ReverseTopPicks;
+}
+
+/** "send" = fixed dollars. "receive" = fixed rupees. */
+export type CompareMode = "send" | "receive";
+
+/** "inr" is the main order: most rupees, or fewest dollars in the reverse search. */
 export type SortKey = "inr" | "fee" | "speed";

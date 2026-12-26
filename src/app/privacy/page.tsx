@@ -28,7 +28,7 @@ export default function PrivacyPage() {
       <h2>Comparisons</h2>
       <p>
         The amount you type is sent to our server only to calculate the comparison and is not stored. It also appears
-        in your browser&apos;s address bar (for example <code>/compare?amount=1000</code>) so you can bookmark or
+        in your browser&apos;s address bar (for example <code>/compare?amount=1000</code> or <code>/compare?receive=50000</code>) so you can bookmark or
         share a result.
       </p>
 

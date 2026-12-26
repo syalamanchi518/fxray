@@ -1,24 +1,13 @@
 "use client";
-import type { NotCheckedEntry, PromoComparison, RankedQuote, TopPicks as Picks } from "@/lib/types";
-import { formatInr, formatPercent, formatRate, formatUsd } from "@/lib/format";
+import type { QuoteResult } from "@/lib/types";
+import type { NewCustomerCell, ResultRow, ResultsView } from "@/lib/resultsView";
+import { formatPercent, formatRate, formatUsd } from "@/lib/format";
 import { CATEGORY_LABELS } from "@/lib/providers";
 import { ProviderLink } from "./ProviderLink";
 import { ProviderBadge } from "./ProviderBadge";
 import { TopPicks } from "./TopPicks";
 
-interface ResultsTableProps {
-  quotes: RankedQuote[];
-  promos: PromoComparison[];
-  picks: Picks;
-  /** Providers we list but cannot rank, shown at the bottom so nobody wonders where they went. */
-  unranked: NotCheckedEntry[];
-  /** Explains the current order when it is not the default one. */
-  sortNote: string | null;
-  sendAmountUsd: number;
-  midMarketRate: number;
-}
-
-function RankBadge({ quote }: { quote: RankedQuote }) {
+function RankBadge({ quote }: { quote: ResultRow["quote"] }) {
   if (!quote.available) return <span className="text-xs text-navy-500">N/A</span>;
   const best = quote.rank === 1;
   return (
@@ -34,39 +23,36 @@ function RankBadge({ quote }: { quote: RankedQuote }) {
 }
 
 /** Small grey label under the provider name: "Bank" or "Money transfer service". */
-function CategoryTag({ quote }: { quote: RankedQuote }) {
+function CategoryTag({ quote }: { quote: QuoteResult }) {
   return (
     <span className="mt-0.5 block text-xs font-normal text-navy-500">{CATEGORY_LABELS[quote.providerCategory]}</span>
   );
 }
 
-function BehindBest({ quote }: { quote: RankedQuote }) {
-  if (!quote.available) return <span className="text-navy-500">{quote.unavailableReason}</span>;
-  if (quote.inrBehindBest === 0) return <span className="font-medium text-emerald-700">Most received</span>;
-  return <span className="text-navy-600">{formatInr(quote.inrBehindBest)} less</span>;
+function Gap({ row, bestLabel }: { row: ResultRow; bestLabel: string }) {
+  if (!row.quote.available) return <span className="text-navy-500">{row.quote.unavailableReason}</span>;
+  if (row.gap === null) return <span className="font-medium text-emerald-700">{bestLabel}</span>;
+  return <span className="text-navy-600">{row.gap}</span>;
 }
 
 /**
- * What a new customer would get from the same provider, and how much more that is.
+ * The same provider's price for a new customer, and how much better it is.
  * Ranking never uses this number: most people qualify only once.
  */
-function NewCustomerAmount({ comparison }: { comparison: PromoComparison | undefined }) {
-  if (!comparison) return <span className="text-xs text-navy-500">No offer shown</span>;
-  const { promo, standard, extraInrVsStandard } = comparison;
-  if (!promo.available) return <span className="text-xs text-navy-500">Not at this amount</span>;
+function NewCustomerAmount({ cell }: { cell: NewCustomerCell }) {
+  if (cell.kind === "none") return <span className="text-xs text-navy-500">No offer shown</span>;
+  if (cell.kind === "unavailable") return <span className="text-xs text-navy-500">Not at this amount</span>;
   return (
     <>
-      <span className="font-semibold tabular-nums text-navy-900">{formatInr(promo.inrReceived)}</span>
-      {standard?.available && (
-        <span className="block text-xs text-emerald-700">+{formatInr(extraInrVsStandard)}</span>
-      )}
-      {promo.eligibilityUnclear && <span className="block text-xs text-navy-500">Check if you qualify</span>}
+      <span className="font-semibold tabular-nums text-navy-900">{cell.amount}</span>
+      {cell.gain && <span className="block text-xs text-emerald-700">{cell.gain}</span>}
+      {cell.unclear && <span className="block text-xs text-navy-500">Check if you qualify</span>}
     </>
   );
 }
 
 /** The provider's own delivery estimate, plus a short note such as a quicker way to pay. */
-function Delivery({ quote }: { quote: RankedQuote }) {
+function Delivery({ quote }: { quote: QuoteResult }) {
   return (
     <>
       {quote.delivery.label}
@@ -82,24 +68,24 @@ function Delivery({ quote }: { quote: RankedQuote }) {
  * stacked cards on phones, where seven columns would not fit.
  * `hidden md:block` = hidden by default, shown from the "md" breakpoint (768px) up.
  */
-export function ResultsTable({ quotes, promos, picks, unranked, sortNote, sendAmountUsd, midMarketRate }: ResultsTableProps) {
-  const promoFor = (entry: { providerId: string }) => promos.find((p) => p.promo.providerId === entry.providerId);
+export function ResultsTable({ view }: { view: ResultsView }) {
+  const { rows, unranked, midMarketRate } = view;
   return (
     <section aria-labelledby="results-heading">
       <h2 id="results-heading" className="mb-2 text-lg font-semibold text-navy-900">
-        What {formatUsd(sendAmountUsd)} becomes in India
+        {view.heading}
       </h2>
-      <TopPicks picks={picks} />
-      <p aria-live="polite" className={sortNote ? "mb-3 text-sm text-navy-700" : "sr-only"}>
-        {sortNote}
+      <TopPicks picks={view.picks} />
+      {view.notice && <p className="mb-3 text-sm text-navy-700">{view.notice}</p>}
+      <p aria-live="polite" className={view.sortNote ? "mb-3 text-sm text-navy-700" : "sr-only"}>
+        {view.sortNote}
       </p>
 
       {/* Desktop table */}
       <div className="hidden overflow-x-auto rounded-xl border border-navy-100 md:block">
         <table className="w-full text-left text-sm">
           <caption className="sr-only">
-            Provider comparison for sending {formatUsd(sendAmountUsd)} to India. Mid-market reference rate{" "}
-            {formatRate(midMarketRate)}.
+            {view.caption} Mid-market reference rate {formatRate(midMarketRate)}.
           </caption>
           <thead className="bg-navy-50 text-xs uppercase tracking-wide text-navy-600">
             <tr>
@@ -109,13 +95,13 @@ export function ResultsTable({ quotes, promos, picks, unranked, sortNote, sendAm
               <th scope="col" className="px-3 py-3 text-right font-medium">Fee</th>
               <th scope="col" className="px-3 py-3 text-right font-medium">Rate markup</th>
               <th scope="col" className="px-3 py-3 font-medium">Delivery time</th>
-              <th scope="col" className="px-3 py-3 text-right font-medium">Existing customer</th>
-              <th scope="col" className="px-3 py-3 text-right font-medium">New customer</th>
+              <th scope="col" className="px-3 py-3 text-right font-medium">{view.existingHeading}</th>
+              <th scope="col" className="px-3 py-3 text-right font-medium">{view.newHeading}</th>
               <th scope="col" className="px-3 py-3 font-medium"><span className="sr-only">Official site</span></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-navy-100">
-            {quotes.map((quote) => (
+            {rows.map(({ quote, ...row }) => (
               <tr
                 key={quote.providerId}
                 className={`transition-colors hover:bg-navy-50/60 ${quote.available ? "" : "text-navy-400"}`}
@@ -136,11 +122,11 @@ export function ResultsTable({ quotes, promos, picks, unranked, sortNote, sendAm
                 <td className="px-3 py-3"><Delivery quote={quote} /></td>
                 <td className="px-3 py-3 text-right">
                   <div className="text-base font-semibold tabular-nums text-navy-900">
-                    {quote.available ? formatInr(quote.inrReceived) : "N/A"}
+                    {quote.available ? row.amount : "N/A"}
                   </div>
-                  <div className="text-xs"><BehindBest quote={quote} /></div>
+                  <div className="text-xs"><Gap row={{ quote, ...row }} bestLabel={view.bestLabel} /></div>
                 </td>
-                <td className="px-3 py-3 text-right"><NewCustomerAmount comparison={promoFor(quote)} /></td>
+                <td className="px-3 py-3 text-right"><NewCustomerAmount cell={row.newCustomer} /></td>
                 <td className="px-3 py-3 text-right">
                   <ProviderLink
                     href={quote.officialUrl}
@@ -152,7 +138,7 @@ export function ResultsTable({ quotes, promos, picks, unranked, sortNote, sendAm
                 </td>
               </tr>
             ))}
-            {unranked.map((entry) => (
+            {unranked.map(({ entry, newCustomer }) => (
               <tr key={entry.providerId} className="bg-navy-50/40">
                 <td className="px-3 py-3 text-xs text-navy-500">Not ranked</td>
                 <th scope="row" className="whitespace-nowrap px-3 py-3 font-semibold text-navy-900">
@@ -162,13 +148,13 @@ export function ResultsTable({ quotes, promos, picks, unranked, sortNote, sendAm
                   </div>
                 </th>
                 <td colSpan={5} className="px-3 py-3 text-xs text-navy-600">{entry.reason}</td>
-                <td className="px-3 py-3 text-right"><NewCustomerAmount comparison={promoFor(entry)} /></td>
+                <td className="px-3 py-3 text-right"><NewCustomerAmount cell={newCustomer} /></td>
                 <td className="px-3 py-3 text-right">
                   <ProviderLink
                     href={entry.officialUrl}
                     providerId={entry.providerId}
                     providerName={entry.providerName}
-                    rateType={promoFor(entry) ? "promo" : "standard"}
+                    rateType={newCustomer.kind === "none" ? "standard" : "promo"}
                     rank={0}
                   />
                 </td>
@@ -180,7 +166,7 @@ export function ResultsTable({ quotes, promos, picks, unranked, sortNote, sendAm
 
       {/* Mobile cards */}
       <ul className="space-y-2 md:hidden">
-        {quotes.map((quote) => (
+        {rows.map(({ quote, ...row }) => (
           <li key={quote.providerId} className="rounded-xl border border-navy-100 p-3">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
@@ -189,8 +175,8 @@ export function ResultsTable({ quotes, promos, picks, unranked, sortNote, sendAm
                 <h3 className="font-semibold leading-tight text-navy-900">{quote.providerName}</h3>
               </div>
               <div className="text-right">
-                <div className="font-semibold tabular-nums">{quote.available ? formatInr(quote.inrReceived) : "N/A"}</div>
-                <div className="text-xs"><BehindBest quote={quote} /></div>
+                <div className="font-semibold tabular-nums">{quote.available ? row.amount : "N/A"}</div>
+                <div className="text-xs"><Gap row={{ quote, ...row }} bestLabel={view.bestLabel} /></div>
               </div>
             </div>
             {/* Three small stats side by side, then delivery on one line: far shorter than a 4-row list. */}
@@ -211,9 +197,9 @@ export function ResultsTable({ quotes, promos, picks, unranked, sortNote, sendAm
             <div className="mt-2 flex items-start justify-between gap-3 rounded-lg bg-emerald-50 px-3 py-1.5 text-sm">
               {/* Never call a discount a new-customer rate when the provider does not say who gets it. */}
               <span className="text-navy-700">
-                {promoFor(quote)?.promo.eligibilityUnclear ? "With discount" : "New customer gets"}
+                {row.newCustomer.kind === "offer" && row.newCustomer.unclear ? view.unclearLabel : view.newLabel}
               </span>
-              <div className="text-right"><NewCustomerAmount comparison={promoFor(quote)} /></div>
+              <div className="text-right"><NewCustomerAmount cell={row.newCustomer} /></div>
             </div>
             <div className="mt-2 flex items-center justify-between gap-3">
               <p className="text-sm text-navy-800"><span className="text-navy-500">Arrives:</span> <Delivery quote={quote} /></p>
@@ -227,7 +213,7 @@ export function ResultsTable({ quotes, promos, picks, unranked, sortNote, sendAm
             </div>
           </li>
         ))}
-        {unranked.map((entry) => (
+        {unranked.map(({ entry, newCustomer }) => (
           <li key={entry.providerId} className="rounded-xl border border-navy-100 bg-navy-50/40 p-3">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
@@ -236,10 +222,10 @@ export function ResultsTable({ quotes, promos, picks, unranked, sortNote, sendAm
               </div>
               <span className="text-xs text-navy-500">Not ranked</span>
             </div>
-            {promoFor(entry) && (
+            {newCustomer.kind !== "none" && (
               <div className="mt-2 flex items-start justify-between gap-3 rounded-lg bg-emerald-50 px-3 py-1.5 text-sm">
-                <span className="text-navy-700">New customer gets</span>
-                <div className="text-right"><NewCustomerAmount comparison={promoFor(entry)} /></div>
+                <span className="text-navy-700">{view.newLabel}</span>
+                <div className="text-right"><NewCustomerAmount cell={newCustomer} /></div>
               </div>
             )}
             <div className="mt-2 flex items-center justify-between gap-3">
@@ -248,7 +234,7 @@ export function ResultsTable({ quotes, promos, picks, unranked, sortNote, sendAm
                 href={entry.officialUrl}
                 providerId={entry.providerId}
                 providerName={entry.providerName}
-                rateType={promoFor(entry) ? "promo" : "standard"}
+                rateType={newCustomer.kind === "none" ? "standard" : "promo"}
                 rank={0}
               />
             </div>
@@ -257,7 +243,7 @@ export function ResultsTable({ quotes, promos, picks, unranked, sortNote, sendAm
       </ul>
 
       <p className="mt-3 text-xs text-navy-500">
-        Ranked by what existing customers get. Rate, fee and markup are the regular ones; new-customer amounts use
+        {view.footnote} Rate, fee and markup are the regular ones; new-customer amounts use
         first-transfer offers. Rate markup compares each rate with a mid-market reference of {formatRate(midMarketRate)} INR per USD.
         Delivery times are each provider&apos;s own estimate for paying from a bank account, not a guarantee.
         Your bank, weekends and holidays can change them. Rates can differ if you pay by card.

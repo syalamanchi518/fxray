@@ -1,5 +1,6 @@
-import type { ComparisonResponse } from "@/lib/types";
+import type { ComparisonResponse, ReverseComparisonResponse } from "@/lib/types";
 import { formatInr, formatUsd } from "@/lib/format";
+import { costSpread } from "@/lib/resultsView";
 
 /**
  * The headline difference between the best and worst standard offers.
@@ -39,6 +40,35 @@ export function SavingsSummaryCard({ data }: { data: ComparisonResponse }) {
       </div>
       <p className="text-sm text-navy-200 sm:max-w-xs">
         {summary.bestProviderName} delivers the most and {summary.worstProviderName} the least{" "}
+        {data.source === "demo" ? "in this demo dataset" : "among the providers ranked here, using the prices we checked"}.
+        Estimate only; your actual quote will differ.
+      </p>
+    </div>
+  );
+}
+
+/** The same idea for the reverse search: how many dollars the choice of provider is worth. */
+export function CostSummaryCard({ data }: { data: ReverseComparisonResponse }) {
+  const { count, bestName, worstName, usd } = costSpread(data);
+  if (count < 2 || usd === 0) {
+    return (
+      <div className="rounded-xl border border-navy-100 bg-navy-50 p-5 text-sm text-navy-700">
+        {count === 0
+          ? `No provider in this dataset can deliver ${formatInr(data.targetInr)}. Try a different amount.`
+          : count === 1
+            ? `Only ${bestName} can deliver this amount in this dataset.`
+            : "All available providers cost the same for this transfer."}
+      </div>
+    );
+  }
+  return (
+    <div className="grid gap-2 rounded-xl border border-navy-100 bg-navy-950 px-5 py-4 text-white sm:grid-cols-[1fr_auto] sm:items-center sm:gap-4">
+      <div>
+        <p className="text-sm text-navy-200">Estimated difference between cheapest and most expensive</p>
+        <p className="mt-1 text-xl font-semibold tabular-nums sm:text-2xl">{formatUsd(usd)}</p>
+      </div>
+      <p className="text-sm text-navy-200 sm:max-w-xs">
+        {bestName} costs the least and {worstName} the most{" "}
         {data.source === "demo" ? "in this demo dataset" : "among the providers ranked here, using the prices we checked"}.
         Estimate only; your actual quote will differ.
       </p>
