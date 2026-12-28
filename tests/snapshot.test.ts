@@ -334,10 +334,6 @@ import { SNAPSHOT_2026_12_24 } from "@/lib/pricing/snapshots/2026-12-24";
 describe("December 24, 2026 snapshot at $1,000", () => {
   const comparison = buildComparison(1000, SNAPSHOT_2026_12_24);
 
-  it("is the snapshot the site shows", () => {
-    expect(LATEST_SNAPSHOT).toBe(SNAPSHOT_2026_12_24);
-  });
-
   it("ranks six providers by what existing customers get", () => {
     // Crobo 1000 x 92.88; Remitly 1000 x 92.56; Ria 999.01 x 92.57;
     // WU 1000 x 92.4458; MoneyGram 998.01 x 92.58; Wise 993.14 x 92.8602

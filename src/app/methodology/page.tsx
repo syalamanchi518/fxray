@@ -4,13 +4,15 @@ import { Formula, PageShell } from "@/components/PageShell";
 import { MAX_SEND_USD, MIN_SEND_USD } from "@/lib/calc";
 import { DEMO_MID_MARKET_RATE } from "@/lib/pricing/demoData";
 import { LATEST_SNAPSHOT } from "@/lib/pricing/verifiedSnapshotSource";
-import { formatDate, formatUsd } from "@/lib/format";
+import { formatAmountList, formatDate } from "@/lib/format";
 import { CATEGORY_LABELS, PROVIDER_LIST } from "@/lib/providers";
 
 export const metadata: Metadata = {
   title: "Methodology",
   description: "How the comparison calculates fees, exchange-rate markups, rupees received and estimated differences.",
 };
+
+const CHECKED_AMOUNTS = LATEST_SNAPSHOT.amountChecks?.map((check) => check.amountUsd) ?? [LATEST_SNAPSHOT.checkedAmountUsd ?? 1000];
 
 export default function MethodologyPage() {
   return (
@@ -24,15 +26,16 @@ export default function MethodologyPage() {
           Prices on this site are a snapshot checked by hand on {formatDate(LATEST_SNAPSHOT.asOf)}. They are not live.
         </strong>{" "}
         We opened each provider&apos;s own public website, entered{" "}
-        {formatUsd(LATEST_SNAPSHOT.checkedAmountUsd ?? 1000)}, chose payment from a US bank account and delivery to a
+        {formatAmountList(CHECKED_AMOUNTS)}, chose payment from a US bank account and delivery to a
         bank account in India, and wrote down the rate, fee and delivery time shown. We do not scrape provider
         websites.
       </p>
       <p>Known limits of the current snapshot:</p>
       <ul>
         <li>
-          Prices were checked at one amount. At other amounts we reuse the same rate and fee, and the comparison page
-          says so, because providers often price differently at other amounts.
+          {CHECKED_AMOUNTS.length > 1
+            ? `Prices were checked at ${formatAmountList(CHECKED_AMOUNTS)}. For any other amount we use the rate and fee from the closest one (exactly halfway, the smaller one) and the comparison page says which. When you search by rupees, we convert them to dollars at the market rate to find the closest one. We don't estimate prices in between, so amounts far from these, especially above $5,000, are less certain.`
+            : "Prices were checked at one amount. At other amounts we reuse the same rate and fee, and the comparison page says so, because providers often price differently at other amounts."}
         </li>
         <li>
           Prices were read one provider at a time, a few minutes apart

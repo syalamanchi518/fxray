@@ -31,8 +31,16 @@ function CategoryTag({ quote }: { quote: QuoteResult }) {
 
 function Gap({ row, bestLabel }: { row: ResultRow; bestLabel: string }) {
   if (!row.quote.available) return <span className="text-navy-500">{row.quote.unavailableReason}</span>;
-  if (row.gap === null) return <span className="font-medium text-emerald-700">{bestLabel}</span>;
-  return <span className="text-navy-600">{row.gap}</span>;
+  return (
+    <>
+      {row.gap === null ? (
+        <span className="font-medium text-emerald-700">{bestLabel}</span>
+      ) : (
+        <span className="text-navy-600">{row.gap}</span>
+      )}
+      {row.quote.priceNote && <span className="block text-navy-500">{row.quote.priceNote}</span>}
+    </>
+  );
 }
 
 /**
@@ -224,7 +232,9 @@ export function ResultsTable({ view }: { view: ResultsView }) {
             </div>
             {newCustomer.kind !== "none" && (
               <div className="mt-2 flex items-start justify-between gap-3 rounded-lg bg-emerald-50 px-3 py-1.5 text-sm">
-                <span className="text-navy-700">{view.newLabel}</span>
+                <span className="text-navy-700">
+                  {newCustomer.kind === "offer" && newCustomer.unclear ? view.unclearLabel : view.newLabel}
+                </span>
                 <div className="text-right"><NewCustomerAmount cell={newCustomer} /></div>
               </div>
             )}

@@ -8,7 +8,7 @@
  */
 
 /** The providers this MVP compares. Adding one means adding it here first. */
-export type ProviderId = "wise" | "remitly" | "western-union" | "xoom" | "ria" | "moneygram" | "crobo" | "icici-money2india";
+export type ProviderId = "wise" | "remitly" | "western-union" | "xoom" | "ria" | "moneygram" | "crobo" | "lemfi" | "icici-money2india";
 
 /**
  * What kind of company a provider is. Banks and money transfer services are
@@ -76,6 +76,14 @@ export interface RateOffer {
   conditions?: string;
   /** True for a discount whose page does not say who qualifies, so we never call it a new-customer rate. */
   eligibilityUnclear?: boolean;
+  /** A few words shown right under the amount when the price itself needs a caution. */
+  priceNote?: string;
+}
+
+/** The prices read for one amount. */
+export interface AmountCheck {
+  amountUsd: number;
+  offers: RateOffer[];
 }
 
 /** Everything a pricing source returns: the offers plus where and when they came from. */
@@ -98,6 +106,12 @@ export interface PricingSnapshot {
    * Results at other amounts reuse the same rate and fee, which may not hold.
    */
   checkedAmountUsd?: number;
+  /**
+   * When prices were checked at several amounts: one entry per amount. `offers` and
+   * `checkedAmountUsd` above repeat the $1,000 entry, which every snapshot has.
+   * snapshotForAmount in compare.ts picks the entry closest to what the visitor types.
+   */
+  amountChecks?: AmountCheck[];
   /** Extra caveats about specific prices, shown to users under "Details". */
   notes?: string[];
   /** Providers with no usable prices in this snapshot, and why. Shown to users, never ranked. */
@@ -151,6 +165,7 @@ export interface QuoteResult {
   unavailableReason?: string;
   conditions?: string;
   eligibilityUnclear?: boolean;
+  priceNote?: string;
 }
 
 /** A standard quote after ranking: its position and how far it is from the best. */
@@ -209,7 +224,10 @@ export interface SnapshotInfo {
   midMarketRate: number;
   midMarketSource?: string;
   checkedTimeLabel?: string;
+  /** The checked amount these results use. */
   checkedAmountUsd?: number;
+  /** Every amount prices were checked at, smallest first. */
+  allCheckedAmountsUsd: number[];
   notes: string[];
   notChecked: NotCheckedEntry[];
   /** Today's market rate, or null if it could not be fetched. Filled in by the API route. */

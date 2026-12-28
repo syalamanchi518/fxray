@@ -23,6 +23,13 @@ export const MAX_TITLE_LENGTH = 34;
 
 export const CHANGES: SiteChange[] = [
   {
+    date: "2026-12-28",
+    title: "LemFi, plus $200 and $5,000 prices",
+    detail:
+      "New prices from December 28, checked at $200, $1,000 and $5,000. LemFi is listed too, but not ranked because its page doesn't show a fee.",
+    youAsked: true,
+  },
+  {
     date: "2026-12-26",
     title: "Charts of past prices",
     detail: "See what each provider gave, and what it really cost, every time we checked prices.",

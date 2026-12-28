@@ -6,6 +6,19 @@ import { calculateQuote, rankQuotes, roundTo, selectTopPicks, summarizeSavings }
 import { PROVIDERS } from "./providers";
 import type { ComparisonResponse, PricingSnapshot, PromoComparison, QuoteResult, SnapshotInfo } from "./types";
 
+/**
+ * Uses the prices checked at the amount closest to `amountUsd`. Exactly halfway
+ * between two, the smaller one is used. A snapshot checked at one amount is
+ * returned unchanged. We never blend two checks: that would invent a price.
+ */
+export function snapshotForAmount(snapshot: PricingSnapshot, amountUsd: number): PricingSnapshot {
+  const checks = [...(snapshot.amountChecks ?? [])].sort((a, b) => a.amountUsd - b.amountUsd);
+  if (checks.length === 0) return snapshot;
+  const distance = (check: { amountUsd: number }) => Math.abs(check.amountUsd - amountUsd);
+  const closest = checks.reduce((best, check) => (distance(check) < distance(best) ? check : best));
+  return { ...snapshot, checkedAmountUsd: closest.amountUsd, offers: closest.offers };
+}
+
 /** The parts of a response that describe the prices themselves. Shared with the reverse search. */
 export function snapshotInfo(snapshot: PricingSnapshot): SnapshotInfo {
   return {
@@ -17,6 +30,9 @@ export function snapshotInfo(snapshot: PricingSnapshot): SnapshotInfo {
     midMarketSource: snapshot.midMarketSource,
     checkedTimeLabel: snapshot.checkedTimeLabel,
     checkedAmountUsd: snapshot.checkedAmountUsd,
+    allCheckedAmountsUsd: (snapshot.amountChecks?.map((check) => check.amountUsd) ?? [snapshot.checkedAmountUsd ?? []])
+      .flat()
+      .sort((a, b) => a - b),
     notes: snapshot.notes ?? [],
     notChecked: (snapshot.notChecked ?? []).map((entry) => ({
       ...entry,
@@ -28,7 +44,8 @@ export function snapshotInfo(snapshot: PricingSnapshot): SnapshotInfo {
   };
 }
 
-export function buildComparison(sendAmountUsd: number, snapshot: PricingSnapshot): ComparisonResponse {
+export function buildComparison(sendAmountUsd: number, published: PricingSnapshot): ComparisonResponse {
+  const snapshot = snapshotForAmount(published, sendAmountUsd);
   const { midMarketRate } = snapshot;
 
   // 1. Standard offers: these are what everyone can get, so ranking uses only these.

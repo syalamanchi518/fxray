@@ -17,6 +17,17 @@ export function formatUsd(value: number): string {
   return usd.format(value);
 }
 
+/** For amounts people type: "$1,000", but "$1,000.50" when there are cents. */
+export function formatShortUsd(value: number): string {
+  return usd.format(value).replace(/\.00$/, "");
+}
+
+/** "$200, $1,000 and $5,000" */
+export function formatAmountList(amounts: number[]): string {
+  const names = amounts.map(formatShortUsd);
+  return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+}
+
 export function formatInr(value: number): string {
   return inr.format(value);
 }

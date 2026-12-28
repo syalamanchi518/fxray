@@ -8,7 +8,10 @@ import { calculateFee, calculateMarkupPercent, calculateQuote, roundTo } from ".
 import { PROVIDERS } from "./providers";
 import type { PricingSnapshot, ProviderId, RateOffer } from "./types";
 
-/** Every snapshot was checked at this amount, so no price here is stretched to another amount. */
+/**
+ * Every snapshot was checked at this amount, so no price here is stretched to another amount.
+ * Newer snapshots were also checked at other amounts; the charts leave those out.
+ */
 export const TREND_AMOUNT_USD = 1000;
 
 /** Below either of these we tell visitors not to read a trend into the lines. */

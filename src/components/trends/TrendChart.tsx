@@ -11,7 +11,7 @@ import type { ProviderId } from "@/lib/types";
  * told apart without seeing color. The colors are the Okabe-Ito set, which was
  * designed for colorblind readers.
  */
-type Shape = "circle" | "square" | "diamond" | "up" | "down" | "plus" | "cross" | "bar";
+type Shape = "circle" | "square" | "diamond" | "up" | "down" | "plus" | "cross" | "bar" | "post";
 const STYLES: Record<ProviderId, { color: string; shape: Shape }> = {
   wise: { color: "#0072b2", shape: "circle" },
   remitly: { color: "#d55e00", shape: "square" },
@@ -19,9 +19,10 @@ const STYLES: Record<ProviderId, { color: string; shape: Shape }> = {
   ria: { color: "#cc79a7", shape: "diamond" },
   moneygram: { color: "#56b4e9", shape: "down" },
   crobo: { color: "#e69f00", shape: "plus" },
-  // Not ranked today, so not drawn. They have a style ready in case that changes.
+  // Not ranked today, so not drawn. These have a style ready in case that changes.
   xoom: { color: "#6a4ce2", shape: "cross" },
   "icici-money2india": { color: "#34497a", shape: "bar" },
+  lemfi: { color: "#8a5a00", shape: "post" },
 };
 
 const SHAPES: Record<Shape, string> = {
@@ -33,6 +34,7 @@ const SHAPES: Record<Shape, string> = {
   plus: "M-1.8,-5.5H1.8V-1.8H5.5V1.8H1.8V5.5H-1.8V1.8H-5.5V-1.8H-1.8Z",
   cross: "M-5,-3L-3,-5L0,-2L3,-5L5,-3L2,0L5,3L3,5L0,2L-3,5L-5,3L-2,0Z",
   bar: "M-5.5,-2.5H5.5V2.5H-5.5Z",
+  post: "M-2.5,-5.5H2.5V5.5H-2.5Z",
 };
 
 export type TrendMetric = "inr" | "cost";

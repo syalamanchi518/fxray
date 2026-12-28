@@ -20,7 +20,7 @@ import {
   sortQuotes,
   toCents,
 } from "./calc";
-import { snapshotInfo } from "./compare";
+import { snapshotForAmount, snapshotInfo } from "./compare";
 import { PROVIDERS } from "./providers";
 import type {
   FeeRule,
@@ -170,7 +170,10 @@ function selectReversePicks(standard: ReverseQuote[], promos: ReversePromo[]): R
   };
 }
 
-export function buildReverseComparison(targetInr: number, snapshot: PricingSnapshot): ReverseComparisonResponse {
+export function buildReverseComparison(targetInr: number, published: PricingSnapshot): ReverseComparisonResponse {
+  // Every provider needs slightly different dollars. We pick the checked amount once, from the
+  // dollars at the market rate, so all providers are compared using the same check.
+  const snapshot = snapshotForAmount(published, targetInr / published.midMarketRate);
   const quotesFor = (rateType: RateOffer["rateType"]) =>
     snapshot.offers
       .filter((offer) => offer.rateType === rateType)

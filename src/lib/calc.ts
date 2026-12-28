@@ -197,6 +197,7 @@ export function calculateQuote(
     delivery: offer.delivery,
     conditions: offer.conditions,
     eligibilityUnclear: offer.eligibilityUnclear,
+    priceNote: offer.priceNote,
     feeUsd: 0,
     amountConvertedUsd: 0,
     inrReceived: 0,

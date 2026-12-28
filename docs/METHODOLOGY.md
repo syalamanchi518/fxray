@@ -4,7 +4,7 @@ This matches the public `/methodology` page and the code in `src/lib/calc.ts`. I
 
 ## Providers
 
-Eight providers, each with a `category`: Wise, Remitly, Western Union, Xoom, Ria, MoneyGram and Crobo (money transfer services) and ICICI Money2India (bank). The list lives in `src/lib/providers.ts`. Every provider, bank or not, goes through the same formulas below. Their figures come from the latest hand-checked snapshot (December 21, 2026, at $1,000). Providers that hide part of their pricing until sign-up or login are listed as "not ranked" with the reason, never guessed.
+Nine providers, each with a `category`: Wise, Remitly, Western Union, Xoom, Ria, MoneyGram, Crobo and LemFi (money transfer services) and ICICI Money2India (bank). The list lives in `src/lib/providers.ts`. Every provider, bank or not, goes through the same formulas below. Their figures come from the latest hand-checked snapshot (December 28, 2026, at $200, $1,000 and $5,000). Providers that hide part of their pricing until sign-up or login are listed as "not ranked" with the reason, never guessed.
 
 ## Inputs
 
@@ -15,6 +15,16 @@ Eight providers, each with a `category`: Wise, Remitly, Western Union, Xoom, Ria
 | `M` | Mid-market reference rate, INR per USD | Pricing source |
 | fee rules | List of `{ upToUsd, flatFeeUsd, percentFee }` | Pricing source |
 | limits | `minSendUsd`, `maxSendUsd` | Pricing source |
+
+## Which checked amount is used
+
+`snapshotForAmount` in `src/lib/compare.ts` picks the checked amount closest to `A` in dollars. Exactly halfway, it picks the smaller one ($600 uses the $200 prices, $3,000 uses the $1,000 prices). The rate and fee are used as they were read; we never average two checks. The reverse search picks once for all providers, from `rupees / M`. The page always says which amount was used.
+
+Because of this, results can jump at $600 and $3,000. Fees that grow with the amount (Wise's) are too low above the checked amount and too high below it, so results far from a checked amount are less certain.
+
+## Fees added on top
+
+Some providers add the fee on top of the amount you type; Wise takes it out. `A` is always everything the sender pays, so `C = A - fee` treats both the same way. Example: Remitly at $200 converts $196.01, not $200. Provider pages can therefore show slightly more rupees than we do.
 
 ## Formulas
 

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { DataSourceKind } from "@/lib/types";
-import { daysSince, formatDate, formatUsd } from "@/lib/format";
+import { daysSince, formatAmountList, formatDate, formatShortUsd } from "@/lib/format";
 
 /**
  * Props are a component's inputs, like a method's parameters in Java.
@@ -12,8 +12,10 @@ interface DataSourceNoticeProps {
   asOf?: string;
   /** For a snapshot: when in the day prices were read. */
   checkedTimeLabel?: string;
-  /** For a snapshot: the amount prices were checked at. */
+  /** For a snapshot: the checked amount these results use. */
   checkedAmountUsd?: number;
+  /** Every amount prices were checked at. */
+  allCheckedAmountsUsd?: number[];
   /** The amount the visitor is comparing. */
   sendAmountUsd?: number;
   /** In the reverse search every provider needs a different amount, so the warning is worded for all of them. */
@@ -48,6 +50,7 @@ export function DataSourceNotice({
   asOf,
   checkedTimeLabel,
   checkedAmountUsd,
+  allCheckedAmountsUsd = [],
   sendAmountUsd,
   amountsVary = false,
   children,
@@ -56,6 +59,7 @@ export function DataSourceNotice({
   const isDemo = source === "demo";
   const differentAmount =
     checkedAmountUsd !== undefined && sendAmountUsd !== undefined && checkedAmountUsd !== sendAmountUsd;
+  const severalChecked = allCheckedAmountsUsd.length > 1;
   // Hand-checked prices older than 2 days get an explicit warning (see docs/DATA_SOURCING_PLAN.md).
   const ageDays = source === "verified-snapshot" && asOf ? daysSince(asOf) : 0;
 
@@ -69,14 +73,18 @@ export function DataSourceNotice({
       )}
       {amountsVary && checkedAmountUsd !== undefined && (
         <p className="mt-2">
-          <strong>Note:</strong> prices were checked for {formatUsd(checkedAmountUsd)}. We apply the same rates and fees
-          to other amounts, but providers often charge differently.
+          <strong>Note:</strong>{" "}
+          {severalChecked
+            ? `we checked prices for ${formatAmountList(allCheckedAmountsUsd)}, and used the ones for ${formatShortUsd(checkedAmountUsd)} because it's closest. Providers often charge differently at other amounts.`
+            : `prices were checked for ${formatShortUsd(checkedAmountUsd)}. We apply the same rates and fees to other amounts, but providers often charge differently.`}
         </p>
       )}
       {differentAmount && (
         <p className="mt-2">
-          <strong>Note:</strong> prices were checked for {formatUsd(checkedAmountUsd!)}. For {formatUsd(sendAmountUsd!)}{" "}
-          we apply the same rates and fees, but providers often charge differently at other amounts.
+          <strong>Note:</strong>{" "}
+          {severalChecked
+            ? `we checked prices for ${formatAmountList(allCheckedAmountsUsd)}. For ${formatShortUsd(sendAmountUsd!)} we used the ones for ${formatShortUsd(checkedAmountUsd!)} because it's closest, but providers often charge differently at other amounts.`
+            : `prices were checked for ${formatShortUsd(checkedAmountUsd!)}. For ${formatShortUsd(sendAmountUsd!)} we apply the same rates and fees, but providers often charge differently at other amounts.`}
         </p>
       )}
     </>
@@ -106,7 +114,8 @@ export function DataSourceNotice({
           <>
             {" "}
             Checked {formatDate(asOf)}
-            {checkedTimeLabel ? `, ${checkedTimeLabel}` : ""}.
+            {checkedTimeLabel ? `, ${checkedTimeLabel}` : ""}
+            {checkedAmountUsd !== undefined ? `, for ${formatShortUsd(checkedAmountUsd)}` : ""}.
           </>
         )}
       </p>

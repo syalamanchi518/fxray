@@ -17,7 +17,7 @@ import { ComparisonTool } from "@/components/compare/ComparisonTool";
 export const metadata: Metadata = {
   title: "Compare US to India Money Transfers",
   description:
-    "Compare Wise, Remitly, Western Union, Xoom, Ria, MoneyGram, Crobo and ICICI Money2India for sending US dollars to India (prices checked by hand on a known date, not live).",
+    "Compare Wise, Remitly, Western Union, Xoom, Ria, MoneyGram, Crobo, LemFi and ICICI Money2India for sending US dollars to India (prices checked by hand on a known date, not live).",
 };
 
 const DEFAULTS = { send: "1000", receive: "50000" };

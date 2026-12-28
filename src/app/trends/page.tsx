@@ -120,8 +120,12 @@ fee %         = fee / amount sent x 100`}</Formula>
         </li>
         <li>Lines start when we first checked a provider&apos;s regular price. A gap means we didn&apos;t have it that day.</li>
         <li>
-          Xoom and ICICI Money2India aren&apos;t here because they hide their regular rate or fee. New-customer offers
-          aren&apos;t included.
+          Xoom, ICICI Money2India and LemFi aren&apos;t here because their pages don&apos;t show a regular rate or a fee.
+          New-customer offers aren&apos;t included.
+        </li>
+        <li>
+          Everything here is for {amount}. Since December 28, 2026 we also check $200 and $5,000, and the order of
+          providers can be different at those amounts. The compare page uses those prices.
         </li>
       </ul>
       <p>

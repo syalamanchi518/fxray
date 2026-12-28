@@ -28,6 +28,7 @@ research, the decisions and the outreach are the founder's.
 | 2026-12-26 | Built the reverse search on the compare page: enter the rupees a family needs and see the fewest dollars to send with each provider. A tester asked for it on Dec 24, and the founder had the same idea for rent and tuition. |
 | 2026-12-26 | Added a "What's new" page that lists changes by date and marks the ones visitors asked for, with a one-line headline on the home and compare pages. |
 | 2026-12-26 | Added a "How prices changed" page with two charts: rupees received for $1,000, and hidden cost vs. the market rate. It uses only the published snapshots. This is the start of the research on what providers really charge over time. |
+| 2026-12-28 | Sixth snapshot, and the first at three amounts ($200, $1,000 and $5,000). The compare page now uses the checked amount closest to what a visitor types. Added LemFi, which a tester asked for. Finding: the order changes with the amount. Among existing-customer prices, Wise is 2nd of 6 at $200 and last at $1,000, because fees matter more on small transfers. |
 
 ## Decisions and why
 
@@ -39,6 +40,10 @@ research, the decisions and the outreach are the founder's.
 | 2026-12-24 | Keep Xoom and ICICI "Not ranked". | Xoom hides its regular rate and ICICI hides its fee, so a rank would be a guess. |
 | 2026-12-25 | Don't build email alerts or a monthly planner yet. | Both need automatic price data, which FXray doesn't have. Copying prices from provider websites automatically usually breaks their terms. A weekly price update is the honest alternative. |
 | 2026-12-25 | Don't add LemFi until its price has been checked by hand. | Every provider on the site needs a real, dated price. |
+| 2026-12-28 | List LemFi but don't rank it. | Its calculator doesn't show a fee or say who gets its 93.50 rate, so a rank would be a guess. |
+| 2026-12-28 | Use the closest checked amount instead of estimating prices in between. | Averaging two checks would show a price no provider offered. |
+| 2026-12-28 | Keep ranking Crobo by its crossed-out "previously" rate, with a label on the row. | It is the closest thing to a regular rate on Crobo's page, and it matches earlier snapshots. It may not be what an existing customer gets. |
+| 2026-12-28 | Use Western Union's send-money form, not its homepage. | The two showed different regular rates at the same minute (93.03 and 92.18 at $1,000). The form is where you see the price before paying. |
 | 2026-12-25 | No paid ads for now. | Community sharing fits this audience better, and real users who find it on their own say more about the project. |
 
 ## Numbers to track
@@ -49,11 +54,11 @@ testing.
 | Date | Price snapshots logged | Providers | Feedback messages | "Helpful: yes" answers | Visitors since launch |
 |---|---|---|---|---|---|
 | 2026-12-26 | 5 published on the site (Dec 18, 20, 21, 22, 24) | 8 | about 10 written | 5 | not launched yet |
+| 2026-12-28 | 6 published on the site (added Dec 28) | 9 (6 ranked) | not recounted | not recounted | not launched yet |
 
 ## Next up
 
-- Fresh price check before sharing the link again, including Crobo Instant if its rate is shown without signing up.
-- Check LemFi's price by hand, then add it.
+- Find out what an existing Crobo customer gets, and whether LemFi charges a fee and who gets its 93.50 rate. Asking their support teams worked for Crobo's delivery time.
 - Watch one person use the site on a phone without help.
 - Public launch in early January, in waves. Write the launch date here.
 - More snapshots, so the charts cover at least two weeks. Record the time and use the same market-rate source (Xe) every time.

@@ -178,6 +178,7 @@ export function ComparisonTool({ initialMode, initialAmounts, inrLimits }: Compa
             asOf={data.asOf}
             checkedTimeLabel={data.checkedTimeLabel}
             checkedAmountUsd={data.checkedAmountUsd}
+            allCheckedAmountsUsd={data.allCheckedAmountsUsd}
             sendAmountUsd={data.mode === "send" ? data.sendAmountUsd : undefined}
             amountsVary={data.mode === "receive"}
           >

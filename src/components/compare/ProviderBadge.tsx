@@ -16,6 +16,7 @@ const BADGES: Record<ProviderId, { initials: string; className: string }> = {
   ria: { initials: "Ri", className: "bg-orange-100 text-orange-900" },
   moneygram: { initials: "MG", className: "bg-teal-100 text-teal-900" },
   crobo: { initials: "C", className: "bg-violet-100 text-violet-900" },
+  lemfi: { initials: "L", className: "bg-yellow-100 text-yellow-900" },
   "icici-money2india": { initials: "IC", className: "bg-rose-100 text-rose-900" },
 };
 
