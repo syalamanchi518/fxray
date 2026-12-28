@@ -2,7 +2,7 @@ import { DELIVERY_NOT_STATED_HOURS } from "../../calc";
 import type { AmountCheck, DeliveryEstimate, FeeRule, PricingSnapshot, ProviderId, RateOffer } from "../../types";
 
 /**
- * VERIFIED SNAPSHOT: December 28, 2026, 6:00 to 6:13 pm Eastern.
+ * VERIFIED SNAPSHOT: December 28, 2026, 6:00 to 6:34 pm Eastern.
  *
  * The first snapshot checked at three amounts: $200, $1,000 and $5,000. Each
  * amount has its own rates and fees below, because providers price them
@@ -44,6 +44,11 @@ const CROBO_DELIVERY: DeliveryEstimate = {
   label: "3-5 business days (Crobo Max)",
   note: "Confirmed by Crobo support, Dec 26, 2026. Crobo Instant takes about 15 minutes, but we haven't checked its rate.",
 };
+
+// The page offered this account "Express Delivery" but gave no general time, so ICICI can't win "fastest".
+const ICICI_DELIVERY: DeliveryEstimate = { ...NOT_SHOWN, note: "Some accounts qualify for delivery within 4 hours" };
+/** ICICI shows its fee only after login, so this price comes from one existing customer's account. */
+const ICICI_NOTE = { priceNote: "Seen in one customer's account; your fee may differ" };
 
 const MAX = 50_000;
 const flatFee = (usd: number): FeeRule[] => [{ upToUsd: Infinity, flatFeeUsd: usd, percentFee: 0 }];
@@ -104,6 +109,7 @@ const AT_200: AmountCheck = {
     standard("western-union", 93.0255, 1.99, WU_DELIVERY),
     standard("ria", 93.08, 1.99, RIA_DELIVERY, RIA_LIMIT),
     standard("moneygram", 92.99, 1.99, MONEYGRAM_DELIVERY),
+    standard("icici-money2india", 92.87, 4, ICICI_DELIVERY, ICICI_NOTE),
     promo("wise", 93.453, 0, WISE_DELIVERY, "First-time customers only. Same rate, with the $2.16 fee removed on a $200 transfer."),
     promo("remitly", 93.91, 0, REMITLY_DELIVERY, REMITLY_NEW),
     promo("western-union", 94.0801, 0, WU_DELIVERY, WU_NEW),
@@ -124,6 +130,7 @@ const AT_1000: AmountCheck = {
     standard("western-union", 93.0255, 0, WU_DELIVERY),
     standard("ria", 93.13, 0.99, RIA_DELIVERY, RIA_LIMIT),
     standard("moneygram", 93.04, 1.99, MONEYGRAM_DELIVERY),
+    standard("icici-money2india", 92.87, 0, ICICI_DELIVERY, ICICI_NOTE),
     promo("wise", 93.453, 2.91, WISE_DELIVERY, "First-time customers only. Same rate, with a $3.94 fee discount on a $1,000 transfer."),
     promo("remitly", 93.91, 0, REMITLY_DELIVERY, REMITLY_NEW),
     promo("western-union", 94.0801, 0, WU_DELIVERY, WU_NEW),
@@ -143,6 +150,7 @@ const AT_5000: AmountCheck = {
     standard("western-union", 93.119, 0, WU_DELIVERY),
     standard("ria", 93.13, 0.99, RIA_DELIVERY, RIA_LIMIT),
     standard("moneygram", 93, 3.99, MONEYGRAM_DELIVERY),
+    standard("icici-money2india", 92.87, 0, ICICI_DELIVERY, ICICI_NOTE),
     promo("remitly", 93.91, 0, REMITLY_DELIVERY, REMITLY_NEW),
     promo("western-union", 94.0801, 0, WU_DELIVERY, WU_NEW),
     // The welcome rate is lower at this amount.
@@ -159,7 +167,7 @@ export const SNAPSHOT_2026_12_28: PricingSnapshot = {
   source: "verified-snapshot",
   sourceLabel: "Prices checked by hand on each provider's website, December 28, 2026",
   asOf: "2026-12-28T23:13:00Z",
-  checkedTimeLabel: "between 6:00 and 6:13 pm Eastern time",
+  checkedTimeLabel: "between 6:00 and 6:34 pm Eastern time",
   midMarketRate: SNAPSHOT_2026_12_28_MID_RATE,
   midMarketSource: "Xe mid-market rate at 6:13 pm Eastern, December 28, 2026",
   // The $1,000 check is the main one, so it can be compared with every earlier snapshot.
@@ -172,6 +180,7 @@ export const SNAPSHOT_2026_12_28: PricingSnapshot = {
     "Western Union's homepage showed a lower regular rate (92.18 at $200 and $1,000, 92.84 at $5,000, paying by debit card) than its send-money form at the same minute (93.03 and 93.12). We use the form, where you see the price before paying.",
     "At $5,000, Wise's price is for paying by bank transfer instead of ACH.",
     "MoneyGram's page doesn't say which payment method its fee is for, so its fee may differ when you pay from a bank account.",
+    "ICICI Money2India shows its fee only after login. We used the price shown in one existing customer's account, without its rewards bonus or a promo code. The rate matches the one ICICI publishes, but the fee may differ for other accounts. The payment method wasn't shown.",
   ],
   notChecked: [
     {
@@ -183,11 +192,6 @@ export const SNAPSHOT_2026_12_28: PricingSnapshot = {
       providerId: "xoom",
       reason:
         "Shows its regular rate only after sign-up, so it isn't ranked. Its first-time rate on December 28 was 93.26 to 93.29 INR per USD. Its page says deposits to major banks take minutes under ₹5 lakh, otherwise up to 2 hours.",
-    },
-    {
-      providerId: "icici-money2india",
-      reason:
-        "Shows its fee only to logged-in customers, so it isn't ranked. Its published rate on December 28 was 92.87 INR per USD for up to $5,000.",
     },
   ],
 };

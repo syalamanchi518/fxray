@@ -57,6 +57,7 @@ describe("December 28, 2026 snapshot", () => {
     expect(ranking(200)).toEqual([
       ["Crobo", 18_700, 1], ["Wise", 18_488.74, 2], ["Ria", 18_430.77, 3],
       ["Western Union", 18_419.98, 4], ["MoneyGram", 18_412.95, 5], ["Remitly", 18_252.45, 6],
+      ["ICICI Money2India", 18_202.52, 7], // 196 x 92.87
     ]);
   });
 
@@ -64,7 +65,8 @@ describe("December 28, 2026 snapshot", () => {
     // Remitly 1000 x 93.21; Ria 999.01 x 93.13; WU 1000 x 93.0255; MoneyGram 998.01 x 93.04; Wise 993.15 x 93.453
     expect(ranking(1000)).toEqual([
       ["Crobo", 93_500, 1], ["Remitly", 93_210, 2], ["Ria", 93_037.8, 3],
-      ["Western Union", 93_025.5, 4], ["MoneyGram", 92_854.85, 5], ["Wise", 92_812.85, 6],
+      ["Western Union", 93_025.5, 4], ["ICICI Money2India", 92_870, 5], ["MoneyGram", 92_854.85, 6],
+      ["Wise", 92_812.85, 7],
     ]);
   });
 
@@ -73,6 +75,7 @@ describe("December 28, 2026 snapshot", () => {
     expect(ranking(5000)).toEqual([
       ["Crobo", 467_500, 1], ["Remitly", 466_250, 2], ["Western Union", 465_595, 3],
       ["Ria", 465_557.8, 4], ["Wise", 464_649.25, 5], ["MoneyGram", 464_628.93, 6],
+      ["ICICI Money2India", 464_350, 7],
     ]);
   });
 
@@ -105,11 +108,17 @@ describe("December 28, 2026 snapshot", () => {
     expect(lemfi.newCustomer).toMatchObject({ kind: "offer", unclear: true, gain: null });
   });
 
-  it("labels Crobo's price on its own row at every amount", () => {
+  it("labels Crobo's and ICICI's prices on their own rows at every amount", () => {
     for (const amount of [200, 1000, 5000]) {
       const labeled = buildComparison(amount, SNAPSHOT).standard.filter((q) => q.priceNote);
-      expect(labeled.map((q) => q.providerId)).toEqual(["crobo"]);
+      expect(labeled.map((q) => q.providerId).sort()).toEqual(["crobo", "icici-money2india"]);
     }
+  });
+
+  it("never calls ICICI the fastest, because only some accounts get its 4-hour delivery", () => {
+    const comparison = buildComparison(1000, SNAPSHOT);
+    expect(comparison.topPicks.fastest?.providerNames).toEqual(["Wise"]);
+    expect(comparison.notChecked.map((e) => e.providerId)).toEqual(["lemfi", "xoom"]);
   });
 
   it("says Wise's $5,000 price is for a bank transfer, not ACH", () => {

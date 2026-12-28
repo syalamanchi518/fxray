@@ -24,6 +24,12 @@ export const MAX_TITLE_LENGTH = 34;
 export const CHANGES: SiteChange[] = [
   {
     date: "2026-12-28",
+    title: "ICICI Money2India is now ranked",
+    detail: "We now have its fee at $200, $1,000 and $5,000, so you can compare it with the others.",
+    youAsked: true,
+  },
+  {
+    date: "2026-12-28",
     title: "LemFi, plus $200 and $5,000 prices",
     detail:
       "New prices from December 28, checked at $200, $1,000 and $5,000. LemFi is listed too, but not ranked because its page doesn't show a fee.",

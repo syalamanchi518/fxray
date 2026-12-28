@@ -19,9 +19,10 @@ const STYLES: Record<ProviderId, { color: string; shape: Shape }> = {
   ria: { color: "#cc79a7", shape: "diamond" },
   moneygram: { color: "#56b4e9", shape: "down" },
   crobo: { color: "#e69f00", shape: "plus" },
+  // Black, also from Okabe-Ito, so it is not mistaken for Wise's blue.
+  "icici-money2india": { color: "#1a1a1a", shape: "bar" },
   // Not ranked today, so not drawn. These have a style ready in case that changes.
   xoom: { color: "#6a4ce2", shape: "cross" },
-  "icici-money2india": { color: "#34497a", shape: "bar" },
   lemfi: { color: "#8a5a00", shape: "post" },
 };
 

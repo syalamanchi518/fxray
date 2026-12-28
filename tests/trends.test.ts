@@ -61,7 +61,8 @@ describe("buildTrends", () => {
     expect(seriesFor("western-union").values[0]).toBeNull();
     expect(seriesFor("moneygram").values.slice(0, 2)).toEqual([null, null]);
     expect(seriesFor("crobo").values.slice(0, 3)).toEqual([null, null, null]);
-    expect(trends.series.some((s) => s.providerId === "xoom" || s.providerId === "icici-money2india")).toBe(false);
+    expect(trends.series.some((s) => s.providerId === "xoom")).toBe(false);
+    expect(seriesFor("icici-money2india").values.slice(0, 5).every((v) => v === null)).toBe(true);
   });
 
   it("matches numbers worked out by hand", () => {
