@@ -29,6 +29,7 @@ research, the decisions and the outreach are the founder's.
 | 2026-12-26 | Added a "What's new" page that lists changes by date and marks the ones visitors asked for, with a one-line headline on the home and compare pages. |
 | 2026-12-26 | Added a "How prices changed" page with two charts: rupees received for $1,000, and hidden cost vs. the market rate. It uses only the published snapshots. This is the start of the research on what providers really charge over time. |
 | 2026-12-28 | Sixth snapshot, and the first at three amounts ($200, $1,000 and $5,000). The compare page now uses the checked amount closest to what a visitor types. Added LemFi, which a tester asked for. Finding: the order changes with the amount. Among existing-customer prices, Wise is 2nd of 7 at $200 and last at $1,000, because fees matter more on small transfers. |
+| 2026-12-28 | Bought fxray.org and made it the main address before the public launch. fxray.vercel.app still works. |
 
 ## Decisions and why
 

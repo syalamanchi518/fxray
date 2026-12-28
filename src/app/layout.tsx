@@ -8,9 +8,12 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { VercelAnalytics } from "@/components/VercelAnalytics";
 
-import { SITE_NAME, SITE_TAGLINE } from "@/lib/site";
+import { SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  // "./" means "this page": each page tells search engines its fxray.org address is the main one.
+  alternates: { canonical: "./" },
   title: { default: `${SITE_NAME}: Compare US to India Money Transfers`, template: `%s | ${SITE_NAME}` },
   description: `${SITE_TAGLINE} Compare exchange rates, fees, markups and delivery times. Prices are checked by hand on a known date, not live.`,
 };
