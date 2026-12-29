@@ -19,32 +19,32 @@ export function SiteFooter() {
         <nav aria-label="Footer">
           <ul className="space-y-2">
             <li>
-              <Link className="hover:text-navy-900" href="/trends">
+              <Link className="underline decoration-transparent underline-offset-4 transition-colors hover:text-navy-900 hover:decoration-emerald-600" href="/trends">
                 How prices changed
               </Link>
             </li>
             <li>
-              <Link className="hover:text-navy-900" href="/whats-new">
+              <Link className="underline decoration-transparent underline-offset-4 transition-colors hover:text-navy-900 hover:decoration-emerald-600" href="/whats-new">
                 What&apos;s new
               </Link>
             </li>
             <li>
-              <Link className="hover:text-navy-900" href="/methodology">
+              <Link className="underline decoration-transparent underline-offset-4 transition-colors hover:text-navy-900 hover:decoration-emerald-600" href="/methodology">
                 Methodology
               </Link>
             </li>
             <li>
-              <Link className="hover:text-navy-900" href="/privacy">
+              <Link className="underline decoration-transparent underline-offset-4 transition-colors hover:text-navy-900 hover:decoration-emerald-600" href="/privacy">
                 Privacy
               </Link>
             </li>
             <li>
-              <Link className="hover:text-navy-900" href="/about">
+              <Link className="underline decoration-transparent underline-offset-4 transition-colors hover:text-navy-900 hover:decoration-emerald-600" href="/about">
                 About
               </Link>
             </li>
             <li>
-              <Link className="hover:text-navy-900" href="/feedback">
+              <Link className="underline decoration-transparent underline-offset-4 transition-colors hover:text-navy-900 hover:decoration-emerald-600" href="/feedback">
                 Send feedback
               </Link>
             </li>

@@ -53,7 +53,7 @@ export function QuickQuestion() {
                 type="button"
                 disabled={status === "sending"}
                 onClick={() => send(choice.value)}
-                className="min-h-10 rounded-lg border border-navy-200 px-4 font-medium text-navy-900 transition-colors hover:bg-navy-50 disabled:opacity-60"
+                className="btn-quiet min-h-10 rounded-lg px-4 text-navy-900 hover:bg-navy-50 active:bg-navy-100 disabled:opacity-60"
               >
                 {status === "sending" && answer === choice.value ? "Saving..." : choice.label}
               </button>
@@ -63,11 +63,11 @@ export function QuickQuestion() {
       )}
       {/* Always present, so screen readers announce the message when it appears. */}
       <div role="status" className={status === "saved" || status === "failed" ? "w-full" : "sr-only"}>
-        {status === "failed" && <p className="text-red-700">That did not save. Please try again.</p>}
+        {status === "failed" && <p className="fade-in text-red-700">That did not save. Please try again.</p>}
         {status === "saved" && (
-          <p>
+          <p className="fade-in">
             Thanks, your answer was saved.{" "}
-            <Link href="/feedback" className="font-medium text-emerald-700 underline">
+            <Link href="/feedback" className="font-medium text-emerald-700 underline transition-colors hover:text-emerald-800">
               {answer === "yes" ? "Anything we should add?" : "Tell us what was missing"}
             </Link>
           </p>

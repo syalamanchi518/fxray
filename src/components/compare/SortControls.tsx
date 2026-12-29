@@ -1,5 +1,7 @@
 "use client";
+import { useMemo } from "react";
 import type { CompareMode, SortKey } from "@/lib/types";
+import { SegmentedControl } from "@/components/SegmentedControl";
 
 const OPTIONS: { value: SortKey; label: string }[] = [
   { value: "inr", label: "Most INR received" },
@@ -13,31 +15,25 @@ interface SortControlsProps {
   onChange: (value: SortKey) => void;
 }
 
-/** A group of toggle buttons. aria-pressed tells screen readers which one is active. */
+/** The sort choices. In the rupee search, "most received" becomes "lowest total cost". */
 export function SortControls({ mode, value, onChange }: SortControlsProps) {
+  const options = useMemo(
+    () => OPTIONS.map((option) => (mode === "receive" && option.value === "inr" ? { ...option, label: "Lowest total cost" } : option)),
+    [mode],
+  );
   return (
-    <div role="group" aria-labelledby="sort-label">
+    <div>
       <p id="sort-label" className="mb-2 text-sm font-medium text-navy-800">
         Sort by
       </p>
-      <div className="inline-flex flex-wrap gap-1 rounded-lg border border-navy-100 bg-navy-50 p-1">
-        {OPTIONS.map((option) => {
-          const active = option.value === value;
-          return (
-            <button
-              key={option.value}
-              type="button"
-              aria-pressed={active}
-              onClick={() => onChange(option.value)}
-              className={`rounded-md px-3 py-1.5 text-sm transition-colors ${
-                active ? "bg-white font-medium text-navy-900 shadow-sm" : "text-navy-600 hover:text-navy-900"
-              }`}
-            >
-              {mode === "receive" && option.value === "inr" ? "Lowest total cost" : option.label}
-            </button>
-          );
-        })}
-      </div>
+      <SegmentedControl
+        labelledBy="sort-label"
+        options={options}
+        value={value}
+        onChange={onChange}
+        className="inline-flex flex-wrap gap-1"
+        buttonClassName="px-3 py-1.5"
+      />
     </div>
   );
 }

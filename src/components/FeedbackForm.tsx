@@ -6,6 +6,7 @@
 import { useState, type FormEvent } from "react";
 import { FEEDBACK_MAX_LENGTH, validateFeedback } from "@/lib/feedback";
 import { track } from "@/lib/analytics";
+import { BusyLabel } from "./BusyLabel";
 
 type Errors = Partial<Record<"category" | "message" | "email" | "form", string>>;
 
@@ -17,7 +18,7 @@ const TOPICS = [
 ];
 
 const fieldClass =
-  "mt-1 w-full rounded-lg border bg-white px-3 py-2 text-navy-900 outline-none transition-colors focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20";
+  "field mt-1 w-full rounded-lg px-3 py-2";
 
 export function FeedbackForm() {
   const [category, setCategory] = useState("");
@@ -61,7 +62,7 @@ export function FeedbackForm() {
 
   if (status === "sent") {
     return (
-      <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-6 text-emerald-900">
+      <div role="status" className="fade-in rounded-xl border border-emerald-200 bg-emerald-50 p-6 text-emerald-900">
         <p className="font-semibold">Thank you. Your feedback was sent.</p>
         <p className="mt-1 text-sm">
           {email ? "We may reply to the email address you gave." : "You did not leave an email, so we will not reply."}
@@ -82,7 +83,7 @@ export function FeedbackForm() {
           onChange={(e) => setCategory(e.target.value)}
           aria-invalid={errors.category ? true : undefined}
           aria-describedby={errors.category ? "category-error" : undefined}
-          className={`${fieldClass} ${errors.category ? "border-red-400" : "border-navy-200"}`}
+          className={fieldClass}
         >
           <option value="">Choose a topic</option>
           {TOPICS.map((t) => (
@@ -91,7 +92,7 @@ export function FeedbackForm() {
             </option>
           ))}
         </select>
-        {errors.category && <p id="category-error" className="mt-1 text-sm text-red-700">{errors.category}</p>}
+        {errors.category && <p id="category-error" className="fade-in mt-1 text-sm text-red-700">{errors.category}</p>}
       </div>
 
       <div>
@@ -106,9 +107,9 @@ export function FeedbackForm() {
           onChange={(e) => setMessage(e.target.value)}
           aria-invalid={errors.message ? true : undefined}
           aria-describedby={errors.message ? "message-error" : undefined}
-          className={`${fieldClass} ${errors.message ? "border-red-400" : "border-navy-200"}`}
+          className={fieldClass}
         />
-        {errors.message && <p id="message-error" className="mt-1 text-sm text-red-700">{errors.message}</p>}
+        {errors.message && <p id="message-error" className="fade-in mt-1 text-sm text-red-700">{errors.message}</p>}
       </div>
 
       <div>
@@ -123,9 +124,9 @@ export function FeedbackForm() {
           onChange={(e) => setEmail(e.target.value)}
           aria-invalid={errors.email ? true : undefined}
           aria-describedby={errors.email ? "email-error" : undefined}
-          className={`${fieldClass} ${errors.email ? "border-red-400" : "border-navy-200"}`}
+          className={fieldClass}
         />
-        {errors.email && <p id="email-error" className="mt-1 text-sm text-red-700">{errors.email}</p>}
+        {errors.email && <p id="email-error" className="fade-in mt-1 text-sm text-red-700">{errors.email}</p>}
       </div>
 
       {/* Honeypot: hidden from people and screen readers; bots that fill every field get rejected. */}
@@ -135,7 +136,7 @@ export function FeedbackForm() {
       </div>
 
       {errors.form && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="fade-in text-sm text-red-700">
           {errors.form}
         </p>
       )}
@@ -143,9 +144,9 @@ export function FeedbackForm() {
       <button
         type="submit"
         disabled={status === "sending"}
-        className="rounded-lg bg-navy-900 px-6 py-3 font-medium text-white transition-colors hover:bg-navy-800 disabled:opacity-70"
+        className="btn-primary px-6 py-3"
       >
-        {status === "sending" ? "Sending..." : "Send feedback"}
+        <BusyLabel busy={status === "sending"} idleText="Send feedback" busyText="Sending..." />
       </button>
     </form>
   );

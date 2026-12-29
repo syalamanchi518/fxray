@@ -112,7 +112,7 @@ export function ResultsTable({ view }: { view: ResultsView }) {
             {rows.map(({ quote, ...row }) => (
               <tr
                 key={quote.providerId}
-                className={`transition-colors hover:bg-navy-50/60 ${quote.available ? "" : "text-navy-400"}`}
+                className={`transition-colors duration-200 hover:bg-navy-50 ${quote.available ? "" : "text-navy-400"}`}
               >
                 <td className="px-3 py-3"><RankBadge quote={quote} /></td>
                 <th scope="row" className="whitespace-nowrap px-3 py-3 font-semibold text-navy-900">
@@ -147,7 +147,7 @@ export function ResultsTable({ view }: { view: ResultsView }) {
               </tr>
             ))}
             {unranked.map(({ entry, newCustomer }) => (
-              <tr key={entry.providerId} className="bg-navy-50/40">
+              <tr key={entry.providerId} className="bg-navy-50/40 transition-colors duration-200 hover:bg-navy-50">
                 <td className="px-3 py-3 text-xs text-navy-500">Not ranked</td>
                 <th scope="row" className="whitespace-nowrap px-3 py-3 font-semibold text-navy-900">
                   <div className="flex items-center gap-3">

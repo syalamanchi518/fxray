@@ -31,6 +31,7 @@ research, the decisions and the outreach are the founder's.
 | 2026-12-28 | Sixth snapshot, and the first at three amounts ($200, $1,000 and $5,000). The compare page now uses the checked amount closest to what a visitor types. Added LemFi, which a tester asked for. Finding: the order changes with the amount. Among existing-customer prices, Wise is 2nd of 7 at $200 and last at $1,000, because fees matter more on small transfers. |
 | 2026-12-28 | Bought fxray.org and made it the main address before the public launch. fxray.vercel.app still works. |
 | 2026-12-29 | Shortened the home page after a visitor said it had too much on it. It is now the headline, the amount box and three short lines. The longer explanations are on the Methodology and About pages. |
+| 2026-12-29 | Added small, quick animations across the site: buttons, links, sort and direction toggles, the Details section and new results. They turn off for people who ask their device for less motion. No prices, math or rankings changed. |
 
 ## Decisions and why
 

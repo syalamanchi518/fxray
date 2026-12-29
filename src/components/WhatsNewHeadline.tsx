@@ -7,9 +7,9 @@ export function WhatsNewHeadline() {
   if (!text) return null;
   return (
     <p className="mb-2 text-xs text-navy-600">
-      <Link href="/whats-new" className="hover:text-navy-900">
+      <Link href="/whats-new" className="group transition-colors hover:text-navy-900">
         {text}{" "}
-        <span className="whitespace-nowrap font-medium text-emerald-700 underline underline-offset-2">
+        <span className="whitespace-nowrap font-medium text-emerald-700 underline underline-offset-2 transition-colors group-hover:text-emerald-800">
           See what&apos;s new →
         </span>
       </Link>

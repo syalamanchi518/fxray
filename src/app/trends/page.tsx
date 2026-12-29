@@ -91,7 +91,7 @@ fee %         = fee / amount sent x 100`}</Formula>
               {series.map((s) => {
                 const value = s.values[index];
                 return (
-                  <tr key={s.providerId} className="border-t border-navy-100">
+                  <tr key={s.providerId} className="border-t border-navy-100 transition-colors duration-200 hover:bg-navy-50">
                     <th scope="row" className="py-1.5 pr-1 text-left font-normal">{s.name}</th>
                     {value ? (
                       <>

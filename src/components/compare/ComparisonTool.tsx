@@ -32,6 +32,7 @@ import { CostSummaryCard, SavingsSummaryCard } from "./SavingsSummaryCard";
 import { PromoSection } from "./PromoSection";
 import { QuickQuestion } from "./QuickQuestion";
 import { MarketReferenceNote } from "./MarketReferenceNote";
+import { prefersReducedMotion, useFadeOnChange } from "@/lib/motion";
 
 type Status = "idle" | "loading" | "ready" | "error";
 
@@ -53,6 +54,11 @@ export function ComparisonTool({ initialMode, initialAmounts, inrLimits }: Compa
   const [showPromos, setShowPromos] = useState(false);
   // A ref points at a real element on the page, here so we can scroll to it.
   const promoRef = useRef<HTMLDivElement>(null);
+  // New results fade in as a whole; changing the sort order fades only the table.
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const tableRef = useRef<HTMLDivElement>(null);
+  useFadeOnChange(resultsRef, data);
+  useFadeOnChange(tableRef, sortBy);
   // Counts requests, so a slow old answer can never replace a newer one.
   const latestRequest = useRef(0);
 
@@ -121,9 +127,8 @@ export function ComparisonTool({ initialMode, initialAmounts, inrLimits }: Compa
   // Moving focus too means keyboard and screen reader users land in the same place.
   useEffect(() => {
     if (!showPromos || !promoRef.current) return;
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     promoRef.current.focus({ preventScroll: true });
-    promoRef.current.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    promoRef.current.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
   }, [showPromos]);
 
   // useMemo re-sorts only when the data or the sort choice changes.
@@ -165,14 +170,18 @@ export function ComparisonTool({ initialMode, initialAmounts, inrLimits }: Compa
       </div>
 
       {status === "error" && (
-        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <p role="alert" className="fade-in rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
           {requestError}
         </p>
       )}
 
-      {/* After an invalid entry we hide results from the other direction, which would not match the form. */}
-      {data && view && data.mode === mode && (
-        <div className={`space-y-4 transition-opacity sm:space-y-5 ${status === "loading" ? "opacity-60" : ""}`}>
+      {/* After an invalid entry we hide results from the other direction, which would not match the form.
+          While new ones load, the old ones stay (dimmed) so the page does not jump. */}
+      {data && view && (data.mode === mode || status === "loading") && (
+        <div
+          ref={resultsRef}
+          className={`space-y-4 transition-opacity sm:space-y-5 ${status === "loading" ? "opacity-60" : ""}`}
+        >
           <DataSourceNotice
             source={data.source}
             asOf={data.asOf}
@@ -205,16 +214,18 @@ export function ComparisonTool({ initialMode, initialAmounts, inrLimits }: Compa
               Show promotion details
             </label>
           </div>
-          <ResultsTable view={view} />
+          <div ref={tableRef}>
+            <ResultsTable view={view} />
+          </div>
           <p className="text-sm">
-            <Link href="/trends" className="font-medium text-emerald-700 underline underline-offset-2">
+            <Link href="/trends" className="font-medium text-emerald-700 underline underline-offset-2 transition-colors hover:text-emerald-800">
               See how prices changed →
             </Link>
           </p>
           {data.mode === "send" ? <SavingsSummaryCard data={data} /> : <CostSummaryCard data={data} />}
           <QuickQuestion />
           {showPromos && (
-            <div ref={promoRef} tabIndex={-1} className="scroll-mt-20 outline-none">
+            <div ref={promoRef} tabIndex={-1} className="fade-in scroll-mt-20 outline-none">
               <PromoSection promos={data.promos} />
             </div>
           )}

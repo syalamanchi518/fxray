@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { NAV_LINKS, SITE_NAME } from "@/lib/site";
+import { SITE_NAME } from "@/lib/site";
+import { MainNav } from "./MainNav";
 
 /**
  * A component is a function that returns a piece of the page (written in JSX,
@@ -18,20 +19,7 @@ export function SiteHeader() {
           </span>
           {SITE_NAME}
         </Link>
-        <nav aria-label="Main">
-          <ul className="flex flex-wrap items-center gap-1 text-sm">
-            {NAV_LINKS.map((link) => (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  className="rounded-md px-3 py-2 text-navy-700 transition-colors hover:bg-navy-50 hover:text-navy-900"
-                >
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <MainNav />
       </div>
     </header>
   );

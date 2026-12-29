@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Disclosure } from "./Disclosure";
 import type { ReactNode } from "react";
 import type { DataSourceKind } from "@/lib/types";
 import { daysSince, formatAmountList, formatDate, formatShortUsd } from "@/lib/format";
@@ -97,7 +98,7 @@ export function DataSourceNotice({
         <p className="mt-1">
           {copy.body}
           {asOf && <> Dataset prepared {formatDate(asOf)}.</>}{" "}
-          <Link href="/methodology#data" className="font-medium underline underline-offset-2">
+          <Link href="/methodology#data" className="font-medium underline underline-offset-2 transition-colors hover:text-navy-950">
             About our data
           </Link>
         </p>
@@ -120,18 +121,17 @@ export function DataSourceNotice({
         )}
       </p>
       {warnings}
-      <details className="group mt-1">
-        <summary className="cursor-pointer font-medium text-navy-700 underline underline-offset-2">Details</summary>
-        <div className="mt-2 space-y-2">
+      <Disclosure summary="Details" className="mt-1">
+        <div className="space-y-2 pt-2">
           <p>
             {copy.body}{" "}
-            <Link href="/methodology#data" className="font-medium underline underline-offset-2">
+            <Link href="/methodology#data" className="font-medium underline underline-offset-2 transition-colors hover:text-navy-950">
               About our data
             </Link>
           </p>
           {children}
         </div>
-      </details>
+      </Disclosure>
     </div>
   );
 }

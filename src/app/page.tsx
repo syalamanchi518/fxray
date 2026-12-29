@@ -51,12 +51,12 @@ export default function HomePage() {
                 inputMode="decimal"
                 defaultValue="1000"
                 autoComplete="off"
-                className="w-full rounded-lg border border-navy-200 py-3 pl-7 pr-3 text-lg tabular-nums outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20"
+                className="field w-full rounded-lg py-3 pl-7 pr-3 text-lg tabular-nums"
               />
             </div>
             <button
               type="submit"
-              className="mt-4 w-full rounded-lg bg-navy-900 px-6 py-3 font-medium text-white transition-colors hover:bg-navy-800"
+              className="btn-primary mt-4 w-full px-6 py-3"
             >
               Compare providers
             </button>
@@ -76,7 +76,7 @@ export default function HomePage() {
           ))}
         </ul>
         <p className="mt-8 text-sm text-navy-600">
-          <Link href="/methodology" className="font-medium text-emerald-700 underline underline-offset-2">
+          <Link href="/methodology" className="font-medium text-emerald-700 underline underline-offset-2 transition-colors hover:text-emerald-800">
             See how the math works
           </Link>
         </p>
