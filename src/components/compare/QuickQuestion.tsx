@@ -41,7 +41,7 @@ export function QuickQuestion() {
   return (
     <section
       aria-label="Quick question"
-      className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl border border-navy-100 px-4 py-2 text-sm text-navy-700"
+      className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-2 card px-4 py-2.5 text-sm text-navy-700"
     >
       {status !== "saved" && (
         <>
@@ -53,7 +53,7 @@ export function QuickQuestion() {
                 type="button"
                 disabled={status === "sending"}
                 onClick={() => send(choice.value)}
-                className="btn-quiet min-h-10 rounded-lg px-4 text-navy-900 hover:bg-navy-50 active:bg-navy-100 disabled:opacity-60"
+                className="btn-quiet min-h-10 rounded-lg px-4 disabled:opacity-60"
               >
                 {status === "sending" && answer === choice.value ? "Saving..." : choice.label}
               </button>

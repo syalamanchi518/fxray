@@ -11,6 +11,7 @@
 import type { Metadata } from "next";
 import { getPricingSource } from "@/lib/pricing";
 import { inrLimits } from "@/lib/reverse";
+import { Backdrop } from "@/components/Backdrop";
 import { WhatsNewHeadline } from "@/components/WhatsNewHeadline";
 import { ComparisonTool } from "@/components/compare/ComparisonTool";
 
@@ -36,10 +37,15 @@ export default async function ComparePage({ searchParams }: ComparePageProps) {
   const { midMarketRate } = await getPricingSource().getSnapshot("USD-INR");
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
-      <header className="mb-5 max-w-3xl sm:mb-8">
+    <div className="relative isolate mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 mx-[calc(50%-50vw)] h-[30rem] overflow-hidden">
+        <Backdrop />
+      </div>
+      <header className="enter-up mb-5 max-w-3xl sm:mb-8">
         <WhatsNewHeadline />
-        <h1 className="text-xl font-semibold tracking-tight text-navy-900 sm:text-3xl">Compare US to India Money Transfers</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-navy-950 sm:text-4xl">
+          Compare <span className="text-gradient">US to India</span> Money Transfers
+        </h1>
         <p className="mt-2 text-sm text-navy-600 sm:text-base">
           Compare providers after fees and exchange-rate markup, by dollars sent or rupees needed.
         </p>

@@ -72,7 +72,7 @@ export function FeedbackForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-5 rounded-xl border border-navy-100 p-6">
+    <form onSubmit={handleSubmit} noValidate className="card-highlight glow space-y-5 p-5 sm:p-6">
       <div>
         <label htmlFor="category" className="block text-sm font-medium text-navy-800">
           Topic

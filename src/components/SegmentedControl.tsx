@@ -15,8 +15,8 @@ interface SegmentedControlProps<T extends string> {
 }
 
 /**
- * A row of toggle buttons with one white marker that slides to the chosen one.
- * The marker is decoration: aria-pressed is what tells screen readers the choice.
+ * A row of toggle buttons with one colored pill that slides to the chosen one.
+ * The pill is decoration: aria-pressed is what tells screen readers the choice.
  *
  * We measure the chosen button instead of assuming equal sizes, because labels
  * differ in length and the buttons can wrap onto a second line on phones.
@@ -62,7 +62,7 @@ export function SegmentedControl<T extends string>({
       role="group"
       aria-label={label}
       aria-labelledby={labelledBy}
-      className={`relative rounded-lg border border-navy-100 bg-navy-50 p-1 ${className}`}
+      className={`relative rounded-xl border border-navy-100 bg-brand-ice p-1 ${className}`}
     >
       {box && (
         <span
@@ -79,9 +79,9 @@ export function SegmentedControl<T extends string>({
             type="button"
             aria-pressed={active}
             onClick={() => onChange(option.value)}
-            className={`segment rounded-md text-sm ${buttonClassName} ${
-              active ? "font-medium text-navy-900" : "text-navy-600 hover:text-navy-900 active:text-navy-950"
-            } ${active && !box ? "bg-white shadow-sm" : ""}`}
+            className={`segment rounded-lg text-sm ${buttonClassName} ${
+              active ? "font-medium text-white" : "text-navy-600 hover:text-navy-900"
+            } ${active && !box ? "segment-on" : ""}`}
           >
             <span>{option.label}</span>
             {/* An invisible bold copy keeps the width the same whether or not the button is chosen. */}

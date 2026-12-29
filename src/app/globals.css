@@ -14,15 +14,28 @@
   --color-navy-600: #34497a;
   --color-navy-700: #253862;
   --color-navy-800: #1a2a4d;
-  --color-navy-900: #0f1d3a;
-  --color-navy-950: #0a1429;
+  --color-navy-900: #0f172a;
+  --color-navy-950: #0b1120;
 
-  /* Motion: one curve and one speed, so everything on the site moves the same way. */
+  --color-brand-emerald: #10b981;
+  --color-brand-teal: #0d9488;
+  --color-brand-blue: #3b82f6;
+  --color-brand-mint: #ecfdf5;
+  --color-brand-ice: #eff6ff;
+
+  /* Motion: a few shared curves, so everything on the site moves the same way. */
   --ease-ui: cubic-bezier(0.2, 0, 0, 1);
+  --ease-spring: cubic-bezier(0.34, 1.5, 0.64, 1);
+  --ease-spring-soft: cubic-bezier(0.3, 1.2, 0.5, 1);
   --default-transition-duration: 180ms;
   --default-transition-timing-function: var(--ease-ui);
 
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Dark enough for white text on every part of it. */
+:root {
+  --gradient-action: linear-gradient(110deg, #0f766e, #1d4ed8);
 }
 
 html {
@@ -46,64 +59,111 @@ body {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
   }
 }
 
 /*
- * Small interactions. Only color, shadow, opacity and transform change, so
- * hovering never moves anything else on the page.
+ * MOTION AND DEPTH
+ * Hovering only changes color, shadow, opacity and transform, so it never
+ * pushes anything else on the page around.
  */
 @layer components {
-  /* Main action buttons: lift 1px on hover, settle back when pressed. */
+  /* ---- Buttons ---- */
   .btn-primary {
-    @apply relative cursor-pointer rounded-lg bg-navy-900 font-medium text-white;
+    @apply relative isolate cursor-pointer rounded-xl bg-navy-900 font-semibold text-white;
+    box-shadow:
+      0 1px 2px rgb(15 23 42 / 0.2),
+      0 6px 16px -6px rgb(15 23 42 / 0.45);
     transition:
-      background-color 180ms var(--ease-ui),
-      box-shadow 180ms var(--ease-ui),
-      transform 180ms var(--ease-ui),
+      box-shadow 260ms var(--ease-ui),
+      transform 320ms var(--ease-spring),
       opacity 180ms var(--ease-ui);
+  }
+  /* The teal-to-blue color fades in over the navy (gradients can't be transitioned directly). */
+  .btn-primary::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--gradient-action);
+    opacity: 0;
+    transition: opacity 260ms var(--ease-ui);
   }
   .btn-primary:disabled {
     @apply cursor-wait opacity-70;
   }
 
-  /* Outlined buttons and links that look like buttons. */
   .btn-quiet {
-    @apply cursor-pointer border border-navy-200 font-medium transition-colors;
+    @apply relative cursor-pointer border border-navy-200 bg-white font-medium;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.06);
+    transition:
+      color 180ms var(--ease-ui),
+      background-color 180ms var(--ease-ui),
+      border-color 180ms var(--ease-ui),
+      box-shadow 260ms var(--ease-ui),
+      transform 320ms var(--ease-spring);
   }
-  .btn-quiet:active:not(:disabled) {
-    transition-duration: 60ms;
+  /* The first-ranked provider's Visit button. */
+  .btn-featured {
+    @apply border-emerald-700 bg-emerald-700 text-white;
+    box-shadow: 0 6px 14px -6px rgb(4 120 87 / 0.6);
   }
 
-  /* Text fields: the border turns emerald and a soft ring fades in. */
+  /* ---- Text fields ---- */
   .field {
     @apply border border-navy-200 bg-white text-navy-900;
     transition:
       border-color 180ms var(--ease-ui),
-      box-shadow 180ms var(--ease-ui);
+      box-shadow 220ms var(--ease-ui);
   }
   .field[aria-invalid="true"] {
     @apply border-red-400;
   }
   .field:focus {
     border-color: var(--color-emerald-600);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-emerald-600) 20%, transparent);
+    box-shadow:
+      0 0 0 4px rgb(16 185 129 / 0.18),
+      0 8px 20px -10px rgb(59 130 246 / 0.45);
   }
 
-  /* Header links: a line draws in from the left and leaves to the right. */
+  /* A checkbox drawn as a switch. It is still a real checkbox underneath. */
+  .switch {
+    @apply relative h-6 w-10 shrink-0 cursor-pointer appearance-none rounded-full bg-navy-300 transition-colors;
+  }
+  .switch::before {
+    content: "";
+    @apply absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow-sm;
+    transition: transform 320ms var(--ease-spring);
+  }
+  .switch:checked {
+    @apply bg-emerald-600;
+  }
+  .switch:checked::before {
+    transform: translateX(1rem);
+  }
+  @media (forced-colors: active) {
+    .switch {
+      appearance: auto;
+    }
+    .switch::before {
+      content: none;
+    }
+  }
+
+  /* ---- Header links: a line draws in from the left and leaves to the right ---- */
   .nav-link {
-    @apply relative transition-colors;
+    @apply relative px-2.5 py-2 transition-colors sm:px-3;
   }
   .nav-link::after {
     content: "";
-    position: absolute;
-    inset: auto 0.75rem 0.25rem;
-    height: 2px;
-    border-radius: 1px;
-    background: var(--color-emerald-600);
+    @apply absolute inset-x-2.5 bottom-1 h-0.5 rounded-full sm:inset-x-3;
+    background: linear-gradient(90deg, var(--color-brand-emerald), var(--color-brand-blue));
     transform: scaleX(0);
     transform-origin: right;
-    transition: transform 220ms var(--ease-ui);
+    transition: transform 260ms var(--ease-ui);
   }
   .nav-link[aria-current="page"]::after,
   .nav-link:focus-visible::after {
@@ -111,33 +171,267 @@ body {
     transform-origin: left;
   }
 
-  /* Toggle buttons with one marker that slides between them (SegmentedControl.tsx). */
+  /* ---- Toggle buttons with a sliding pill (SegmentedControl.tsx) ---- */
   .segment {
     @apply relative inline-grid cursor-pointer place-items-center transition-colors;
   }
   .segment > * {
     grid-area: 1 / 1;
   }
+  .segment-marker,
+  .segment-on {
+    background: var(--gradient-action);
+    box-shadow: 0 4px 12px -4px rgb(15 118 110 / 0.6);
+  }
   .segment-marker {
-    @apply pointer-events-none absolute left-0 top-0 rounded-md bg-white shadow-sm;
+    @apply pointer-events-none absolute left-0 top-0 rounded-lg;
     transition:
-      transform 220ms var(--ease-ui),
-      width 220ms var(--ease-ui),
-      height 220ms var(--ease-ui);
+      transform 380ms var(--ease-spring-soft),
+      width 280ms var(--ease-ui),
+      height 280ms var(--ease-ui);
   }
 
-  /* Messages that appear after an action. */
+  /* ---- Color ---- */
+  .text-gradient {
+    background: linear-gradient(95deg, #059669, var(--color-brand-teal) 45%, #2563eb);
+    background-clip: text;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    color: transparent;
+  }
+  @media (forced-colors: active) {
+    .text-gradient {
+      color: CanvasText;
+    }
+  }
+
+  .backdrop {
+    @apply pointer-events-none absolute inset-0 -z-10 overflow-hidden;
+    background: linear-gradient(115deg, var(--color-brand-mint), #ffffff 45%, var(--color-brand-ice));
+    mask-image: linear-gradient(#000 70%, transparent);
+  }
+  .backdrop-shape {
+    position: absolute;
+    border-radius: 50%;
+    animation: drift 22s ease-in-out infinite alternate;
+  }
+  /* Softer on phones, where the shapes sit right behind the text. */
+  @media (width < 48rem) {
+    .backdrop-shape {
+      opacity: 0.6;
+    }
+  }
+  .backdrop-emerald {
+    top: -35%;
+    left: -12%;
+    width: max(26rem, 60%);
+    aspect-ratio: 1;
+    background: radial-gradient(closest-side, rgb(16 185 129 / 0.3), rgb(16 185 129 / 0.12) 55%, transparent);
+    --drift: translate3d(14%, 10%, 0) scale(1.12);
+  }
+  .backdrop-blue {
+    top: -20%;
+    right: -14%;
+    width: max(25rem, 58%);
+    aspect-ratio: 1;
+    background: radial-gradient(closest-side, rgb(59 130 246 / 0.32), rgb(59 130 246 / 0.12) 55%, transparent);
+    --drift: translate3d(-12%, 14%, 0) scale(1.08);
+    animation-duration: 27s;
+  }
+  .backdrop-teal {
+    bottom: -60%;
+    left: 28%;
+    width: max(22rem, 46%);
+    aspect-ratio: 1;
+    background: radial-gradient(closest-side, rgb(13 148 136 / 0.24), transparent);
+    --drift: translate3d(18%, -16%, 0) scale(1.15);
+    animation-duration: 19s;
+  }
+
+  /* ---- Cards ---- */
+  .card {
+    @apply rounded-2xl border border-navy-100 bg-white;
+    box-shadow:
+      0 1px 2px rgb(15 23 42 / 0.05),
+      0 12px 32px -16px rgb(15 23 42 / 0.18);
+  }
+  /* White card with an emerald-to-blue edge and a colored shadow. */
+  .card-highlight {
+    @apply rounded-2xl;
+    border: 1.5px solid transparent;
+    background:
+      linear-gradient(#ffffff, #ffffff) padding-box,
+      linear-gradient(135deg, var(--color-brand-emerald), var(--color-brand-teal) 45%, var(--color-brand-blue)) border-box;
+    box-shadow:
+      0 1px 2px rgb(15 23 42 / 0.06),
+      0 24px 48px -20px rgb(13 148 136 / 0.38),
+      0 16px 40px -20px rgb(59 130 246 / 0.32);
+  }
+
+  /* A highlight that follows the mouse (GlowTracker.tsx). */
+  .glow {
+    position: relative;
+  }
+  .glow::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      18rem circle at var(--glow-x, 50%) var(--glow-y, 0%),
+      rgb(var(--glow-color, 16 185 129) / 0.16),
+      transparent 70%
+    );
+    opacity: 0;
+    transition: opacity 300ms var(--ease-ui);
+  }
+
+  .accent-emerald {
+    --glow-color: 16 185 129;
+    --accent: #047857;
+    --accent-soft: #d1fae5;
+    --accent-line: #a7f3d0;
+  }
+  .accent-blue {
+    --glow-color: 59 130 246;
+    --accent: #1d4ed8;
+    --accent-soft: #dbeafe;
+    --accent-line: #bfdbfe;
+  }
+  .accent-teal {
+    --glow-color: 13 148 136;
+    --accent: #0f766e;
+    --accent-soft: #ccfbf1;
+    --accent-line: #99f6e4;
+  }
+  .icon-tile {
+    @apply inline-flex shrink-0 items-center justify-center;
+    color: var(--accent);
+    background: linear-gradient(140deg, var(--accent-soft), #ffffff 140%);
+    box-shadow: inset 0 0 0 1px var(--accent-line);
+    transition: transform 380ms var(--ease-spring);
+  }
+  .feature-card {
+    @apply flex h-full gap-4 rounded-2xl border bg-white p-5 md:flex-col md:p-6;
+    border-color: var(--accent-line);
+    box-shadow:
+      inset 0 3px 0 rgb(var(--glow-color)),
+      0 1px 2px rgb(15 23 42 / 0.05),
+      0 16px 36px -20px rgb(var(--glow-color) / 0.5);
+    transition:
+      box-shadow 300ms var(--ease-ui),
+      transform 380ms var(--ease-spring);
+  }
+  .pick-card {
+    @apply flex items-center gap-3 rounded-xl border px-3 py-2.5 md:p-4;
+    border-color: var(--accent-line);
+    background: linear-gradient(135deg, var(--accent-soft), #ffffff 65%);
+    box-shadow: 0 10px 24px -18px rgb(var(--glow-color) / 0.8);
+  }
+
+  .pick-card .icon-tile {
+    @apply bg-none text-white;
+    background-color: var(--accent);
+    box-shadow: 0 6px 14px -6px var(--accent);
+  }
+
+  /* The first-ranked provider. Everyone keeps the same text size, so numbers stay easy to compare. */
+  .row-best {
+    background: linear-gradient(90deg, #d1fae5, var(--color-brand-mint) 45%, #f6fefb);
+  }
+  .row-best > :first-child {
+    box-shadow: inset 4px 0 0 var(--color-brand-emerald);
+  }
+  .card-best {
+    border-color: #6ee7b7;
+    background: linear-gradient(160deg, #d1fae5, #ffffff 55%);
+    box-shadow:
+      inset 0 3px 0 var(--color-brand-emerald),
+      0 14px 30px -20px rgb(16 185 129 / 0.9);
+  }
+
+  /* ---- Sections that open and close (Collapse.tsx) ---- */
+  .collapse-section {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      grid-template-rows 320ms var(--ease-ui),
+      opacity 240ms var(--ease-ui),
+      visibility 320ms;
+  }
+  .collapse-section[data-open] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* ---- Entrances. The opening sequence finishes about 1.2 seconds after the page opens. ---- */
+  .enter-down {
+    animation: enter-down 450ms var(--ease-ui) backwards;
+  }
+  .enter-pop {
+    animation: enter-pop 450ms var(--ease-spring) var(--delay, 0ms) backwards;
+  }
+  .enter-up {
+    animation: enter-up 450ms var(--ease-ui) var(--delay, 0ms) backwards;
+  }
+  .enter-side {
+    animation: enter-side 700ms var(--ease-ui) var(--delay, 0ms) backwards;
+  }
+  /* A headline line slides up from behind an invisible edge. The padding leaves room for letters like "y". */
+  .headline-line {
+    @apply block overflow-hidden;
+    padding-bottom: 0.14em;
+    margin-bottom: -0.14em;
+  }
+  .headline-line > span {
+    display: block;
+    animation: headline-up 560ms var(--ease-ui) var(--delay, 0ms) backwards;
+  }
+  .stagger-rows [data-row] {
+    animation: row-in 380ms var(--ease-ui) calc(var(--row, 0) * 45ms) backwards;
+  }
   .fade-in {
     animation: fade-in 200ms ease-out;
   }
+  .skeleton {
+    @apply rounded-xl bg-navy-100;
+    animation: pulse-soft 1.1s ease-in-out infinite alternate;
+  }
 
-  /* Only for a real mouse: on touch screens hover styles would stick after a tap. */
+  /* Hidden until scrolled to, only if scripts can show it again. The 4s animation is a safety net. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      animation: reveal 1ms 4s forwards;
+    }
+    .reveal[data-shown] {
+      opacity: 1;
+      transform: none;
+      animation: enter-up 400ms var(--ease-ui) var(--delay, 0ms) backwards;
+    }
+  }
+
+  /* ---- Mouse only: on touch screens hover styles would stick after a tap ---- */
   @media (hover: hover) {
     .btn-primary:hover:not(:disabled) {
-      @apply bg-navy-800;
       box-shadow:
-        0 1px 2px rgb(15 29 58 / 0.12),
-        0 4px 10px -2px rgb(15 29 58 / 0.24);
+        0 2px 4px rgb(15 23 42 / 0.12),
+        0 14px 28px -8px rgb(13 148 136 / 0.6);
+    }
+    .btn-primary:hover:not(:disabled)::before {
+      opacity: 1;
+    }
+    .btn-quiet:hover:not(:disabled) {
+      @apply border-emerald-600 bg-emerald-50 text-emerald-800;
+      box-shadow: 0 10px 20px -10px rgb(16 185 129 / 0.6);
+    }
+    .btn-featured:hover {
+      @apply bg-emerald-800 text-white;
     }
     .field:hover:not(:focus, [aria-invalid="true"]) {
       border-color: var(--color-navy-300);
@@ -146,23 +440,41 @@ body {
       transform: scaleX(1);
       transform-origin: left;
     }
+    .glow:hover::before {
+      opacity: 1;
+    }
+    .feature-card:hover {
+      box-shadow:
+        inset 0 3px 0 rgb(var(--glow-color)),
+        0 2px 4px rgb(15 23 42 / 0.05),
+        0 26px 48px -20px rgb(var(--glow-color) / 0.65);
+    }
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .btn-primary:hover:not(:disabled) {
-      transform: translateY(-1px);
+    .btn-primary:hover:not(:disabled),
+    .btn-quiet:hover:not(:disabled) {
+      transform: translateY(-3px);
     }
     /* Fills the gap under a lifted button, so it can't flicker at its bottom edge. */
-    .btn-primary:hover:not(:disabled)::after {
+    .btn-primary:hover:not(:disabled)::after,
+    .btn-quiet:hover:not(:disabled)::after {
       content: "";
       position: absolute;
-      inset: 100% 0 -2px;
+      inset: 100% 0 -5px;
+    }
+    .feature-card:hover {
+      transform: translateY(-4px);
+    }
+    .glow:hover .icon-tile {
+      transform: scale(1.1) rotate(-6deg);
     }
   }
-  .btn-primary:active:not(:disabled) {
-    @apply bg-navy-950;
-    box-shadow: none;
-    transform: none;
-    transition-duration: 60ms;
+  @media (prefers-reduced-motion: no-preference) {
+    .btn-primary:active:not(:disabled),
+    .btn-quiet:active:not(:disabled) {
+      transform: scale(0.97);
+      transition-duration: 80ms;
+    }
   }
 }
 
@@ -171,8 +483,59 @@ body {
     opacity: 0;
   }
 }
+@keyframes enter-down {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+}
+@keyframes enter-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+}
+@keyframes enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes enter-side {
+  from {
+    opacity: 0;
+    transform: translateX(56px) scale(0.95);
+  }
+}
+@keyframes headline-up {
+  from {
+    transform: translateY(115%);
+  }
+}
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes reveal {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes drift {
+  to {
+    transform: var(--drift);
+  }
+}
+@keyframes pulse-soft {
+  to {
+    opacity: 0.45;
+  }
+}
 
-/* The ring above replaces the outline here. Transparent still shows in high contrast mode. */
+/* The colored ring above replaces the outline here. Transparent still shows in high contrast mode. */
 .field:focus-visible {
   outline-color: transparent;
 }
@@ -180,6 +543,11 @@ body {
 /* Simple readable styling for long-form pages (methodology, privacy, about). */
 .prose-page h2 {
   @apply mt-12 mb-4 text-xl font-semibold tracking-tight text-navy-900;
+}
+.prose-page h2::before {
+  content: "";
+  @apply mb-3 block h-1 w-10 rounded-full;
+  background: linear-gradient(90deg, var(--color-brand-emerald), var(--color-brand-blue));
 }
 .prose-page h3 {
   @apply mt-8 mb-2 text-base font-semibold text-navy-900;

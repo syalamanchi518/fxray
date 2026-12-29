@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { GlowTracker } from "@/components/GlowTracker";
 import { VercelAnalytics } from "@/components/VercelAnalytics";
 
 import { SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
@@ -29,10 +30,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <SiteHeader />
-        <main id="main" className="flex-1">
+        <main id="main" className="flex-1 overflow-x-clip">
           {children}
         </main>
         <SiteFooter />
+        <GlowTracker />
         <VercelAnalytics />
       </body>
     </html>

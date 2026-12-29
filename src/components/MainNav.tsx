@@ -14,7 +14,7 @@ export function MainNav() {
             <Link
               href={link.href}
               aria-current={pathname === link.href ? "page" : undefined}
-              className="nav-link rounded-md px-3 py-2 text-navy-700 hover:text-navy-900"
+              className="nav-link rounded-md text-navy-700 hover:text-navy-900"
             >
               {link.label}
             </Link>

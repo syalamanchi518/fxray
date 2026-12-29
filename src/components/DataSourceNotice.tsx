@@ -108,7 +108,7 @@ export function DataSourceNotice({
   }
 
   return (
-    <div role="note" className="rounded-lg border border-navy-200 bg-navy-50 px-4 py-3 text-sm text-navy-800">
+    <div role="note" className="rounded-xl border border-blue-200 bg-brand-ice px-4 py-3 text-sm text-navy-800">
       <p>
         <span className="font-semibold">{copy.title}.</span>
         {asOf && (

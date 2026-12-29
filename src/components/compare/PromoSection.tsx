@@ -11,7 +11,7 @@ import { ProviderBadge } from "./ProviderBadge";
  */
 export function PromoSection({ promos }: { promos: PromoComparison[] | ReversePromo[] }) {
   return (
-    <section aria-labelledby="promo-heading" className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-5">
+    <section aria-labelledby="promo-heading" className="rounded-2xl border border-emerald-200 bg-linear-to-br from-brand-mint to-brand-ice p-5">
       <h2 id="promo-heading" className="text-lg font-semibold text-navy-900">
         Promotions
       </h2>
@@ -32,7 +32,7 @@ export function PromoSection({ promos }: { promos: PromoComparison[] | ReversePr
               ? `${formatUsd(item.usdSavedVsStandard)} less`
               : `${item.extraInrVsStandard >= 0 ? "+" : ""}${formatInr(item.extraInrVsStandard)}`;
             return (
-            <li key={promo.providerId} className="rounded-lg border border-navy-100 bg-white p-4">
+            <li key={promo.providerId} className="card p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <ProviderBadge providerId={promo.providerId} />

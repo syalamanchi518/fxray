@@ -25,6 +25,7 @@ import { type InrLimits, parseInrTarget } from "@/lib/reverse";
 import { amountBucket, track } from "@/lib/analytics";
 import type { CompareMode, ComparisonResponse, ReverseComparisonResponse, SortKey } from "@/lib/types";
 import { DataSourceNotice } from "@/components/DataSourceNotice";
+import { Collapse } from "@/components/Collapse";
 import { AmountForm } from "./AmountForm";
 import { SortControls } from "./SortControls";
 import { ResultsTable } from "./ResultsTable";
@@ -32,7 +33,7 @@ import { CostSummaryCard, SavingsSummaryCard } from "./SavingsSummaryCard";
 import { PromoSection } from "./PromoSection";
 import { QuickQuestion } from "./QuickQuestion";
 import { MarketReferenceNote } from "./MarketReferenceNote";
-import { prefersReducedMotion, useFadeOnChange } from "@/lib/motion";
+import { prefersReducedMotion, useFadeOnChange, useSlidingRows } from "@/lib/motion";
 
 type Status = "idle" | "loading" | "ready" | "error";
 
@@ -54,11 +55,10 @@ export function ComparisonTool({ initialMode, initialAmounts, inrLimits }: Compa
   const [showPromos, setShowPromos] = useState(false);
   // A ref points at a real element on the page, here so we can scroll to it.
   const promoRef = useRef<HTMLDivElement>(null);
-  // New results fade in as a whole; changing the sort order fades only the table.
+  // New results fade in as a whole; changing the order slides the rows to their new places.
   const resultsRef = useRef<HTMLDivElement>(null);
   const tableRef = useRef<HTMLDivElement>(null);
   useFadeOnChange(resultsRef, data);
-  useFadeOnChange(tableRef, sortBy);
   // Counts requests, so a slow old answer can never replace a newer one.
   const latestRequest = useRef(0);
 
@@ -128,11 +128,18 @@ export function ComparisonTool({ initialMode, initialAmounts, inrLimits }: Compa
   useEffect(() => {
     if (!showPromos || !promoRef.current) return;
     promoRef.current.focus({ preventScroll: true });
-    promoRef.current.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+    // Wait until the section has opened: before that the page is too short to scroll to it.
+    const reduceMotion = prefersReducedMotion();
+    const timer = setTimeout(
+      () => promoRef.current?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }),
+      reduceMotion ? 0 : 340,
+    );
+    return () => clearTimeout(timer);
   }, [showPromos]);
 
   // useMemo re-sorts only when the data or the sort choice changes.
   const view = useMemo(() => (data ? buildResultsView(data, sortBy) : null), [data, sortBy]);
+  useSlidingRows(tableRef, view);
 
   // Switching direction compares right away, so the results always match the chosen button.
   function handleModeChange(next: CompareMode) {
@@ -175,6 +182,16 @@ export function ComparisonTool({ initialMode, initialAmounts, inrLimits }: Compa
         </p>
       )}
 
+      {/* Holds the space while the first results load, so the footer does not jump. */}
+      {!data && !inputError && status !== "error" && (
+        <div aria-hidden="true" className="space-y-3">
+          <div className="skeleton h-20" />
+          <div className="skeleton h-12 max-w-sm" />
+          <div className="skeleton h-24" />
+          <div className="skeleton h-[32rem]" />
+        </div>
+      )}
+
       {/* After an invalid entry we hide results from the other direction, which would not match the form.
           While new ones load, the old ones stay (dimmed) so the page does not jump. */}
       {data && view && (data.mode === mode || status === "loading") && (
@@ -207,14 +224,14 @@ export function ComparisonTool({ initialMode, initialAmounts, inrLimits }: Compa
             <label className="flex cursor-pointer items-center gap-2 text-sm text-navy-700">
               <input
                 type="checkbox"
-                className="h-4 w-4 accent-emerald-600"
+                className="switch"
                 checked={showPromos}
                 onChange={(event) => setShowPromos(event.target.checked)}
               />
               Show promotion details
             </label>
           </div>
-          <div ref={tableRef}>
+          <div ref={tableRef} className="stagger-rows">
             <ResultsTable view={view} />
           </div>
           <p className="text-sm">
@@ -224,11 +241,11 @@ export function ComparisonTool({ initialMode, initialAmounts, inrLimits }: Compa
           </p>
           {data.mode === "send" ? <SavingsSummaryCard data={data} /> : <CostSummaryCard data={data} />}
           <QuickQuestion />
-          {showPromos && (
-            <div ref={promoRef} tabIndex={-1} className="fade-in scroll-mt-20 outline-none">
+          <Collapse open={showPromos}>
+            <div ref={promoRef} tabIndex={-1} className="scroll-mt-20 outline-none">
               <PromoSection promos={data.promos} />
             </div>
-          )}
+          </Collapse>
         </div>
       )}
     </div>

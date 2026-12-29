@@ -37,7 +37,7 @@ export function AmountForm({ mode, value, error, loading, inrLimits, onModeChang
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="rounded-xl border border-navy-100 bg-white p-4 shadow-sm sm:p-5">
+    <form onSubmit={handleSubmit} noValidate className="card-highlight glow p-4 sm:p-6">
       {/* The chosen button says what the number means, so it also replaces a separate label above the box. */}
       <SegmentedControl
         label="What do you know?"
@@ -50,9 +50,9 @@ export function AmountForm({ mode, value, error, loading, inrLimits, onModeChang
       <label htmlFor="amount" className="sr-only">
         {receiving ? "Rupees they need to receive" : "US dollars you send, fee included"}
       </label>
-      <div className="mt-2 flex gap-2 sm:gap-3">
+      <div className="mt-3 flex gap-2 sm:gap-3">
         <div className="relative flex-1">
-          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-navy-500">
+          <span className="pointer-events-none absolute inset-y-0 left-3 z-10 flex items-center text-xl font-semibold text-emerald-700">
             {receiving ? "₹" : "$"}
           </span>
           <input
@@ -64,7 +64,7 @@ export function AmountForm({ mode, value, error, loading, inrLimits, onModeChang
             onChange={(event) => onChange(event.target.value)}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? "amount-error amount-hint" : "amount-hint"}
-            className="field w-full rounded-lg py-2.5 pl-7 pr-3 text-lg tabular-nums"
+            className="field w-full rounded-xl py-2.5 pl-8 pr-3 text-xl font-semibold tabular-nums"
           />
         </div>
         <button

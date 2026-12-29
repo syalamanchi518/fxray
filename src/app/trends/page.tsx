@@ -20,7 +20,7 @@ export default function TrendsPage() {
 
   return (
     <PageShell title="How prices changed" intro={`What sending ${amount} to India looked like each time we checked prices.`}>
-      <div role="note" className="rounded-lg border border-navy-200 bg-navy-50 px-4 py-3 text-sm text-navy-800">
+      <div role="note" className="rounded-xl border border-blue-200 bg-brand-ice px-4 py-3 text-sm text-navy-800">
         Based on {points.length} hand-checked price {points.length === 1 ? "snapshot" : "snapshots"} so far (first:{" "}
         {first.longDate}, latest: {latest.longDate}). Lines connect the checks; prices between checks aren&apos;t known.
         {tooEarlyForTrends && (
@@ -91,7 +91,7 @@ fee %         = fee / amount sent x 100`}</Formula>
               {series.map((s) => {
                 const value = s.values[index];
                 return (
-                  <tr key={s.providerId} className="border-t border-navy-100 transition-colors duration-200 hover:bg-navy-50">
+                  <tr key={s.providerId} className="border-t border-navy-100 transition-colors duration-200 hover:bg-brand-ice">
                     <th scope="row" className="py-1.5 pr-1 text-left font-normal">{s.name}</th>
                     {value ? (
                       <>

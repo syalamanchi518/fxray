@@ -32,6 +32,7 @@ research, the decisions and the outreach are the founder's.
 | 2026-12-28 | Bought fxray.org and made it the main address before the public launch. fxray.vercel.app still works. |
 | 2026-12-29 | Shortened the home page after a visitor said it had too much on it. It is now the headline, the amount box and three short lines. The longer explanations are on the Methodology and About pages. |
 | 2026-12-29 | Added small, quick animations across the site: buttons, links, sort and direction toggles, the Details section and new results. They turn off for people who ask their device for less motion. No prices, math or rankings changed. |
+| 2026-12-29 | Gave the whole site a new look: an opening animation, emerald, teal and blue colors, feature cards, summary cards with icons, a highlighted first place, and rows that slide when sorted. No prices, math, rankings or disclosures changed. Motion still turns off for people who ask their device for less of it. |
 
 ## Decisions and why
 

@@ -1,4 +1,5 @@
 "use client";
+import type { CSSProperties } from "react";
 import type { QuoteResult } from "@/lib/types";
 import type { NewCustomerCell, ResultRow, ResultsView } from "@/lib/resultsView";
 import { formatPercent, formatRate, formatUsd } from "@/lib/format";
@@ -7,13 +8,19 @@ import { ProviderLink } from "./ProviderLink";
 import { ProviderBadge } from "./ProviderBadge";
 import { TopPicks } from "./TopPicks";
 
+/** First place by the ranking, whichever way the table is sorted. */
+const isBest = (quote: ResultRow["quote"]) => quote.available && quote.rank === 1;
+
+/** Tells the entrance animation how long each row waits (see .stagger-rows). */
+const rowOrder = (index: number) => ({ "--row": index }) as CSSProperties;
+
 function RankBadge({ quote }: { quote: ResultRow["quote"] }) {
   if (!quote.available) return <span className="text-xs text-navy-500">N/A</span>;
-  const best = quote.rank === 1;
+  const best = isBest(quote);
   return (
     <span
       className={`inline-flex h-7 min-w-7 items-center justify-center rounded-full px-2 text-xs font-semibold ${
-        best ? "bg-emerald-600 text-white" : "bg-navy-100 text-navy-700"
+        best ? "bg-emerald-700 text-white shadow-md shadow-emerald-600/40" : "bg-navy-100 text-navy-700"
       }`}
       title={quote.isTied ? "Tied with another provider" : undefined}
     >
@@ -80,7 +87,7 @@ export function ResultsTable({ view }: { view: ResultsView }) {
   const { rows, unranked, midMarketRate } = view;
   return (
     <section aria-labelledby="results-heading">
-      <h2 id="results-heading" className="mb-2 text-lg font-semibold text-navy-900">
+      <h2 id="results-heading" className="mb-3 text-xl font-bold tracking-tight text-navy-950 sm:text-2xl">
         {view.heading}
       </h2>
       <TopPicks picks={view.picks} />
@@ -90,12 +97,12 @@ export function ResultsTable({ view }: { view: ResultsView }) {
       </p>
 
       {/* Desktop table */}
-      <div className="hidden overflow-x-auto rounded-xl border border-navy-100 md:block">
+      <div className="card hidden overflow-x-auto md:block">
         <table className="w-full text-left text-sm">
           <caption className="sr-only">
             {view.caption} Mid-market reference rate {formatRate(midMarketRate)}.
           </caption>
-          <thead className="bg-navy-50 text-xs uppercase tracking-wide text-navy-600">
+          <thead className="bg-linear-to-r from-brand-mint to-brand-ice text-xs uppercase tracking-wide text-navy-600">
             <tr>
               <th scope="col" className="px-3 py-3 font-medium">Rank</th>
               <th scope="col" className="px-3 py-3 font-medium">Provider</th>
@@ -109,10 +116,14 @@ export function ResultsTable({ view }: { view: ResultsView }) {
             </tr>
           </thead>
           <tbody className="divide-y divide-navy-100">
-            {rows.map(({ quote, ...row }) => (
+            {rows.map(({ quote, ...row }, index) => (
               <tr
                 key={quote.providerId}
-                className={`transition-colors duration-200 hover:bg-navy-50 ${quote.available ? "" : "text-navy-400"}`}
+                data-row={quote.providerId}
+                style={rowOrder(index)}
+                className={`transition-colors duration-200 ${isBest(quote) ? "row-best" : "bg-white hover:bg-brand-ice"} ${
+                  quote.available ? "" : "text-navy-400"
+                }`}
               >
                 <td className="px-3 py-3"><RankBadge quote={quote} /></td>
                 <th scope="row" className="whitespace-nowrap px-3 py-3 font-semibold text-navy-900">
@@ -146,8 +157,13 @@ export function ResultsTable({ view }: { view: ResultsView }) {
                 </td>
               </tr>
             ))}
-            {unranked.map(({ entry, newCustomer }) => (
-              <tr key={entry.providerId} className="bg-navy-50/40 transition-colors duration-200 hover:bg-navy-50">
+            {unranked.map(({ entry, newCustomer }, index) => (
+              <tr
+                key={entry.providerId}
+                data-row={entry.providerId}
+                style={rowOrder(rows.length + index)}
+                className="bg-navy-50 transition-colors duration-200 hover:bg-brand-ice"
+              >
                 <td className="px-3 py-3 text-xs text-navy-500">Not ranked</td>
                 <th scope="row" className="whitespace-nowrap px-3 py-3 font-semibold text-navy-900">
                   <div className="flex items-center gap-3">
@@ -174,8 +190,13 @@ export function ResultsTable({ view }: { view: ResultsView }) {
 
       {/* Mobile cards */}
       <ul className="space-y-2 md:hidden">
-        {rows.map(({ quote, ...row }) => (
-          <li key={quote.providerId} className="rounded-xl border border-navy-100 p-3">
+        {rows.map(({ quote, ...row }, index) => (
+          <li
+            key={quote.providerId}
+            data-row={quote.providerId}
+            style={rowOrder(index)}
+            className={`card p-3 ${isBest(quote) ? "card-best" : ""}`}
+          >
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <RankBadge quote={quote} />
@@ -221,8 +242,13 @@ export function ResultsTable({ view }: { view: ResultsView }) {
             </div>
           </li>
         ))}
-        {unranked.map(({ entry, newCustomer }) => (
-          <li key={entry.providerId} className="rounded-xl border border-navy-100 bg-navy-50/40 p-3">
+        {unranked.map(({ entry, newCustomer }, index) => (
+          <li
+            key={entry.providerId}
+            data-row={entry.providerId}
+            style={rowOrder(rows.length + index)}
+            className="rounded-2xl border border-navy-100 bg-navy-50 p-3"
+          >
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <ProviderBadge providerId={entry.providerId} />

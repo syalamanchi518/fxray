@@ -1,6 +1,19 @@
 import type { ComparisonResponse, ReverseComparisonResponse } from "@/lib/types";
 import { formatInr, formatUsd } from "@/lib/format";
 import { costSpread } from "@/lib/resultsView";
+import { Icon } from "@/components/Icons";
+
+/** Navy card with emerald and blue light in its corners. */
+function DarkCard({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="glow accent-emerald grid gap-3 overflow-hidden rounded-2xl bg-navy-900 bg-[radial-gradient(28rem_circle_at_0%_0%,rgb(16_185_129/0.35),transparent_70%),radial-gradient(32rem_circle_at_100%_100%,rgb(59_130_246/0.4),transparent_70%)] px-5 py-5 text-white shadow-lg sm:grid-cols-[auto_1fr_auto] sm:items-center sm:gap-5 sm:px-6">
+      <span className="hidden h-12 w-12 items-center justify-center rounded-xl bg-white/10 text-emerald-300 ring-1 ring-white/20 sm:inline-flex">
+        <Icon name="spread" className="h-6 w-6" />
+      </span>
+      {children}
+    </div>
+  );
+}
 
 /**
  * The headline difference between the best and worst standard offers.
@@ -30,12 +43,12 @@ export function SavingsSummaryCard({ data }: { data: ComparisonResponse }) {
   }
 
   return (
-    <div className="grid gap-2 rounded-xl border border-navy-100 bg-navy-950 px-5 py-4 text-white sm:grid-cols-[1fr_auto] sm:items-center sm:gap-4">
+    <DarkCard>
       <div>
         <p className="text-sm text-navy-200">Estimated difference between best and worst option</p>
-        <p className="mt-1 text-xl font-semibold tabular-nums sm:text-2xl">
+        <p className="mt-1 text-2xl font-bold tabular-nums sm:text-3xl">
           {formatInr(summary.spreadInr)}
-          <span className="ml-2 text-base font-normal text-navy-300">about {formatUsd(summary.spreadUsd)}</span>
+          <span className="ml-2 text-base font-normal text-navy-200">about {formatUsd(summary.spreadUsd)}</span>
         </p>
       </div>
       <p className="text-sm text-navy-200 sm:max-w-xs">
@@ -43,7 +56,7 @@ export function SavingsSummaryCard({ data }: { data: ComparisonResponse }) {
         {data.source === "demo" ? "in this demo dataset" : "among the providers ranked here, using the prices we checked"}.
         Estimate only; your actual quote will differ.
       </p>
-    </div>
+    </DarkCard>
   );
 }
 
@@ -62,16 +75,16 @@ export function CostSummaryCard({ data }: { data: ReverseComparisonResponse }) {
     );
   }
   return (
-    <div className="grid gap-2 rounded-xl border border-navy-100 bg-navy-950 px-5 py-4 text-white sm:grid-cols-[1fr_auto] sm:items-center sm:gap-4">
+    <DarkCard>
       <div>
         <p className="text-sm text-navy-200">Estimated difference between cheapest and most expensive</p>
-        <p className="mt-1 text-xl font-semibold tabular-nums sm:text-2xl">{formatUsd(usd)}</p>
+        <p className="mt-1 text-2xl font-bold tabular-nums sm:text-3xl">{formatUsd(usd)}</p>
       </div>
       <p className="text-sm text-navy-200 sm:max-w-xs">
         {bestName} costs the least and {worstName} the most{" "}
         {data.source === "demo" ? "in this demo dataset" : "among the providers ranked here, using the prices we checked"}.
         Estimate only; your actual quote will differ.
       </p>
-    </div>
+    </DarkCard>
   );
 }
