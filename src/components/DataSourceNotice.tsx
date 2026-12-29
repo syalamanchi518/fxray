@@ -98,7 +98,7 @@ export function DataSourceNotice({
         <p className="mt-1">
           {copy.body}
           {asOf && <> Dataset prepared {formatDate(asOf)}.</>}{" "}
-          <Link href="/methodology#data" className="font-medium underline underline-offset-2 transition-colors hover:text-navy-950">
+          <Link href="/methodology#data" className="font-medium underline underline-offset-2 transition-colors hover:text-ink-950">
             About our data
           </Link>
         </p>
@@ -108,7 +108,7 @@ export function DataSourceNotice({
   }
 
   return (
-    <div role="note" className="rounded-xl border border-blue-200 bg-brand-ice px-4 py-3 text-sm text-navy-800">
+    <div role="note" className="rounded-xl border border-ink-200 bg-ink-50 px-4 py-3 text-sm text-ink-800">
       <p>
         <span className="font-semibold">{copy.title}.</span>
         {asOf && (
@@ -125,7 +125,7 @@ export function DataSourceNotice({
         <div className="space-y-2 pt-2">
           <p>
             {copy.body}{" "}
-            <Link href="/methodology#data" className="font-medium underline underline-offset-2 transition-colors hover:text-navy-950">
+            <Link href="/methodology#data" className="font-medium underline underline-offset-2 transition-colors hover:text-ink-950">
               About our data
             </Link>
           </p>

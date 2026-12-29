@@ -37,16 +37,16 @@ export default async function ComparePage({ searchParams }: ComparePageProps) {
   const { midMarketRate } = await getPricingSource().getSnapshot("USD-INR");
 
   return (
-    <div className="relative isolate mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
-      <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 mx-[calc(50%-50vw)] h-[30rem] overflow-hidden">
+    <div className="relative isolate mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-8">
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 mx-[calc(50%-50vw)] h-[44rem] overflow-hidden">
         <Backdrop />
       </div>
-      <header className="enter-up mb-5 max-w-3xl sm:mb-8">
+      <header className="mb-4 max-w-5xl sm:mb-6">
         <WhatsNewHeadline />
-        <h1 className="text-2xl font-bold tracking-tight text-navy-950 sm:text-4xl">
+        <h1 className="display text-3xl sm:text-5xl">
           Compare <span className="text-gradient">US to India</span> Money Transfers
         </h1>
-        <p className="mt-2 text-sm text-navy-600 sm:text-base">
+        <p className="mt-2 text-sm text-ink-700 sm:mt-3 sm:text-lg">
           Compare providers after fees and exchange-rate markup, by dollars sent or rupees needed.
         </p>
       </header>

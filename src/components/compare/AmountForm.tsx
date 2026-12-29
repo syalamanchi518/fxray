@@ -37,7 +37,7 @@ export function AmountForm({ mode, value, error, loading, inrLimits, onModeChang
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="card-highlight glow p-4 sm:p-6">
+    <form onSubmit={handleSubmit} noValidate className="beam-panel glow p-4 sm:p-7">
       {/* The chosen button says what the number means, so it also replaces a separate label above the box. */}
       <SegmentedControl
         label="What do you know?"
@@ -51,8 +51,8 @@ export function AmountForm({ mode, value, error, loading, inrLimits, onModeChang
         {receiving ? "Rupees they need to receive" : "US dollars you send, fee included"}
       </label>
       <div className="mt-3 flex gap-2 sm:gap-3">
-        <div className="relative flex-1">
-          <span className="pointer-events-none absolute inset-y-0 left-3 z-10 flex items-center text-xl font-semibold text-emerald-700">
+        <div className="relative min-w-0 flex-1">
+          <span className="pointer-events-none absolute inset-y-0 left-3 z-10 sm:left-4 flex items-center text-2xl font-bold text-accent sm:text-3xl">
             {receiving ? "₹" : "$"}
           </span>
           <input
@@ -64,18 +64,20 @@ export function AmountForm({ mode, value, error, loading, inrLimits, onModeChang
             onChange={(event) => onChange(event.target.value)}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? "amount-error amount-hint" : "amount-hint"}
-            className="field w-full rounded-xl py-2.5 pl-8 pr-3 text-xl font-semibold tabular-nums"
+            className="field w-full rounded-xl py-2.5 pl-9 pr-3 text-2xl font-extrabold tabular-nums tracking-tight sm:rounded-2xl sm:py-3.5 sm:pl-12 sm:text-4xl"
           />
         </div>
         <button
           type="submit"
           disabled={loading}
-          className="btn-primary px-4 py-2.5 sm:px-6"
+          data-magnet
+          data-pulse
+          className="btn-primary px-4 py-2.5 sm:rounded-2xl sm:px-10 sm:text-lg"
         >
           <BusyLabel busy={loading} idleText="Compare" busyText="Comparing..." />
         </button>
       </div>
-      <p id="amount-hint" className="mt-2 text-xs text-navy-500">
+      <p id="amount-hint" className="mt-2 text-xs text-ink-600">
         {receiving ? (
           <>
             Between ₹{inrLimits.min} and ₹{inrLimits.max.toLocaleString("en-IN")}, by bank deposit. We find the fewest

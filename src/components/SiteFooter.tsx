@@ -1,13 +1,27 @@
 import Link from "next/link";
 import { SITE_NAME } from "@/lib/site";
+import { LogoMark } from "./Logo";
 
+const LINKS = [
+  { href: "/trends", label: "How prices changed" },
+  { href: "/whats-new", label: "What's new" },
+  { href: "/methodology", label: "Methodology" },
+  { href: "/privacy", label: "Privacy" },
+  { href: "/about", label: "About" },
+  { href: "/feedback", label: "Send feedback" },
+];
+
+/** Dark in both themes. */
 export function SiteFooter() {
   return (
-    <footer className="relative bg-navy-900">
-      <div aria-hidden="true" className="h-1 bg-linear-to-r from-brand-emerald via-brand-teal to-brand-blue" />
-      <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 text-sm text-navy-200 sm:px-6 md:grid-cols-[2fr_1fr]">
-        <div className="space-y-2">
-          <p className="font-semibold text-white">{SITE_NAME}</p>
+    <footer className="night relative overflow-hidden">
+      <div aria-hidden="true" className="h-px bg-linear-to-r from-transparent via-violet-400 to-transparent shadow-[0_0_30px_4px_rgb(139_92_246/0.6)]" />
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 text-sm text-violet-200/80 sm:px-6 md:grid-cols-[2fr_1fr] md:gap-16">
+        <div className="space-y-3">
+          <p className="flex items-center gap-2.5 text-lg font-extrabold tracking-tight text-white">
+            <LogoMark className="h-7 w-7" />
+            {SITE_NAME}
+          </p>
           <p>
             An independent comparison project. Not affiliated with, endorsed by, or paid by any provider listed.
             Provider names are used only to identify them.
@@ -18,37 +32,17 @@ export function SiteFooter() {
           </p>
         </div>
         <nav aria-label="Footer">
-          <ul className="space-y-2">
-            <li>
-              <Link className="underline decoration-transparent underline-offset-4 transition-colors hover:text-white hover:decoration-brand-emerald" href="/trends">
-                How prices changed
-              </Link>
-            </li>
-            <li>
-              <Link className="underline decoration-transparent underline-offset-4 transition-colors hover:text-white hover:decoration-brand-emerald" href="/whats-new">
-                What&apos;s new
-              </Link>
-            </li>
-            <li>
-              <Link className="underline decoration-transparent underline-offset-4 transition-colors hover:text-white hover:decoration-brand-emerald" href="/methodology">
-                Methodology
-              </Link>
-            </li>
-            <li>
-              <Link className="underline decoration-transparent underline-offset-4 transition-colors hover:text-white hover:decoration-brand-emerald" href="/privacy">
-                Privacy
-              </Link>
-            </li>
-            <li>
-              <Link className="underline decoration-transparent underline-offset-4 transition-colors hover:text-white hover:decoration-brand-emerald" href="/about">
-                About
-              </Link>
-            </li>
-            <li>
-              <Link className="underline decoration-transparent underline-offset-4 transition-colors hover:text-white hover:decoration-brand-emerald" href="/feedback">
-                Send feedback
-              </Link>
-            </li>
+          <ul className="grid grid-cols-2 gap-x-6 gap-y-3">
+            {LINKS.map((link) => (
+              <li key={link.href}>
+                <Link
+                  className="underline decoration-transparent underline-offset-4 transition-colors hover:text-white hover:decoration-violet-400"
+                  href={link.href}
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </nav>
       </div>

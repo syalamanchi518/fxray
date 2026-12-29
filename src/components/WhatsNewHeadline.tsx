@@ -6,10 +6,10 @@ export function WhatsNewHeadline() {
   const text = headlineText();
   if (!text) return null;
   return (
-    <p className="mb-2 text-xs text-navy-600">
-      <Link href="/whats-new" className="group transition-colors hover:text-navy-900">
+    <p className="mb-2 text-xs text-ink-600">
+      <Link href="/whats-new" className="group transition-colors hover:text-ink-900">
         {text}{" "}
-        <span className="whitespace-nowrap font-medium text-emerald-700 underline underline-offset-2 transition-colors group-hover:text-emerald-800">
+        <span className="whitespace-nowrap font-semibold text-accent underline decoration-accent/40 underline-offset-4 transition-colors group-hover:text-ink-950">
           See what&apos;s new →
         </span>
       </Link>

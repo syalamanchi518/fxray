@@ -23,7 +23,7 @@ export function SortControls({ mode, value, onChange }: SortControlsProps) {
   );
   return (
     <div>
-      <p id="sort-label" className="mb-2 text-sm font-medium text-navy-800">
+      <p id="sort-label" className="mb-2 text-sm font-medium text-ink-800">
         Sort by
       </p>
       <SegmentedControl

@@ -1,46 +1,47 @@
+import type { CSSProperties } from "react";
 import type { PickRow } from "@/lib/resultsView";
 import { Icon } from "@/components/Icons";
-
-/** Each kind of pick has its own icon and color. The words still say everything. */
-function lookFor(title: string) {
-  if (title.startsWith("Fastest")) return { icon: "bolt", accent: "accent-teal" } as const;
-  if (title.includes("new customer")) return { icon: "gift", accent: "accent-blue" } as const;
-  return { icon: "trophy", accent: "accent-emerald" } as const;
-}
 
 /**
  * Three winners by three plain rules, in place of one "best overall" score.
  * A single score would hide a choice only the sender can make: how much
  * faster delivery is worth to them.
+ *
+ * The first pick is the one the table is ranked by, so it gets the big panel.
  */
 export function TopPicks({ picks }: { picks: PickRow[] }) {
   if (picks.length === 0) return null;
+  const [leader, ...others] = picks;
   return (
-    <section aria-labelledby="picks-heading" className="mb-4">
+    <section aria-labelledby="picks-heading" className="mb-5">
       <h3 id="picks-heading" className="sr-only">
         Top picks from these prices
       </h3>
-      <dl className="grid gap-2 text-sm md:grid-cols-3 md:gap-4">
-        {picks.map((pick) => {
-          const look = lookFor(pick.title);
-          return (
-            <div key={pick.title} className={`pick-card glow ${look.accent}`}>
-              <dt className="flex min-w-0 flex-1 items-center gap-3 text-xs text-navy-700 md:flex-none">
-                <span className="icon-tile h-9 w-9 rounded-lg md:h-11 md:w-11">
-                  <Icon name={look.icon} />
-                </span>
-                <span className="md:sr-only">{pick.title}</span>
-              </dt>
-              <dd className="max-w-[58%] text-right md:max-w-none md:text-left">
-                <span aria-hidden="true" className="hidden text-xs text-navy-700 md:block">
-                  {pick.title}
-                </span>
-                <strong className="block text-base leading-snug text-navy-950 md:text-lg">{pick.names}</strong>
-                <span className="block text-xs tabular-nums text-navy-700">{pick.detail}</span>
-              </dd>
-            </div>
-          );
-        })}
+      <dl className="grid gap-3 md:grid-cols-[1.55fr_1fr] md:gap-4">
+        <div className="leader glow tilt card overflow-hidden p-5 sm:p-8 md:row-span-2" data-tilt="3" data-scan-in style={{ "--glow-color": "16 185 129" } as CSSProperties}>
+          <dt className="flex items-center gap-2.5 text-sm font-semibold text-emerald-800">
+            <Icon name="trophy" />
+            {leader.title}
+          </dt>
+          <dd className="mt-3 sm:mt-6">
+            <strong className="block text-2xl font-extrabold leading-tight tracking-tight text-ink-950 sm:text-3xl">{leader.names}</strong>
+            <span data-lit className="hero-number mt-1 block font-extrabold tabular-nums text-emerald-700">
+              {leader.detail}
+            </span>
+          </dd>
+        </div>
+        {others.map((pick) => (
+          <div key={pick.title} data-scan-in className="glow card flex flex-col justify-center gap-1 px-5 py-4 sm:px-6">
+            <dt className="flex items-center gap-2 text-sm font-semibold text-accent">
+              <Icon name={pick.title.startsWith("Fastest") ? "bolt" : "gift"} className="h-4 w-4 shrink-0" />
+              {pick.title}
+            </dt>
+            <dd>
+              <strong className="block text-xl font-extrabold leading-snug tracking-tight text-ink-950">{pick.names}</strong>
+              <span className="block text-sm tabular-nums text-ink-700">{pick.detail}</span>
+            </dd>
+          </div>
+        ))}
       </dl>
     </section>
   );

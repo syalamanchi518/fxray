@@ -1,27 +1,54 @@
 @import "tailwindcss";
 
 /*
- * Design tokens. `@theme` adds custom colors to Tailwind, so classes like
- * `bg-navy-900` and `text-navy-700` work just like Tailwind's built-in
- * `emerald-600` and `slate-500`.
+ * DESIGN TOKENS. `@theme` adds names to Tailwind, so `bg-surface` and
+ * `text-ink-700` work like its built-in classes.
+ *
+ * The values here are the DARK theme, which is the default. The light theme
+ * below only swaps the values, so no component needs to know which is on.
+ *
+ * "ink" is a scale from faint (50) to strongest text (950) in either theme.
  */
 @theme {
-  --color-navy-50: #f3f6fb;
-  --color-navy-100: #e4eaf4;
-  --color-navy-200: #c6d2e6;
-  --color-navy-300: #9aaed0;
-  --color-navy-500: #4a6290;
-  --color-navy-600: #34497a;
-  --color-navy-700: #253862;
-  --color-navy-800: #1a2a4d;
-  --color-navy-900: #0f172a;
-  --color-navy-950: #0b1120;
+  --color-canvas: #07060d;
+  --color-surface: #0f0c1a;
+  --color-raised: #171328;
 
-  --color-brand-emerald: #10b981;
-  --color-brand-teal: #0d9488;
-  --color-brand-blue: #3b82f6;
-  --color-brand-mint: #ecfdf5;
-  --color-brand-ice: #eff6ff;
+  --color-ink-50: #131022;
+  --color-ink-100: #272042;
+  --color-ink-200: #3b3264;
+  --color-ink-300: #5f558c;
+  --color-ink-400: #7f76a8;
+  --color-ink-500: #a29bc3;
+  --color-ink-600: #b7b1d2;
+  --color-ink-700: #cbc6e0;
+  --color-ink-800: #dedaee;
+  --color-ink-900: #f1effa;
+  --color-ink-950: #ffffff;
+
+  /* Violet is FXray's color. Emerald is kept for good financial outcomes. */
+  --color-accent: #b197fc;
+  --color-accent-strong: #8b5cf6;
+  --color-accent-soft: #1d1538;
+
+  --color-emerald-50: #08211a;
+  --color-emerald-100: #0c3327;
+  --color-emerald-200: #125340;
+  --color-emerald-600: #34d399;
+  --color-emerald-700: #5be7b3;
+  --color-emerald-800: #8ff3cd;
+  --color-emerald-900: #cdfbe8;
+
+  --color-amber-50: #211807;
+  --color-amber-300: #6e5213;
+  --color-amber-900: #fcd980;
+  --color-amber-950: #fdeab8;
+
+  --color-red-50: #2a0d14;
+  --color-red-200: #6b1f2f;
+  --color-red-400: #f87171;
+  --color-red-700: #fca5a5;
+  --color-red-800: #fecaca;
 
   /* Motion: a few shared curves, so everything on the site moves the same way. */
   --ease-ui: cubic-bezier(0.2, 0, 0, 1);
@@ -30,26 +57,111 @@
   --default-transition-duration: 180ms;
   --default-transition-timing-function: var(--ease-ui);
 
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
-/* Dark enough for white text on every part of it. */
 :root {
-  --gradient-action: linear-gradient(110deg, #0f766e, #1d4ed8);
+  color-scheme: dark;
+  /* Dark enough for white text on every part of it. */
+  --gradient-action: linear-gradient(110deg, #7c3aed, #6d28d9 45%, #4f46e5);
+  --glow-strength: 1;
+  --grid-line: rgb(167 139 250 / 0.09);
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 24px 60px -30px rgb(0 0 0 / 0.9);
+  --best-a: #0d3b2d;
+  --best-b: #0c1f22;
+  /* Cost colors: told apart by lightness and by blue vs. yellow, which colorblind readers can see. */
+  --cost-fee: #8b5cf6;
+  --cost-markup: #fbbf24;
+  --chart-wise: #3987e5;
+  --chart-remitly: #f0592b;
+  --chart-western-union: #17a673;
+  --chart-ria: #d987b4;
+  --chart-moneygram: #7cc7f2;
+  --chart-crobo: #f6d743;
+  --chart-icici: #f1effa;
 }
 
-html {
+:root[data-theme="light"] {
   color-scheme: light;
+  --color-canvas: #f8f6ff;
+  --color-surface: #ffffff;
+  --color-raised: #ffffff;
+
+  --color-ink-50: #f3f0fd;
+  --color-ink-100: #e4def6;
+  --color-ink-200: #cdc3ea;
+  --color-ink-300: #a196c8;
+  --color-ink-400: #7d72a6;
+  --color-ink-500: #625788;
+  --color-ink-600: #4d4376;
+  --color-ink-700: #3b3163;
+  --color-ink-800: #2a214c;
+  --color-ink-900: #1a1433;
+  --color-ink-950: #0e0920;
+
+  --color-accent: #6d28d9;
+  --color-accent-strong: #7c3aed;
+  --color-accent-soft: #ede7ff;
+
+  --color-emerald-50: #ecfdf5;
+  --color-emerald-100: #d1fae5;
+  --color-emerald-200: #a7f3d0;
+  --color-emerald-600: #059669;
+  --color-emerald-700: #047857;
+  --color-emerald-800: #065f46;
+  --color-emerald-900: #064e3b;
+
+  --color-amber-50: #fffbeb;
+  --color-amber-300: #fcd34d;
+  --color-amber-900: #78350f;
+  --color-amber-950: #451a03;
+
+  --color-red-50: #fef2f2;
+  --color-red-200: #fecaca;
+  --color-red-400: #f87171;
+  --color-red-700: #b91c1c;
+  --color-red-800: #991b1b;
+
+  --glow-strength: 0.55;
+  --grid-line: rgb(109 40 217 / 0.07);
+  --shadow-card: 0 1px 2px rgb(46 16 101 / 0.06), 0 24px 50px -30px rgb(76 29 149 / 0.35);
+  --best-a: #c9f7e2;
+  --best-b: #effdf7;
+  --cost-fee: #7c3aed;
+  --cost-markup: #d97706;
+  --chart-wise: #0072b2;
+  --chart-remitly: #d55e00;
+  --chart-western-union: #009e73;
+  --chart-ria: #cc79a7;
+  --chart-moneygram: #56b4e9;
+  --chart-crobo: #e69f00;
+  --chart-icici: #1a1a1a;
+}
+
+/* Lets the angle of a gradient be animated, for the light that travels around a border. */
+@property --angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
 }
 
 body {
-  @apply bg-white text-navy-900 antialiased;
+  @apply bg-canvas text-ink-900 antialiased;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+::selection {
+  background: #7c3aed;
+  color: #ffffff;
 }
 
 /* Keyboard users always see where focus is. */
 :focus-visible {
-  outline: 2px solid var(--color-emerald-600);
-  outline-offset: 2px;
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
 }
 
 /* Respect people who ask their OS for less motion. */
@@ -65,40 +177,200 @@ body {
 }
 
 /*
- * MOTION AND DEPTH
+ * MOTION AND LIGHT
  * Hovering only changes color, shadow, opacity and transform, so it never
  * pushes anything else on the page around.
  */
 @layer components {
-  /* ---- Buttons ---- */
-  .btn-primary {
-    @apply relative isolate cursor-pointer rounded-xl bg-navy-900 font-semibold text-white;
+  /* ============ Type ============ */
+  .display {
+    @apply font-extrabold text-ink-950;
+    letter-spacing: -0.045em;
+    line-height: 1.02;
+  }
+  .text-gradient {
+    background: linear-gradient(100deg, #a855f7, #8b5cf6 30%, #c4b5fd 50%, #8b5cf6 70%, #6366f1);
+    background-size: 220% 100%;
+    background-clip: text;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    color: transparent;
+    animation: shimmer 9s ease-in-out infinite alternate;
+  }
+  [data-theme="light"] .text-gradient {
+    background-image: linear-gradient(100deg, #7e22ce, #6d28d9 30%, #8b5cf6 50%, #6d28d9 70%, #4338ca);
+  }
+  @media (forced-colors: active) {
+    .text-gradient {
+      color: CanvasText;
+    }
+  }
+  .link {
+    @apply font-semibold text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:text-ink-950 hover:decoration-accent;
+  }
+
+  /* ============ Backgrounds ============ */
+  .backdrop {
+    @apply pointer-events-none absolute inset-0 -z-10 overflow-hidden;
+    mask-image: linear-gradient(#000 65%, transparent);
+  }
+  .backdrop-orb {
+    position: absolute;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    opacity: var(--glow-strength);
+    animation: drift 20s ease-in-out infinite alternate;
+  }
+  .orb-violet {
+    top: -45%;
+    left: -12%;
+    width: max(34rem, 62%);
+    background: radial-gradient(closest-side, rgb(124 58 237 / 0.5), rgb(124 58 237 / 0.18) 50%, transparent);
+    --drift: translate3d(16%, 12%, 0) scale(1.15);
+  }
+  .orb-indigo {
+    top: -25%;
+    right: -20%;
+    width: max(32rem, 60%);
+    background: radial-gradient(closest-side, rgb(79 70 229 / 0.45), rgb(79 70 229 / 0.15) 55%, transparent);
+    --drift: translate3d(-14%, 16%, 0) scale(1.1);
+    animation-duration: 26s;
+  }
+  .orb-orchid {
+    bottom: -70%;
+    left: 30%;
+    width: max(26rem, 48%);
+    background: radial-gradient(closest-side, rgb(192 38 211 / 0.3), transparent);
+    --drift: translate3d(20%, -18%, 0) scale(1.2);
+    animation-duration: 17s;
+  }
+  .grid-lines {
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+  .grain {
+    opacity: 0.09;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  /* Soft light that follows the mouse across the whole page (PointerEffects.tsx). */
+  .cursor-light {
+    @apply pointer-events-none fixed left-0 top-0 -z-20 h-[44rem] w-[44rem] rounded-full;
+    margin: -22rem 0 0 -22rem;
+    background: radial-gradient(closest-side, rgb(139 92 246 / calc(0.2 * var(--glow-strength))), transparent);
+    opacity: 0;
+    transition: opacity 600ms var(--ease-ui);
+  }
+
+  /* ============ Panels ============ */
+  .card {
+    @apply rounded-2xl border border-ink-100 bg-surface;
+    box-shadow: var(--shadow-card);
+  }
+  /* A pane with light travelling around its edge. */
+  .beam-panel {
+    @apply relative rounded-3xl;
+    background: color-mix(in srgb, var(--color-surface) 86%, transparent);
     box-shadow:
-      0 1px 2px rgb(15 23 42 / 0.2),
-      0 6px 16px -6px rgb(15 23 42 / 0.45);
+      var(--shadow-card),
+      0 30px 90px -40px rgb(124 58 237 / 0.75);
+  }
+  .beam-panel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.5px;
+    pointer-events: none;
+    background: conic-gradient(
+      from var(--angle),
+      rgb(139 92 246 / 0.35),
+      rgb(139 92 246 / 0.35) 55%,
+      #a855f7 70%,
+      #ede9fe 78%,
+      #6366f1 86%,
+      rgb(139 92 246 / 0.35)
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    animation: spin-angle 7s linear infinite;
+  }
+  /* Corner marks, like the frame on an X-ray viewer. They appear wherever FXray "looks inside" something. */
+  .viewfinder {
+    position: relative;
+  }
+  .viewfinder > .corners {
+    --size: 22px;
+    position: absolute;
+    inset: -10px;
+    pointer-events: none;
+    border: 2px solid var(--color-accent-strong);
+    mask: conic-gradient(at var(--size) var(--size), transparent 75%, #000 0) 0 0 / calc(100% - var(--size))
+      calc(100% - var(--size));
+    transition: inset 420ms var(--ease-spring);
+  }
+
+  /* A highlight that follows the mouse inside a card. */
+  .glow {
+    position: relative;
+  }
+  .glow::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      20rem circle at var(--glow-x, 50%) var(--glow-y, 0%),
+      rgb(var(--glow-color, 139 92 246) / 0.2),
+      transparent 70%
+    );
+    opacity: 0;
+    transition: opacity 300ms var(--ease-ui);
+  }
+  .tilt {
+    transform: perspective(1100px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transition: transform 500ms var(--ease-ui);
+  }
+  /* These stay dark in both themes. */
+  .night {
+    color: #ddd6fe;
+    background-color: #0a0814;
+  }
+
+  /* ============ Buttons ============ */
+  .btn-primary {
+    @apply relative isolate cursor-pointer rounded-xl font-bold;
+    color: #ffffff;
+    background: var(--gradient-action);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.28),
+      0 10px 30px -10px rgb(124 58 237 / 0.9);
+    translate: var(--pull-x, 0) var(--pull-y, 0);
     transition:
       box-shadow 260ms var(--ease-ui),
       transform 320ms var(--ease-spring),
+      translate 260ms var(--ease-ui),
       opacity 180ms var(--ease-ui);
   }
-  /* The teal-to-blue color fades in over the navy (gradients can't be transitioned directly). */
+  /* A band of light that sweeps across on hover. */
   .btn-primary::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
     border-radius: inherit;
-    background: var(--gradient-action);
-    opacity: 0;
-    transition: opacity 260ms var(--ease-ui);
+    background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / 0.3) 50%, transparent 58%) 130% 0 / 260% 100%
+      no-repeat;
   }
   .btn-primary:disabled {
-    @apply cursor-wait opacity-70;
+    @apply cursor-wait;
+    opacity: 0.85;
   }
-
   .btn-quiet {
-    @apply relative cursor-pointer border border-navy-200 bg-white font-medium;
-    box-shadow: 0 1px 2px rgb(15 23 42 / 0.06);
+    @apply relative cursor-pointer border border-ink-200 bg-raised font-semibold text-ink-900;
     transition:
       color 180ms var(--ease-ui),
       background-color 180ms var(--ease-ui),
@@ -106,40 +378,51 @@ body {
       box-shadow 260ms var(--ease-ui),
       transform 320ms var(--ease-spring);
   }
-  /* The first-ranked provider's Visit button. */
   .btn-featured {
-    @apply border-emerald-700 bg-emerald-700 text-white;
-    box-shadow: 0 6px 14px -6px rgb(4 120 87 / 0.6);
+    border-color: transparent;
+    color: #ffffff;
+    background: linear-gradient(120deg, #047857, #0f766e);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.25),
+      0 10px 24px -10px rgb(16 185 129 / 0.8);
+  }
+  /* The ring of violet light when you press Compare. */
+  .pulse-ring {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    border-radius: inherit;
+    pointer-events: none;
+    animation: pulse-ring 700ms var(--ease-ui) both;
   }
 
-  /* ---- Text fields ---- */
+  /* ============ Form controls ============ */
   .field {
-    @apply border border-navy-200 bg-white text-navy-900;
+    @apply border border-ink-200 bg-raised text-ink-950;
     transition:
       border-color 180ms var(--ease-ui),
-      box-shadow 220ms var(--ease-ui);
+      box-shadow 240ms var(--ease-ui);
   }
   .field[aria-invalid="true"] {
     @apply border-red-400;
   }
   .field:focus {
-    border-color: var(--color-emerald-600);
+    border-color: var(--color-accent-strong);
     box-shadow:
-      0 0 0 4px rgb(16 185 129 / 0.18),
-      0 8px 20px -10px rgb(59 130 246 / 0.45);
+      0 0 0 4px rgb(139 92 246 / 0.25),
+      0 0 40px -6px rgb(139 92 246 / 0.6);
   }
-
-  /* A checkbox drawn as a switch. It is still a real checkbox underneath. */
   .switch {
-    @apply relative h-6 w-10 shrink-0 cursor-pointer appearance-none rounded-full bg-navy-300 transition-colors;
+    @apply relative h-6 w-10 shrink-0 cursor-pointer appearance-none rounded-full bg-ink-300 transition-colors;
   }
   .switch::before {
     content: "";
-    @apply absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow-sm;
+    @apply absolute left-0.5 top-0.5 h-5 w-5 rounded-full shadow-sm;
+    background: #ffffff;
     transition: transform 320ms var(--ease-spring);
   }
   .switch:checked {
-    @apply bg-emerald-600;
+    background: #7c3aed;
   }
   .switch:checked::before {
     transform: translateX(1rem);
@@ -153,35 +436,59 @@ body {
     }
   }
 
-  /* ---- Header links: a line draws in from the left and leaves to the right ---- */
+  /* ============ Navigation ============ */
   .nav-link {
     @apply relative px-2.5 py-2 transition-colors sm:px-3;
   }
   .nav-link::after {
     content: "";
-    @apply absolute inset-x-2.5 bottom-1 h-0.5 rounded-full sm:inset-x-3;
-    background: linear-gradient(90deg, var(--color-brand-emerald), var(--color-brand-blue));
+    @apply absolute inset-x-2.5 bottom-0.5 h-0.5 rounded-full sm:inset-x-3;
+    background: linear-gradient(90deg, #a855f7, #818cf8);
+    box-shadow: 0 0 12px rgb(168 85 247 / 0.9);
     transform: scaleX(0);
     transform-origin: right;
-    transition: transform 260ms var(--ease-ui);
+    transition: transform 280ms var(--ease-ui);
   }
   .nav-link[aria-current="page"]::after,
   .nav-link:focus-visible::after {
     transform: scaleX(1);
     transform-origin: left;
   }
+  /* The logo's scan line. */
+  .logo-beam {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 420ms var(--ease-spring);
+  }
 
-  /* ---- Toggle buttons with a sliding pill (SegmentedControl.tsx) ---- */
+  .theme-toggle path {
+    transform-origin: center;
+    transition:
+      transform 420ms var(--ease-spring),
+      opacity 200ms;
+  }
+  :root:not([data-theme="light"]) .icon-moon,
+  [data-theme="light"] .icon-sun {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.4);
+  }
+
+  /* ============ Toggle buttons with a sliding pill (SegmentedControl.tsx) ============ */
   .segment {
     @apply relative inline-grid cursor-pointer place-items-center transition-colors;
   }
   .segment > * {
     grid-area: 1 / 1;
   }
+  .segment[aria-pressed="true"] {
+    color: #ffffff;
+  }
   .segment-marker,
   .segment-on {
     background: var(--gradient-action);
-    box-shadow: 0 4px 12px -4px rgb(15 118 110 / 0.6);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.25),
+      0 6px 18px -6px rgb(124 58 237 / 0.9);
   }
   .segment-marker {
     @apply pointer-events-none absolute left-0 top-0 rounded-lg;
@@ -191,167 +498,166 @@ body {
       height 280ms var(--ease-ui);
   }
 
-  /* ---- Color ---- */
-  .text-gradient {
-    background: linear-gradient(95deg, #059669, var(--color-brand-teal) 45%, #2563eb);
-    background-clip: text;
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
-    color: transparent;
+  /* ============ Comparison dashboard ============ */
+  .provider-badge {
+    color: color-mix(in oklab, var(--badge) 45%, var(--color-ink-950));
+    background: color-mix(in oklab, var(--badge) 26%, var(--color-surface));
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--badge) 45%, transparent);
   }
-  @media (forced-colors: active) {
-    .text-gradient {
-      color: CanvasText;
-    }
+  .rank {
+    @apply inline-flex h-8 min-w-8 items-center justify-center rounded-lg px-2 text-sm font-bold tabular-nums;
+    box-shadow: inset 0 0 0 1px var(--color-ink-200);
   }
-
-  .backdrop {
-    @apply pointer-events-none absolute inset-0 -z-10 overflow-hidden;
-    background: linear-gradient(115deg, var(--color-brand-mint), #ffffff 45%, var(--color-brand-ice));
-    mask-image: linear-gradient(#000 70%, transparent);
+  .rank-best {
+    color: #ffffff;
+    background: linear-gradient(140deg, #059669, #0f766e);
+    background-color: #047857;
+    box-shadow: 0 0 22px -2px rgb(16 185 129 / 0.8);
   }
-  .backdrop-shape {
-    position: absolute;
-    border-radius: 50%;
-    animation: drift 22s ease-in-out infinite alternate;
-  }
-  /* Softer on phones, where the shapes sit right behind the text. */
-  @media (width < 48rem) {
-    .backdrop-shape {
-      opacity: 0.6;
-    }
-  }
-  .backdrop-emerald {
-    top: -35%;
-    left: -12%;
-    width: max(26rem, 60%);
-    aspect-ratio: 1;
-    background: radial-gradient(closest-side, rgb(16 185 129 / 0.3), rgb(16 185 129 / 0.12) 55%, transparent);
-    --drift: translate3d(14%, 10%, 0) scale(1.12);
-  }
-  .backdrop-blue {
-    top: -20%;
-    right: -14%;
-    width: max(25rem, 58%);
-    aspect-ratio: 1;
-    background: radial-gradient(closest-side, rgb(59 130 246 / 0.32), rgb(59 130 246 / 0.12) 55%, transparent);
-    --drift: translate3d(-12%, 14%, 0) scale(1.08);
-    animation-duration: 27s;
-  }
-  .backdrop-teal {
-    bottom: -60%;
-    left: 28%;
-    width: max(22rem, 46%);
-    aspect-ratio: 1;
-    background: radial-gradient(closest-side, rgb(13 148 136 / 0.24), transparent);
-    --drift: translate3d(18%, -16%, 0) scale(1.15);
-    animation-duration: 19s;
-  }
-
-  /* ---- Cards ---- */
-  .card {
-    @apply rounded-2xl border border-navy-100 bg-white;
-    box-shadow:
-      0 1px 2px rgb(15 23 42 / 0.05),
-      0 12px 32px -16px rgb(15 23 42 / 0.18);
-  }
-  /* White card with an emerald-to-blue edge and a colored shadow. */
-  .card-highlight {
-    @apply rounded-2xl;
-    border: 1.5px solid transparent;
-    background:
-      linear-gradient(#ffffff, #ffffff) padding-box,
-      linear-gradient(135deg, var(--color-brand-emerald), var(--color-brand-teal) 45%, var(--color-brand-blue)) border-box;
-    box-shadow:
-      0 1px 2px rgb(15 23 42 / 0.06),
-      0 24px 48px -20px rgb(13 148 136 / 0.38),
-      0 16px 40px -20px rgb(59 130 246 / 0.32);
-  }
-
-  /* A highlight that follows the mouse (GlowTracker.tsx). */
-  .glow {
-    position: relative;
-  }
-  .glow::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    background: radial-gradient(
-      18rem circle at var(--glow-x, 50%) var(--glow-y, 0%),
-      rgb(var(--glow-color, 16 185 129) / 0.16),
-      transparent 70%
-    );
-    opacity: 0;
-    transition: opacity 300ms var(--ease-ui);
-  }
-
-  .accent-emerald {
-    --glow-color: 16 185 129;
-    --accent: #047857;
-    --accent-soft: #d1fae5;
-    --accent-line: #a7f3d0;
-  }
-  .accent-blue {
-    --glow-color: 59 130 246;
-    --accent: #1d4ed8;
-    --accent-soft: #dbeafe;
-    --accent-line: #bfdbfe;
-  }
-  .accent-teal {
-    --glow-color: 13 148 136;
-    --accent: #0f766e;
-    --accent-soft: #ccfbf1;
-    --accent-line: #99f6e4;
-  }
-  .icon-tile {
-    @apply inline-flex shrink-0 items-center justify-center;
-    color: var(--accent);
-    background: linear-gradient(140deg, var(--accent-soft), #ffffff 140%);
-    box-shadow: inset 0 0 0 1px var(--accent-line);
-    transition: transform 380ms var(--ease-spring);
-  }
-  .feature-card {
-    @apply flex h-full gap-4 rounded-2xl border bg-white p-5 md:flex-col md:p-6;
-    border-color: var(--accent-line);
-    box-shadow:
-      inset 0 3px 0 rgb(var(--glow-color)),
-      0 1px 2px rgb(15 23 42 / 0.05),
-      0 16px 36px -20px rgb(var(--glow-color) / 0.5);
-    transition:
-      box-shadow 300ms var(--ease-ui),
-      transform 380ms var(--ease-spring);
-  }
-  .pick-card {
-    @apply flex items-center gap-3 rounded-xl border px-3 py-2.5 md:p-4;
-    border-color: var(--accent-line);
-    background: linear-gradient(135deg, var(--accent-soft), #ffffff 65%);
-    box-shadow: 0 10px 24px -18px rgb(var(--glow-color) / 0.8);
-  }
-
-  .pick-card .icon-tile {
-    @apply bg-none text-white;
-    background-color: var(--accent);
-    box-shadow: 0 6px 14px -6px var(--accent);
-  }
-
-  /* The first-ranked provider. Everyone keeps the same text size, so numbers stay easy to compare. */
   .row-best {
-    background: linear-gradient(90deg, #d1fae5, var(--color-brand-mint) 45%, #f6fefb);
+    background: color-mix(in oklab, var(--best-a) 70%, var(--color-surface));
   }
   .row-best > :first-child {
-    box-shadow: inset 4px 0 0 var(--color-brand-emerald);
+    box-shadow: inset 4px 0 0 #10b981;
   }
   .card-best {
-    border-color: #6ee7b7;
-    background: linear-gradient(160deg, #d1fae5, #ffffff 55%);
-    box-shadow:
-      inset 0 3px 0 var(--color-brand-emerald),
-      0 14px 30px -20px rgb(16 185 129 / 0.9);
+    border-color: rgb(16 185 129 / 0.6);
+    background: linear-gradient(165deg, var(--best-a), var(--color-surface) 60%);
+  }
+  .leader {
+    border-color: rgb(16 185 129 / 0.45);
+    background:
+      radial-gradient(38rem 20rem at 0% 0%, rgb(16 185 129 / 0.3), transparent 70%),
+      radial-gradient(30rem 18rem at 100% 100%, rgb(124 58 237 / 0.28), transparent 70%), var(--color-surface);
+  }
+  .leader:hover {
+    border-color: rgb(16 185 129 / 0.8);
+  }
+  .hero-number {
+    font-size: clamp(2.6rem, 11vw, 4.75rem);
+    line-height: 1.05;
+    letter-spacing: -0.05em;
+  }
+  .spread-card {
+    background-image:
+      linear-gradient(rgb(167 139 250 / 0.09) 1px, transparent 1px), linear-gradient(90deg, rgb(167 139 250 / 0.09) 1px, transparent 1px),
+      radial-gradient(34rem 22rem at 0% 0%, rgb(124 58 237 / 0.75), transparent 70%),
+      radial-gradient(34rem 22rem at 100% 100%, rgb(79 70 229 / 0.55), transparent 70%);
+    background-size:
+      32px 32px,
+      32px 32px,
+      auto,
+      auto;
+  }
+  .bar {
+    @apply h-full;
+    transform-origin: left;
+    transition: transform 520ms var(--ease-ui);
+  }
+  .bar-fee {
+    background: var(--cost-fee);
+  }
+  /* Stripes as well as color, so the two costs can be told apart without seeing color. */
+  .bar-markup {
+    background: repeating-linear-gradient(
+      -55deg,
+      var(--cost-markup) 0 5px,
+      color-mix(in oklab, var(--cost-markup) 72%, #000) 5px 8px
+    );
   }
 
-  /* ---- Sections that open and close (Collapse.tsx) ---- */
+  /* The beam that crosses the results after Compare. Decoration: the numbers are already there. */
+  .results-scan {
+    @apply pointer-events-none absolute -inset-x-3 inset-y-0 z-20 overflow-hidden rounded-2xl;
+    animation: scan-out 200ms linear 760ms forwards;
+  }
+  .results-scan > span {
+    @apply absolute inset-x-0 top-0 h-72;
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 28px 28px;
+    --grid-line: rgb(167 139 250 / 0.35);
+    background-color: rgb(124 58 237 / 0.1);
+    border-bottom: 2px solid #c4b5fd;
+    box-shadow: 0 6px 40px 4px rgb(139 92 246 / 0.75);
+    mask-image: linear-gradient(transparent, #000);
+    animation: results-scan 860ms cubic-bezier(0.45, 0, 0.3, 1) both;
+  }
+
+  /* ============ Home page ============ */
+  /* Phones: the globe rises like a planet under the form. Laptops: it fills the right side, behind the form. */
+  .hero-globe {
+    @apply absolute -z-10;
+    left: 50%;
+    bottom: -8rem;
+    width: 30rem;
+    margin-left: -15rem;
+  }
+  @media (width >= 48rem) {
+    .hero-globe {
+      left: auto;
+      right: max(-6rem, calc(50% - 42rem));
+      top: 47%;
+      bottom: auto;
+      width: clamp(36rem, 60vw, 52rem);
+      margin: 0;
+      translate: 0 -50%;
+    }
+  }
+  .section-xray {
+    background:
+      radial-gradient(50rem 30rem at 85% 50%, rgb(124 58 237 / calc(0.28 * var(--glow-strength))), transparent 70%),
+      var(--color-surface);
+  }
+  .chip {
+    @apply cursor-pointer border border-ink-200 bg-raised text-ink-800;
+    transition:
+      border-color 180ms,
+      color 180ms,
+      box-shadow 260ms var(--ease-ui),
+      transform 320ms var(--ease-spring);
+  }
+  .chip[aria-pressed="true"] {
+    border-color: var(--color-accent-strong);
+    color: var(--color-ink-950);
+    background: var(--color-accent-soft);
+    box-shadow: 0 0 26px -6px rgb(139 92 246 / 0.9);
+  }
+  /* The receipt is paper; the X-ray is film. Both look the same in either theme. */
+  .receipt {
+    color: #2a214c;
+    background: #f6f3ff;
+  }
+  .xray {
+    color: #ddd6fe;
+    background:
+      linear-gradient(rgb(167 139 250 / 0.13) 1px, transparent 1px) 0 0 / 24px 24px,
+      linear-gradient(90deg, rgb(167 139 250 / 0.13) 1px, transparent 1px) 0 0 / 24px 24px,
+      radial-gradient(circle at 70% 20%, #3b1a7a, #120a26 70%);
+    clip-path: inset(0 0 calc(100% - var(--depth)) 0);
+  }
+  .xray-beam {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    transform: translateY(var(--depth));
+  }
+  .xray-beam::before {
+    content: "";
+    position: absolute;
+    inset: -1px 0 auto;
+    height: 2px;
+    background: #ede9fe;
+    box-shadow:
+      0 0 18px 3px rgb(168 85 247 / 1),
+      0 0 60px 14px rgb(124 58 237 / 0.7);
+  }
+  .slider {
+    @apply h-6 cursor-pointer;
+    accent-color: var(--color-accent-strong);
+  }
+
+  /* ============ Sections that open and close (Collapse.tsx) ============ */
   .collapse-section {
     display: grid;
     grid-template-rows: 0fr;
@@ -368,73 +674,164 @@ body {
     visibility: visible;
   }
 
-  /* ---- Entrances. The opening sequence finishes about 1.2 seconds after the page opens. ---- */
-  .enter-down {
-    animation: enter-down 450ms var(--ease-ui) backwards;
+  /* ============ The opening scan. Plays once per visit (see src/lib/openingScript.ts) ============ */
+  .opening {
+    display: none;
   }
-  .enter-pop {
-    animation: enter-pop 450ms var(--ease-spring) var(--delay, 0ms) backwards;
+  @media (prefers-reduced-motion: no-preference) {
+    [data-opening] .opening {
+      @apply pointer-events-none fixed inset-0 z-50 block overflow-hidden;
+    }
   }
-  .enter-up {
-    animation: enter-up 450ms var(--ease-ui) var(--delay, 0ms) backwards;
+  /* Everything below the beam is still unscanned: a dark sheet that slides away as the beam goes down. */
+  .opening-sheet {
+    position: absolute;
+    inset: 0;
+    background: #07060d;
+    animation: opening-sheet 1050ms cubic-bezier(0.62, 0, 0.25, 1) 180ms both;
   }
-  .enter-side {
-    animation: enter-side 700ms var(--ease-ui) var(--delay, 0ms) backwards;
+  .opening-grid {
+    @apply absolute inset-x-0 top-0 h-[60vh];
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 40px 40px;
+    --grid-line: rgb(167 139 250 / 0.4);
+    mask-image: linear-gradient(#000, transparent);
+    animation: opening-grid 900ms ease-out both;
   }
-  /* A headline line slides up from behind an invisible edge. The padding leaves room for letters like "y". */
+  .opening-beam {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #a855f7 15%, #f5f3ff 50%, #a855f7 85%, transparent);
+    box-shadow:
+      0 0 24px 4px rgb(168 85 247 / 0.9),
+      0 0 120px 30px rgb(124 58 237 / 0.65);
+    animation: opening-beam 260ms var(--ease-ui) both;
+  }
+  .opening-trail {
+    position: absolute;
+    inset: auto 0 100%;
+    height: 34vh;
+    background: linear-gradient(transparent, rgb(139 92 246 / 0.3));
+  }
+  .opening-spark {
+    position: absolute;
+    top: 0;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #ede9fe;
+    box-shadow: 0 0 10px 2px rgb(168 85 247 / 0.9);
+    animation: opening-spark 620ms ease-out var(--delay) both;
+  }
+  .opening-logo {
+    @apply absolute inset-0 flex items-center justify-center gap-4;
+    color: #ffffff;
+    animation: opening-logo 720ms var(--ease-ui) both;
+  }
+
+  /* Pieces of the page that arrive as the beam passes them. Only during the opening. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-opening] .enter-up {
+      animation: enter-up 520ms var(--ease-ui) var(--delay, 300ms) backwards;
+    }
+    [data-opening] .enter-depth {
+      animation: enter-depth 800ms var(--ease-ui) var(--delay, 300ms) backwards;
+    }
+    [data-opening] .headline-line > span {
+      animation: headline-up 620ms var(--ease-ui) var(--delay, 300ms) backwards;
+    }
+  }
   .headline-line {
     @apply block overflow-hidden;
-    padding-bottom: 0.14em;
-    margin-bottom: -0.14em;
+    padding: 0 0.06em 0.16em 0;
+    margin-bottom: -0.16em;
   }
   .headline-line > span {
     display: block;
-    animation: headline-up 560ms var(--ease-ui) var(--delay, 0ms) backwards;
   }
-  .stagger-rows [data-row] {
-    animation: row-in 380ms var(--ease-ui) calc(var(--row, 0) * 45ms) backwards;
+  .page-enter {
+    animation: fade-in 320ms ease-out;
   }
   .fade-in {
     animation: fade-in 200ms ease-out;
   }
   .skeleton {
-    @apply rounded-xl bg-navy-100;
+    @apply rounded-2xl bg-ink-100;
     animation: pulse-soft 1.1s ease-in-out infinite alternate;
   }
 
+  /* ============ Scrolling ============ */
   /* Hidden until scrolled to, only if scripts can show it again. The 4s animation is a safety net. */
   @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
     .reveal {
       opacity: 0;
-      transform: translateY(24px);
+      transform: translateY(36px);
       animation: reveal 1ms 4s forwards;
     }
     .reveal[data-shown] {
       opacity: 1;
       transform: none;
-      animation: enter-up 400ms var(--ease-ui) var(--delay, 0ms) backwards;
+      animation: enter-up 700ms var(--ease-ui) backwards;
+    }
+    .reveal:not([data-shown]) .bar {
+      transform: scaleX(0);
+    }
+    .reveal[data-shown] .bar {
+      transition-delay: calc(250ms + var(--row, 0) * 60ms);
+    }
+    /* Line drawings that draw themselves. Every path in them has pathLength="1". */
+    .draw path,
+    .draw circle,
+    .draw rect {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+    [data-shown] .draw path,
+    [data-shown] .draw circle,
+    [data-shown] .draw rect {
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 1100ms var(--ease-ui) calc(150ms + var(--step, 0) * 140ms);
+    }
+    .draw text {
+      opacity: 0;
+    }
+    [data-shown] .draw text {
+      opacity: 1;
+      transition: opacity 500ms ease-out 900ms;
+    }
+    @supports (animation-timeline: view()) {
+      .parallax {
+        animation: parallax linear both;
+        animation-timeline: view();
+      }
     }
   }
 
-  /* ---- Mouse only: on touch screens hover styles would stick after a tap ---- */
+  /* ============ Mouse only: on touch screens hover styles would stick after a tap ============ */
   @media (hover: hover) {
     .btn-primary:hover:not(:disabled) {
       box-shadow:
-        0 2px 4px rgb(15 23 42 / 0.12),
-        0 14px 28px -8px rgb(13 148 136 / 0.6);
+        inset 0 1px 0 rgb(255 255 255 / 0.35),
+        0 18px 44px -10px rgb(139 92 246 / 1);
     }
     .btn-primary:hover:not(:disabled)::before {
-      opacity: 1;
+      background-position: -30% 0;
+      transition: background-position 700ms var(--ease-ui);
     }
     .btn-quiet:hover:not(:disabled) {
-      @apply border-emerald-600 bg-emerald-50 text-emerald-800;
-      box-shadow: 0 10px 20px -10px rgb(16 185 129 / 0.6);
+      border-color: var(--color-accent-strong);
+      box-shadow: 0 10px 30px -10px rgb(139 92 246 / 0.7);
     }
-    .btn-featured:hover {
-      @apply bg-emerald-800 text-white;
+    .btn-featured:hover:not(:disabled) {
+      border-color: transparent;
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.3),
+        0 14px 34px -8px rgb(16 185 129 / 0.9);
     }
     .field:hover:not(:focus, [aria-invalid="true"]) {
-      border-color: var(--color-navy-300);
+      border-color: var(--color-ink-300);
     }
     .nav-link:hover::after {
       transform: scaleX(1);
@@ -443,11 +840,8 @@ body {
     .glow:hover::before {
       opacity: 1;
     }
-    .feature-card:hover {
-      box-shadow:
-        inset 0 3px 0 rgb(var(--glow-color)),
-        0 2px 4px rgb(15 23 42 / 0.05),
-        0 26px 48px -20px rgb(var(--glow-color) / 0.65);
+    .viewfinder:hover > .corners {
+      inset: -15px;
     }
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -462,18 +856,21 @@ body {
       position: absolute;
       inset: 100% 0 -5px;
     }
-    .feature-card:hover {
-      transform: translateY(-4px);
-    }
-    .glow:hover .icon-tile {
-      transform: scale(1.1) rotate(-6deg);
+    .logo:hover .logo-beam {
+      animation: logo-scan 900ms ease-in-out;
     }
   }
   @media (prefers-reduced-motion: no-preference) {
     .btn-primary:active:not(:disabled),
     .btn-quiet:active:not(:disabled) {
-      transform: scale(0.97);
+      transform: scale(0.95);
       transition-duration: 80ms;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .results-scan,
+    .pulse-ring {
+      display: none;
     }
   }
 }
@@ -483,39 +880,21 @@ body {
     opacity: 0;
   }
 }
-@keyframes enter-down {
-  from {
-    opacity: 0;
-    transform: translateY(-20px);
-  }
-}
-@keyframes enter-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.88);
-  }
-}
 @keyframes enter-up {
   from {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translateY(28px);
   }
 }
-@keyframes enter-side {
+@keyframes enter-depth {
   from {
     opacity: 0;
-    transform: translateX(56px) scale(0.95);
+    transform: perspective(1100px) translate3d(0, 60px, -160px) rotateX(16deg);
   }
 }
 @keyframes headline-up {
   from {
     transform: translateY(115%);
-  }
-}
-@keyframes row-in {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
   }
 }
 @keyframes reveal {
@@ -524,9 +903,27 @@ body {
     transform: none;
   }
 }
+@keyframes parallax {
+  from {
+    translate: 0 50px;
+  }
+  to {
+    translate: 0 -50px;
+  }
+}
 @keyframes drift {
   to {
     transform: var(--drift);
+  }
+}
+@keyframes shimmer {
+  to {
+    background-position: 100% 0;
+  }
+}
+@keyframes spin-angle {
+  to {
+    --angle: 360deg;
   }
 }
 @keyframes pulse-soft {
@@ -534,40 +931,150 @@ body {
     opacity: 0.45;
   }
 }
+@keyframes pulse-ring {
+  from {
+    box-shadow:
+      0 0 0 0 rgb(168 85 247 / 0.9),
+      0 0 0 0 rgb(139 92 246 / 0.6);
+  }
+  to {
+    box-shadow:
+      0 0 0 26px rgb(168 85 247 / 0),
+      0 0 80px 60px rgb(139 92 246 / 0);
+  }
+}
+@keyframes results-scan {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(var(--scan-height, 100vh));
+  }
+}
+@keyframes scan-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes logo-scan {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-9px);
+  }
+  70% {
+    transform: translateY(9px);
+  }
+}
+@keyframes opening-sheet {
+  to {
+    transform: translateY(105%);
+  }
+}
+@keyframes opening-grid {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+@keyframes opening-beam {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+}
+@keyframes opening-spark {
+  0% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--spark-x), var(--spark-y));
+  }
+}
+@keyframes opening-logo {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 0 100%);
+    transform: scale(0.94);
+  }
+  45% {
+    opacity: 1;
+    clip-path: inset(0 0 0);
+    transform: none;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
 
-/* The colored ring above replaces the outline here. Transparent still shows in high contrast mode. */
+/* Going from the home page to the results fades instead of flashing. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+/* Switching theme: the new colors are scanned in from the top. */
+[data-theming]::view-transition-old(root) {
+  animation: none;
+}
+[data-theming]::view-transition-new(root) {
+  animation: theme-scan 650ms cubic-bezier(0.62, 0, 0.25, 1);
+}
+@keyframes theme-scan {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+}
+
+/* The glowing ring above replaces the outline here. Transparent still shows in high contrast mode. */
 .field:focus-visible {
   outline-color: transparent;
 }
 
 /* Simple readable styling for long-form pages (methodology, privacy, about). */
 .prose-page h2 {
-  @apply mt-12 mb-4 text-xl font-semibold tracking-tight text-navy-900;
+  @apply mt-14 mb-4 text-2xl font-bold tracking-tight text-ink-950;
 }
 .prose-page h2::before {
   content: "";
-  @apply mb-3 block h-1 w-10 rounded-full;
-  background: linear-gradient(90deg, var(--color-brand-emerald), var(--color-brand-blue));
+  @apply mb-4 block h-0.5 w-12 rounded-full;
+  background: linear-gradient(90deg, #a855f7, #6366f1);
+  box-shadow: 0 0 14px rgb(168 85 247 / 0.8);
 }
 .prose-page h3 {
-  @apply mt-8 mb-2 text-base font-semibold text-navy-900;
+  @apply mt-8 mb-2 text-base font-semibold text-ink-900;
 }
 .prose-page p,
 .prose-page li {
-  @apply leading-7 text-navy-700;
+  @apply leading-7 text-ink-700;
 }
 .prose-page p {
   @apply mb-4;
 }
+.prose-page strong {
+  @apply text-ink-950;
+}
 .prose-page ul {
-  @apply mb-4 list-disc space-y-1 pl-6;
+  @apply mb-4 list-disc space-y-1 pl-6 marker:text-accent;
 }
 .prose-page ol {
-  @apply mb-4 list-decimal space-y-1 pl-6;
+  @apply mb-4 list-decimal space-y-1 pl-6 marker:text-accent;
 }
 .prose-page a {
-  @apply font-medium text-emerald-700 underline underline-offset-2 transition-colors hover:text-emerald-800;
+  @apply font-semibold text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:text-ink-950;
 }
 .prose-page code {
-  @apply rounded bg-navy-50 px-1.5 py-0.5 font-mono text-[0.9em] text-navy-800;
+  @apply rounded bg-ink-50 px-1.5 py-0.5 font-mono text-[0.9em] text-ink-800;
 }

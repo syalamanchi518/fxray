@@ -44,7 +44,7 @@ export function Disclosure({ summary, children, className = "" }: { summary: str
     <details ref={detailsRef} className={className}>
       <summary
         onClick={handleClick}
-        className="w-fit cursor-pointer font-medium text-navy-700 underline underline-offset-2 transition-colors duration-200 hover:text-navy-900"
+        className="w-fit cursor-pointer font-medium text-ink-700 underline underline-offset-2 transition-colors duration-200 hover:text-ink-900"
       >
         {summary}
       </summary>

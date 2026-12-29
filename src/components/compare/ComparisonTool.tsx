@@ -28,12 +28,13 @@ import { DataSourceNotice } from "@/components/DataSourceNotice";
 import { Collapse } from "@/components/Collapse";
 import { AmountForm } from "./AmountForm";
 import { SortControls } from "./SortControls";
+import { CostXray } from "./CostXray";
 import { ResultsTable } from "./ResultsTable";
 import { CostSummaryCard, SavingsSummaryCard } from "./SavingsSummaryCard";
 import { PromoSection } from "./PromoSection";
 import { QuickQuestion } from "./QuickQuestion";
 import { MarketReferenceNote } from "./MarketReferenceNote";
-import { prefersReducedMotion, useFadeOnChange, useSlidingRows } from "@/lib/motion";
+import { prefersReducedMotion, useScanReveal, useSlidingRows } from "@/lib/motion";
 
 type Status = "idle" | "loading" | "ready" | "error";
 
@@ -55,10 +56,9 @@ export function ComparisonTool({ initialMode, initialAmounts, inrLimits }: Compa
   const [showPromos, setShowPromos] = useState(false);
   // A ref points at a real element on the page, here so we can scroll to it.
   const promoRef = useRef<HTMLDivElement>(null);
-  // New results fade in as a whole; changing the order slides the rows to their new places.
+  // New results are scanned in from the top; changing the order slides the rows to their new places.
   const resultsRef = useRef<HTMLDivElement>(null);
   const tableRef = useRef<HTMLDivElement>(null);
-  useFadeOnChange(resultsRef, data);
   // Counts requests, so a slow old answer can never replace a newer one.
   const latestRequest = useRef(0);
 
@@ -140,6 +140,7 @@ export function ComparisonTool({ initialMode, initialAmounts, inrLimits }: Compa
   // useMemo re-sorts only when the data or the sort choice changes.
   const view = useMemo(() => (data ? buildResultsView(data, sortBy) : null), [data, sortBy]);
   useSlidingRows(tableRef, view);
+  useScanReveal(resultsRef, data);
 
   // Switching direction compares right away, so the results always match the chosen button.
   function handleModeChange(next: CompareMode) {
@@ -187,8 +188,8 @@ export function ComparisonTool({ initialMode, initialAmounts, inrLimits }: Compa
         <div aria-hidden="true" className="space-y-3">
           <div className="skeleton h-20" />
           <div className="skeleton h-12 max-w-sm" />
-          <div className="skeleton h-24" />
-          <div className="skeleton h-[32rem]" />
+          <div className="skeleton h-56" />
+          <div className="skeleton h-[36rem]" />
         </div>
       )}
 
@@ -197,7 +198,7 @@ export function ComparisonTool({ initialMode, initialAmounts, inrLimits }: Compa
       {data && view && (data.mode === mode || status === "loading") && (
         <div
           ref={resultsRef}
-          className={`space-y-4 transition-opacity sm:space-y-5 ${status === "loading" ? "opacity-60" : ""}`}
+          className={`relative space-y-4 transition-opacity sm:space-y-6 ${status === "loading" ? "opacity-60" : ""}`}
         >
           <DataSourceNotice
             source={data.source}
@@ -219,26 +220,31 @@ export function ComparisonTool({ initialMode, initialAmounts, inrLimits }: Compa
               />
             )}
           </DataSourceNotice>
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <SortControls mode={data.mode} value={sortBy} onChange={handleSortChange} />
-            <label className="flex cursor-pointer items-center gap-2 text-sm text-navy-700">
-              <input
-                type="checkbox"
-                className="switch"
-                checked={showPromos}
-                onChange={(event) => setShowPromos(event.target.checked)}
-              />
-              Show promotion details
-            </label>
-          </div>
-          <div ref={tableRef} className="stagger-rows">
-            <ResultsTable view={view} />
+          <div ref={tableRef}>
+            <ResultsTable
+              view={view}
+              controls={
+                <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+                  <SortControls mode={data.mode} value={sortBy} onChange={handleSortChange} />
+                  <label className="flex cursor-pointer items-center gap-2 text-sm text-ink-700">
+                    <input
+                      type="checkbox"
+                      className="switch"
+                      checked={showPromos}
+                      onChange={(event) => setShowPromos(event.target.checked)}
+                    />
+                    Show promotion details
+                  </label>
+                </div>
+              }
+            />
           </div>
           <p className="text-sm">
-            <Link href="/trends" className="font-medium text-emerald-700 underline underline-offset-2 transition-colors hover:text-emerald-800">
+            <Link href="/trends" className="link">
               See how prices changed →
             </Link>
           </p>
+          <CostXray quotes={data.standard} />
           {data.mode === "send" ? <SavingsSummaryCard data={data} /> : <CostSummaryCard data={data} />}
           <QuickQuestion />
           <Collapse open={showPromos}>

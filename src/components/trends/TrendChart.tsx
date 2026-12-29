@@ -9,18 +9,19 @@ import type { ProviderId } from "@/lib/types";
  *
  * Each provider keeps the same color AND shape everywhere, so the lines can be
  * told apart without seeing color. The colors are the Okabe-Ito set, which was
- * designed for colorblind readers.
+ * designed for colorblind readers, with lighter steps of them on the dark theme.
+ * They live in globals.css (--chart-...).
  */
 type Shape = "circle" | "square" | "diamond" | "up" | "down" | "plus" | "cross" | "bar" | "post";
 const STYLES: Record<ProviderId, { color: string; shape: Shape }> = {
-  wise: { color: "#0072b2", shape: "circle" },
-  remitly: { color: "#d55e00", shape: "square" },
-  "western-union": { color: "#009e73", shape: "up" },
-  ria: { color: "#cc79a7", shape: "diamond" },
-  moneygram: { color: "#56b4e9", shape: "down" },
-  crobo: { color: "#e69f00", shape: "plus" },
-  // Black, also from Okabe-Ito, so it is not mistaken for Wise's blue.
-  "icici-money2india": { color: "#1a1a1a", shape: "bar" },
+  wise: { color: "var(--chart-wise)", shape: "circle" },
+  remitly: { color: "var(--chart-remitly)", shape: "square" },
+  "western-union": { color: "var(--chart-western-union)", shape: "up" },
+  ria: { color: "var(--chart-ria)", shape: "diamond" },
+  moneygram: { color: "var(--chart-moneygram)", shape: "down" },
+  crobo: { color: "var(--chart-crobo)", shape: "plus" },
+  // Black (white on the dark theme), so it is not mistaken for Wise's blue.
+  "icici-money2india": { color: "var(--chart-icici)", shape: "bar" },
   // Not ranked today, so not drawn. These have a style ready in case that changes.
   xoom: { color: "#6a4ce2", shape: "cross" },
   lemfi: { color: "#8a5a00", shape: "post" },
@@ -84,7 +85,7 @@ export function TrendChart({ metric, points, series, label }: TrendChartProps) {
 
   const plot = { metric, points, series, label, selected, onSelect: setSelected };
   return (
-    <div className="rounded-xl border border-navy-100 bg-white p-3 sm:p-5">
+    <div className="card p-3 sm:p-6">
       {/* Two drawings, so text stays readable on a phone instead of shrinking with the chart. */}
       <div className="sm:hidden">
         <Plot {...plot} width={320} height={280} />
@@ -93,10 +94,10 @@ export function TrendChart({ metric, points, series, label }: TrendChartProps) {
         <Plot {...plot} width={680} height={340} />
       </div>
 
-      <div className="mt-3 border-t border-navy-100 pt-3 text-sm">
-        <div className="font-medium text-navy-900">
+      <div className="mt-3 border-t border-ink-100 pt-3 text-sm">
+        <div className="font-medium text-ink-900">
           {point.longDate}
-          <span className="font-normal text-navy-600">, {point.checkedLabel}</span>
+          <span className="font-normal text-ink-600">, {point.checkedLabel}</span>
         </div>
         <dl className="mt-2 grid gap-x-6 gap-y-1 sm:grid-cols-2">
           {readout.map((s) => (
@@ -105,21 +106,21 @@ export function TrendChart({ metric, points, series, label }: TrendChartProps) {
                 <path d="M-13,0H13" stroke={STYLES[s.providerId].color} strokeWidth="2" />
                 <path d={SHAPES[STYLES[s.providerId].shape]} fill={STYLES[s.providerId].color} />
               </svg>
-              <dt className="text-navy-700">{s.name}</dt>
-              <dd className="ml-auto tabular-nums text-navy-900">
-                {s.value ? m.full(m.read(s.value)) : <span className="text-navy-500">No price</span>}
+              <dt className="text-ink-700">{s.name}</dt>
+              <dd className="ml-auto tabular-nums text-ink-900">
+                {s.value ? m.full(m.read(s.value)) : <span className="text-ink-500">No price</span>}
               </dd>
             </div>
           ))}
           <div className="flex items-center gap-2">
             <svg width="26" height="14" viewBox="-13 -7 26 14" aria-hidden="true" className="shrink-0">
-              <path d="M-13,0H13" stroke="var(--color-navy-600)" strokeWidth="1.5" strokeDasharray="6 4" />
+              <path d="M-13,0H13" stroke="var(--color-ink-600)" strokeWidth="1.5" strokeDasharray="6 4" />
             </svg>
-            <dt className="text-navy-700">Market rate, no fee</dt>
-            <dd className="ml-auto tabular-nums text-navy-900">{m.full(m.market(point))}</dd>
+            <dt className="text-ink-700">Market rate, no fee</dt>
+            <dd className="ml-auto tabular-nums text-ink-900">{m.full(m.market(point))}</dd>
           </div>
         </dl>
-        <div className="mt-2 text-xs text-navy-500">Tap or point at a date on the chart to see its numbers here.</div>
+        <div className="mt-2 text-xs text-ink-500">Tap or point at a date on the chart to see its numbers here.</div>
       </div>
     </div>
   );
@@ -168,19 +169,19 @@ function Plot({ metric, points, series, label, selected, onSelect, width, height
     <svg viewBox={`0 0 ${width} ${height}`} className="block h-auto w-full" role="img" aria-label={label}>
       {ticks.map((tick) => (
         <g key={tick}>
-          <path d={`M${left},${y(tick)}H${width - right / 2}`} stroke="var(--color-navy-100)" />
-          <text x={left - 6} y={y(tick) + 4} textAnchor="end" fontSize="11" fill="var(--color-navy-600)">
+          <path d={`M${left},${y(tick)}H${width - right / 2}`} stroke="var(--color-ink-100)" />
+          <text x={left - 6} y={y(tick) + 4} textAnchor="end" fontSize="11" fill="var(--color-ink-600)">
             {m.axis(tick)}
           </text>
         </g>
       ))}
-      <path d={`M${x(selected)},${top}V${height - bottom}`} stroke="var(--color-navy-300)" />
+      <path d={`M${x(selected)},${top}V${height - bottom}`} stroke="var(--color-ink-300)" />
       {points.map(
         (p, i) =>
           labeled.has(i) && (
-            <text key={p.time} x={x(i)} y={height - 22} textAnchor="middle" fontSize="11" fill="var(--color-navy-700)">
+            <text key={p.time} x={x(i)} y={height - 22} textAnchor="middle" fontSize="11" fill="var(--color-ink-700)">
               {p.shortDate}
-              <tspan x={x(i)} dy="14" fontSize="10" fill="var(--color-navy-500)">
+              <tspan x={x(i)} dy="14" fontSize="10" fill="var(--color-ink-500)">
                 {p.timeOfDay ?? "no time"}
               </tspan>
             </text>
@@ -190,7 +191,7 @@ function Plot({ metric, points, series, label, selected, onSelect, width, height
       <path
         d={path(points.map((p, index) => ({ index, value: m.market(p) })))}
         fill="none"
-        stroke="var(--color-navy-600)"
+        stroke="var(--color-ink-600)"
         strokeWidth="1.5"
         strokeDasharray="6 4"
       />
@@ -215,7 +216,7 @@ function Plot({ metric, points, series, label, selected, onSelect, width, height
                 d={SHAPES[STYLES[s.providerId].shape]}
                 transform={`translate(${x(i).toFixed(1)},${y(m.read(v)).toFixed(1)})`}
                 fill={STYLES[s.providerId].color}
-                stroke="#fff"
+                stroke="var(--color-surface)"
                 strokeWidth="1.5"
                 paintOrder="stroke"
               />

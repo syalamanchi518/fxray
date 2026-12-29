@@ -72,9 +72,9 @@ export function FeedbackForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="card-highlight glow space-y-5 p-5 sm:p-6">
+    <form onSubmit={handleSubmit} noValidate className="beam-panel glow space-y-5 p-5 sm:p-8">
       <div>
-        <label htmlFor="category" className="block text-sm font-medium text-navy-800">
+        <label htmlFor="category" className="block text-sm font-medium text-ink-800">
           Topic
         </label>
         <select
@@ -92,11 +92,11 @@ export function FeedbackForm() {
             </option>
           ))}
         </select>
-        {errors.category && <p id="category-error" className="fade-in mt-1 text-sm text-red-700">{errors.category}</p>}
+        {errors.category && <p id="category-error" className="fade-in mt-1 text-sm text-red-700!">{errors.category}</p>}
       </div>
 
       <div>
-        <label htmlFor="message" className="block text-sm font-medium text-navy-800">
+        <label htmlFor="message" className="block text-sm font-medium text-ink-800">
           Message
         </label>
         <textarea
@@ -109,12 +109,12 @@ export function FeedbackForm() {
           aria-describedby={errors.message ? "message-error" : undefined}
           className={fieldClass}
         />
-        {errors.message && <p id="message-error" className="fade-in mt-1 text-sm text-red-700">{errors.message}</p>}
+        {errors.message && <p id="message-error" className="fade-in mt-1 text-sm text-red-700!">{errors.message}</p>}
       </div>
 
       <div>
-        <label htmlFor="email" className="block text-sm font-medium text-navy-800">
-          Email <span className="font-normal text-navy-500">(optional, only if you want a reply)</span>
+        <label htmlFor="email" className="block text-sm font-medium text-ink-800">
+          Email <span className="font-normal text-ink-500">(optional, only if you want a reply)</span>
         </label>
         <input
           id="email"
@@ -126,7 +126,7 @@ export function FeedbackForm() {
           aria-describedby={errors.email ? "email-error" : undefined}
           className={fieldClass}
         />
-        {errors.email && <p id="email-error" className="fade-in mt-1 text-sm text-red-700">{errors.email}</p>}
+        {errors.email && <p id="email-error" className="fade-in mt-1 text-sm text-red-700!">{errors.email}</p>}
       </div>
 
       {/* Honeypot: hidden from people and screen readers; bots that fill every field get rejected. */}
@@ -136,7 +136,7 @@ export function FeedbackForm() {
       </div>
 
       {errors.form && (
-        <p role="alert" className="fade-in text-sm text-red-700">
+        <p role="alert" className="fade-in text-sm text-red-700!">
           {errors.form}
         </p>
       )}
@@ -144,6 +144,8 @@ export function FeedbackForm() {
       <button
         type="submit"
         disabled={status === "sending"}
+        data-magnet
+        data-pulse
         className="btn-primary px-6 py-3"
       >
         <BusyLabel busy={status === "sending"} idleText="Send feedback" busyText="Sending..." />

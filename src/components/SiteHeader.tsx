@@ -1,6 +1,9 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { SITE_NAME } from "@/lib/site";
+import { LogoMark } from "./Logo";
 import { MainNav } from "./MainNav";
+import { ThemeToggle } from "./ThemeToggle";
 
 /**
  * A component is a function that returns a piece of the page (written in JSX,
@@ -11,15 +14,21 @@ import { MainNav } from "./MainNav";
  */
 export function SiteHeader() {
   return (
-    <header className="enter-down relative z-10 border-b border-navy-100 bg-white">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
-        <Link href="/" className="group flex items-center gap-2 text-lg font-semibold tracking-tight text-navy-900">
-          <span aria-hidden="true" className="inline-block h-6 w-6 rounded-md bg-navy-900 transition-transform duration-300 ease-spring motion-safe:group-hover:rotate-12">
-            <span className="m-1.5 block h-3 w-3 rounded-sm bg-linear-to-br from-brand-emerald to-brand-blue" />
-          </span>
+    <header
+      className="enter-up relative z-30 border-b border-ink-100 bg-canvas/80 backdrop-blur-xl md:sticky md:top-0"
+      style={{ "--delay": "200ms" } as CSSProperties}
+    >
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2.5 sm:px-6">
+        <Link href="/" className="logo flex items-center gap-2.5 text-xl font-extrabold tracking-tight text-ink-950">
+          <LogoMark />
           {SITE_NAME}
         </Link>
-        <MainNav />
+        <div className="order-3 -mx-2.5 w-[calc(100%+1.25rem)] sm:order-none sm:mx-0 sm:ml-auto sm:w-auto">
+          <MainNav />
+        </div>
+        <div className="ml-auto sm:ml-0">
+          <ThemeToggle />
+        </div>
       </div>
     </header>
   );

@@ -41,11 +41,11 @@ export function QuickQuestion() {
   return (
     <section
       aria-label="Quick question"
-      className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-2 card px-4 py-2.5 text-sm text-navy-700"
+      className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-2 card px-5 py-3 text-sm text-ink-700"
     >
       {status !== "saved" && (
         <>
-          <p className="font-medium text-navy-900">Was this helpful?</p>
+          <p className="font-medium text-ink-900">Was this helpful?</p>
           <div className="flex gap-2">
             {CHOICES.map((choice) => (
               <button
@@ -67,7 +67,7 @@ export function QuickQuestion() {
         {status === "saved" && (
           <p className="fade-in">
             Thanks, your answer was saved.{" "}
-            <Link href="/feedback" className="font-medium text-emerald-700 underline transition-colors hover:text-emerald-800">
+            <Link href="/feedback" className="link">
               {answer === "yes" ? "Anything we should add?" : "Tell us what was missing"}
             </Link>
           </p>

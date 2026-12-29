@@ -2,14 +2,20 @@
  * The root layout wraps EVERY page. Whatever page the URL points to is passed
  * in as `children` and rendered between the header and the footer.
  */
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Manrope } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { GlowTracker } from "@/components/GlowTracker";
+import { PointerEffects } from "@/components/PointerEffects";
 import { VercelAnalytics } from "@/components/VercelAnalytics";
-
+import { OPENING_SCRIPT } from "@/lib/openingScript";
 import { SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
+
+// Copied into our own site when it is built, so visitors never contact Google. "latin-ext" has the rupee sign.
+const manrope = Manrope({ subsets: ["latin", "latin-ext"], variable: "--font-manrope" });
+
+export const viewport: Viewport = { themeColor: "#07060d" };
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -20,12 +26,16 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  // The script may add a theme to <html> before React starts, so React is told to expect a difference.
   return (
-    <html lang="en">
+    <html lang="en" className={manrope.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: OPENING_SCRIPT }} />
+      </head>
       <body className="flex min-h-screen flex-col">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:shadow"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-2 focus:shadow"
         >
           Skip to content
         </a>
@@ -34,7 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <SiteFooter />
-        <GlowTracker />
+        <PointerEffects />
         <VercelAnalytics />
       </body>
     </html>

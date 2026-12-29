@@ -33,6 +33,7 @@ research, the decisions and the outreach are the founder's.
 | 2026-12-29 | Shortened the home page after a visitor said it had too much on it. It is now the headline, the amount box and three short lines. The longer explanations are on the Methodology and About pages. |
 | 2026-12-29 | Added small, quick animations across the site: buttons, links, sort and direction toggles, the Details section and new results. They turn off for people who ask their device for less motion. No prices, math or rankings changed. |
 | 2026-12-29 | Gave the whole site a new look: an opening animation, emerald, teal and blue colors, feature cards, summary cards with icons, a highlighted first place, and rows that slide when sorted. No prices, math, rankings or disclosures changed. Motion still turns off for people who ask their device for less of it. |
+| 2026-12-29 | Redesigned the site around its name: black and violet, an X-ray beam that scans the home page once per visit and crosses new results, a dotted globe, a receipt you can X-ray, a cost chart, step-by-step cost breakdowns, a new logo and a light mode. No prices, math, rankings or disclosures changed. The privacy page now says what the browser remembers (color choice, and that the opening played). |
 
 ## Decisions and why
 

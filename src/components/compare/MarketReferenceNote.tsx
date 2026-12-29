@@ -21,8 +21,8 @@ export function MarketReferenceNote({ reference, snapshotMidRate, snapshotAsOf }
   const direction = move > 0 ? "up" : "down";
   return (
     <p>
-      <span className="font-semibold text-navy-900">Market rate now:</span> 1 USD = {formatRate(reference.rate)} INR (
-      <a href={reference.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 transition-colors hover:text-navy-950">
+      <span className="font-semibold text-ink-900">Market rate now:</span> 1 USD = {formatRate(reference.rate)} INR (
+      <a href={reference.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 transition-colors hover:text-ink-950">
         {reference.sourceName}
       </a>
       , {formatDate(reference.date)}). Prices below were compared against {formatRate(snapshotMidRate)}.{" "}

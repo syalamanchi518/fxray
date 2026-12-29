@@ -62,7 +62,7 @@ export function SegmentedControl<T extends string>({
       role="group"
       aria-label={label}
       aria-labelledby={labelledBy}
-      className={`relative rounded-xl border border-navy-100 bg-brand-ice p-1 ${className}`}
+      className={`relative rounded-xl border border-ink-100 bg-ink-50 p-1 ${className}`}
     >
       {box && (
         <span
@@ -80,12 +80,12 @@ export function SegmentedControl<T extends string>({
             aria-pressed={active}
             onClick={() => onChange(option.value)}
             className={`segment rounded-lg text-sm ${buttonClassName} ${
-              active ? "font-medium text-white" : "text-navy-600 hover:text-navy-900"
+              active ? "font-semibold" : "text-ink-700 hover:text-ink-950"
             } ${active && !box ? "segment-on" : ""}`}
           >
             <span>{option.label}</span>
             {/* An invisible bold copy keeps the width the same whether or not the button is chosen. */}
-            <span aria-hidden="true" className="invisible font-medium">
+            <span aria-hidden="true" className="invisible font-semibold">
               {option.label}
             </span>
           </button>

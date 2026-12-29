@@ -67,6 +67,12 @@ export default function PrivacyPage() {
         <li>Visits by the maintainer while testing are not sent, so they are never counted as real usage.</li>
       </ul>
 
+      <h2>What your browser remembers</h2>
+      <p>
+        If you switch between dark and light colors, your browser remembers your choice. It also remembers that the
+        opening animation has played, until you close the tab. Both stay on your device and are never sent to us.
+      </p>
+
       <h2>Hosting</h2>
       <p>
         The site is hosted on Vercel. Like most web hosts, Vercel processes standard request information such as IP

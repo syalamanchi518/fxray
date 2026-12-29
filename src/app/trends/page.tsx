@@ -20,7 +20,7 @@ export default function TrendsPage() {
 
   return (
     <PageShell title="How prices changed" intro={`What sending ${amount} to India looked like each time we checked prices.`}>
-      <div role="note" className="rounded-xl border border-blue-200 bg-brand-ice px-4 py-3 text-sm text-navy-800">
+      <div role="note" className="rounded-xl border border-ink-200 bg-ink-50 px-4 py-3 text-sm text-ink-800">
         Based on {points.length} hand-checked price {points.length === 1 ? "snapshot" : "snapshots"} so far (first:{" "}
         {first.longDate}, latest: {latest.longDate}). Lines connect the checks; prices between checks aren&apos;t known.
         {tooEarlyForTrends && (
@@ -60,12 +60,12 @@ rate markup % = (market rate - provider rate) / market rate x 100
 fee %         = fee / amount sent x 100`}</Formula>
 
       <h2>Every number</h2>
-      <table className="w-full text-xs text-navy-800 sm:text-sm">
+      <table className="w-full text-xs text-ink-800 sm:text-sm">
         <caption className="sr-only">
           Rupees received for {amount} and cost compared with the market rate, for each provider at each price check, newest
           first.
         </caption>
-        <thead className="border-b border-navy-200 text-navy-600">
+        <thead className="border-b border-ink-200 text-ink-600">
           <tr>
             <th scope="col" className="py-1.5 pr-1 text-left font-medium">Provider</th>
             <th scope="col" className={`${cell} font-medium`}>Rupees</th>
@@ -80,9 +80,9 @@ fee %         = fee / amount sent x 100`}</Formula>
           .map(({ point, index }) => (
             <tbody key={point.time}>
               <tr>
-                <th scope="rowgroup" colSpan={5} className="pb-1 pt-5 text-left font-semibold text-navy-900">
+                <th scope="rowgroup" colSpan={5} className="pb-1 pt-5 text-left font-semibold text-ink-900">
                   {point.longDate}
-                  <span className="block font-normal text-navy-600">
+                  <span className="block font-normal text-ink-600">
                     Checked: {point.checkedLabel}. Market rate {formatRate(point.marketRate)} ({point.marketSource}) ={" "}
                     {formatInr(point.marketInr)}.
                   </span>
@@ -91,7 +91,7 @@ fee %         = fee / amount sent x 100`}</Formula>
               {series.map((s) => {
                 const value = s.values[index];
                 return (
-                  <tr key={s.providerId} className="border-t border-navy-100 transition-colors duration-200 hover:bg-brand-ice">
+                  <tr key={s.providerId} className="border-t border-ink-100 transition-colors duration-200 hover:bg-raised">
                     <th scope="row" className="py-1.5 pr-1 text-left font-normal">{s.name}</th>
                     {value ? (
                       <>
@@ -101,7 +101,7 @@ fee %         = fee / amount sent x 100`}</Formula>
                         <td className={`${cell} font-medium`}>{formatPercent(value.costPercent)}</td>
                       </>
                     ) : (
-                      <td colSpan={4} className={`${cell} text-navy-500`}>No price that day</td>
+                      <td colSpan={4} className={`${cell} text-ink-500`}>No price that day</td>
                     )}
                   </tr>
                 );
