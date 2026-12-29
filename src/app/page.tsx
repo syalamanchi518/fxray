@@ -50,7 +50,7 @@ export default async function HomePage() {
       <section className="relative isolate overflow-hidden">
         <Backdrop />
         <Globe className="hero-globe enter-depth" />
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 pb-80 pt-8 sm:px-6 md:min-h-[min(48rem,calc(100svh-3.6rem))] md:grid-cols-[1.25fr_1fr] md:items-end md:gap-10 md:pb-10 md:pt-10">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 pb-52 pt-8 sm:px-6 md:min-h-[min(48rem,calc(100svh-3.6rem))] md:grid-cols-[1.25fr_1fr] md:items-end md:gap-10 md:pb-10 md:pt-10">
           <div className="md:self-center">
             <div className="enter-up" style={delay(520)}>
               <WhatsNewHeadline />
@@ -111,16 +111,16 @@ export default async function HomePage() {
       </section>
 
       <section aria-labelledby="xray-heading" className="section-xray relative isolate border-y border-ink-100">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-[1fr_1.15fr] md:items-center md:gap-16 md:py-28">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 py-10 sm:px-6 md:grid-cols-[1fr_1.15fr] md:items-center md:gap-16 md:py-16">
           <Reveal>
             <h2 id="xray-heading" className="display text-4xl sm:text-6xl">
               The fee isn&apos;t the whole cost.
             </h2>
-            <p className="mt-5 max-w-md text-lg text-ink-700">
+            <p className="mt-3 max-w-md text-ink-700 md:mt-5 md:text-lg">
               Providers can also earn from the exchange rate, by giving you fewer rupees per dollar than the market rate.
               Pick one and scan a {formatShortUsd(DEMO_USD)} transfer.
             </p>
-            <p className="mt-5 max-w-md text-sm text-ink-600">
+            <p className="mt-3 max-w-md text-xs text-ink-600 md:mt-5 md:text-sm">
               {comparison.sourceLabel}, {comparison.checkedTimeLabel ?? "not live"}. Regular prices, not live.{" "}
               <Link href="/methodology" className="link">
                 See how the math works
@@ -133,24 +133,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section aria-labelledby="rules-heading" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-28">
+      <section aria-labelledby="rules-heading" className="mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-14">
         <Principles />
-      </section>
-
-      <section aria-label="Start comparing" className="night relative isolate overflow-hidden">
-        <Backdrop className="!mask-none" />
-        <div className="mx-auto flex max-w-6xl flex-col items-start gap-8 px-4 py-20 sm:px-6 md:flex-row md:items-end md:justify-between md:py-32">
-          <Reveal className="parallax">
-            <p className="text-5xl font-extrabold leading-none tracking-tighter text-white sm:text-7xl lg:text-8xl">
-              Look before
-              <br />
-              you send.
-            </p>
-          </Reveal>
-          <Link href="/compare" data-magnet className="btn-primary px-8 py-4 text-lg">
-            Compare providers
-          </Link>
-        </div>
       </section>
     </>
   );

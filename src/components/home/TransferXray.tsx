@@ -93,14 +93,14 @@ export function TransferXray({ transfers, marketRate }: { transfers: XrayTransfe
 
   return (
     <div>
-      <div role="group" aria-label="Choose a provider to X-ray" className="mb-5 flex flex-wrap gap-2">
+      <div role="group" aria-label="Choose a provider to X-ray" className="-mx-4 flex gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
         {transfers.map((t, index) => (
           <button
             key={t.providerId}
             type="button"
             aria-pressed={index === chosen}
             onClick={() => choose(index)}
-            className="chip flex items-center gap-2 rounded-xl py-1.5 pl-1.5 pr-3 text-sm font-semibold"
+            className="chip flex shrink-0 items-center gap-2 rounded-xl py-1.5 pl-1.5 pr-3 text-sm font-semibold"
           >
             <ProviderBadge providerId={t.providerId} />
             {t.name}
@@ -108,7 +108,7 @@ export function TransferXray({ transfers, marketRate }: { transfers: XrayTransfe
         ))}
       </div>
 
-      <div className="viewfinder mx-2.5 mt-8 sm:mx-0">
+      <div className="viewfinder mx-2.5 mt-5 sm:mx-0 sm:mt-6">
         <span aria-hidden="true" className="corners" />
         <div
           ref={panelRef}
@@ -133,7 +133,7 @@ export function TransferXray({ transfers, marketRate }: { transfers: XrayTransfe
           <span aria-hidden="true" className="xray-beam" />
         </div>
       </div>
-      <label className="mt-7 flex items-center gap-4 text-sm font-semibold text-ink-700">
+      <label className="mt-5 flex items-center gap-4 text-sm font-semibold text-ink-700">
         <span className="whitespace-nowrap">Scan depth</span>
         <input
           type="range"
@@ -168,12 +168,12 @@ function Sheet({ title, name, rows, total }: SheetProps) {
       </p>
       <dl className="mt-3 text-[0.95rem]">
         {rows.map((row) => (
-          <div key={row.label} className="flex h-11 items-center justify-between gap-3 border-t border-current/15 sm:h-12">
+          <div key={row.label} className="flex h-9 items-center justify-between gap-3 border-t border-current/15 sm:h-12">
             <dt className="opacity-80">{row.label}</dt>
             <dd className={`text-right font-semibold tabular-nums ${row.faint ? "opacity-65" : ""} ${row.className ?? ""}`}>{row.value}</dd>
           </div>
         ))}
-        <div className="flex h-20 items-center justify-between gap-3 border-t-2 border-current/40">
+        <div className="flex h-16 items-center sm:h-20 justify-between gap-3 border-t-2 border-current/40">
           <dt className="font-semibold">Arrives in India</dt>
           <dd className="text-2xl font-extrabold tabular-nums tracking-tight sm:text-4xl">{total}</dd>
         </div>

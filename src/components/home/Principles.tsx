@@ -47,32 +47,28 @@ const RULES = [
   { drawing: "independent", title: "No ads, no commissions", text: "We earn nothing when you click a provider's link." },
 ] as const;
 
-/** The three rules, as a list beside a heading that stays in view on wide screens. */
+/** The three rules in one compact strip: side by side on wide screens, short rows on phones. */
 export function Principles() {
   return (
-    <div className="grid gap-8 md:grid-cols-[1fr_1.5fr] md:gap-16">
-      <div className="md:sticky md:top-32 md:self-start">
-        <Reveal>
-          <h2 id="rules-heading" className="display text-4xl sm:text-6xl">
-            Three rules. <span className="text-gradient">No exceptions.</span>
-          </h2>
-        </Reveal>
-      </div>
-      <ul>
+    <>
+      <h2 id="rules-heading" className="sr-only">
+        How FXray compares
+      </h2>
+      <ul className="grid divide-y divide-ink-200 md:grid-cols-3 md:divide-x md:divide-y-0">
         {RULES.map((rule) => (
-          <li key={rule.title} className="border-t border-ink-200 py-8 last:border-b md:py-12">
-            <Reveal className="grid items-center gap-5 sm:grid-cols-[12rem_1fr] sm:gap-10">
-              <svg aria-hidden="true" viewBox="0 0 220 120" className="draw w-44 sm:w-full" fill="none" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fontSize="24" fontWeight="800">
+          <li key={rule.title} className="py-4 md:px-8 md:py-0 md:first:pl-0 md:last:pr-0">
+            <Reveal className="flex items-center gap-4 md:block">
+              <svg aria-hidden="true" viewBox="0 0 220 120" className="draw w-24 shrink-0 md:w-36" fill="none" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fontSize="24" fontWeight="800">
                 {DRAWINGS[rule.drawing]}
               </svg>
               <div>
-                <h3 className="text-2xl font-extrabold tracking-tight text-ink-950 sm:text-3xl">{rule.title}</h3>
-                <p className="mt-2 text-lg text-ink-700">{rule.text}</p>
+                <h3 className="font-extrabold tracking-tight text-ink-950 md:mt-4 md:text-xl">{rule.title}</h3>
+                <p className="mt-0.5 text-sm text-ink-700 md:mt-1 md:text-base">{rule.text}</p>
               </div>
             </Reveal>
           </li>
         ))}
       </ul>
-    </div>
+    </>
   );
 }

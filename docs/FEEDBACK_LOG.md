@@ -36,4 +36,4 @@ named here; this repository is public.
 | 2026-12-24 | Visitor | Convert INR to dollars too. | Partly done. The compare page can start from the rupees a family needs. Sending money from India to the US is not covered. | |
 | 2026-12-25 | Tester who asked for LemFi | Filter by payment method, and update rates live or more often. | Not done. Prices are for paying from a bank account; card prices need their own checks. Live rates need official access. | |
 | 2026-12-29 | Visitor | A message saying something is broken, with no details. | Could not tell what it meant. The form was working, since the message arrived. | |
-| 2026-12-29 | Our own check | The home page got long again. | The redesign added sections below the amount box after a visitor said the page had too much on it. The amount box still comes first. Open. | |
+| 2026-12-29 | Our own check | The home page got long again. | The redesign added sections below the amount box after a visitor said the page had too much on it. Made the three rules one compact strip, removed the closing banner and tightened the X-ray section. The page went from 4,051 to 2,531 px on a phone. | 2026-12-29 |
