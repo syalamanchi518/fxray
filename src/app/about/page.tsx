@@ -43,7 +43,9 @@ export default function AboutPage() {
           family gets.
         </li>
         <li>
-          <strong>Earns nothing from your choice.</strong> No ads, no commissions and no paid spots.
+          <strong>Earns nothing when you click.</strong> Several well-known comparison sites say they may earn a commission
+          when you use their links to a provider. We don&apos;t. Our links are plain links, and there are no ads or paid
+          spots.
         </li>
         <li>
           <strong>Shows its work.</strong> Every price has a date, the <Link href="/methodology">math is public</Link>, and
