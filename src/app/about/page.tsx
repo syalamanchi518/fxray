@@ -31,6 +31,31 @@ export default function AboutPage() {
         dollars, how many rupees arrive.
       </p>
 
+      <h2>How {SITE_NAME} is different</h2>
+      <p>Other sites compare money transfers too, and some have live prices. {SITE_NAME} doesn&apos;t. Here is what it does instead:</p>
+      <ul>
+        <li>
+          <strong>Ranks by the regular price.</strong> The biggest rates in ads are often for first-time customers only. We
+          show those next to the regular price, but never rank by them.
+        </li>
+        <li>
+          <strong>Counts everything you pay.</strong> The fee and the exchange-rate markup both go into the rupees your
+          family gets.
+        </li>
+        <li>
+          <strong>Earns nothing from your choice.</strong> No ads, no commissions and no paid spots.
+        </li>
+        <li>
+          <strong>Shows its work.</strong> Every price has a date, the <Link href="/methodology">math is public</Link>, and
+          you can see <Link href="/trends">every past check</Link>. When a provider hides a price, we say so instead of
+          guessing.
+        </li>
+      </ul>
+      <p>
+        If you need today&apos;s exact rate, get a quote on the provider&apos;s own site. Use {SITE_NAME} to decide which ones
+        are worth checking.
+      </p>
+
       <h2>Where the project is today</h2>
       <p>
         This is an early version. The comparison logic, formulas and interface are complete and tested. The prices are a{" "}

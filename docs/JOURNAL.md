@@ -42,6 +42,7 @@ research, the decisions and the outreach are the founder's.
 | 2026-12-25 | Don't build email alerts or a monthly planner yet. | Both need automatic price data, which FXray doesn't have. Copying prices from provider websites automatically usually breaks their terms. A weekly price update is the honest alternative. |
 | 2026-12-25 | Don't add LemFi until its price has been checked by hand. | Every provider on the site needs a real, dated price. |
 | 2026-12-28 | Rank ICICI Money2India, using the fee shown in one existing customer's logged-in account. | Its fee was the only missing piece, and its rate matched the public one. Another account could be charged a different fee, so the row says where the price came from. Replaces the Dec 24 decision for ICICI. |
+| 2026-12-28 | Don't compete on live prices. | A visitor pointed out that sites with real-time prices already exist. FXray's difference is ranking by regular prices, counting every cost, and earning nothing from what people choose. The About page now says so. |
 | 2026-12-28 | List LemFi but don't rank it. | Its calculator doesn't show a fee or say who gets its 93.50 rate, so a rank would be a guess. |
 | 2026-12-28 | Use the closest checked amount instead of estimating prices in between. | Averaging two checks would show a price no provider offered. |
 | 2026-12-28 | Keep ranking Crobo by its crossed-out "previously" rate, with a label on the row. | It is the closest thing to a regular rate on Crobo's page, and it matches earlier snapshots. It may not be what an existing customer gets. |
@@ -56,7 +57,7 @@ testing.
 | Date | Price snapshots logged | Providers | Feedback messages | "Helpful: yes" answers | Visitors since launch |
 |---|---|---|---|---|---|
 | 2026-12-26 | 5 published on the site (Dec 18, 20, 21, 22, 24) | 8 | about 10 written | 5 | not launched yet |
-| 2026-12-28 | 6 published on the site (added Dec 28) | 9 (7 ranked) | not recounted | not recounted | not launched yet |
+| 2026-12-28 | 6 published on the site (added Dec 28) | 9 (7 ranked) | 12 written | 9 (and 1 "not really") | not launched yet |
 
 ## Next up
 
