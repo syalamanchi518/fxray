@@ -4,7 +4,7 @@ This matches the public `/methodology` page and the code in `src/lib/calc.ts`. I
 
 ## Providers
 
-Nine providers, each with a `category`: Wise, Remitly, Western Union, Xoom, Ria, MoneyGram, Crobo and LemFi (money transfer services) and ICICI Money2India (bank). The list lives in `src/lib/providers.ts`. Every provider, bank or not, goes through the same formulas below. Their figures come from the latest hand-checked snapshot (December 28, 2026, at $200, $1,000 and $5,000). Providers that hide part of their pricing until sign-up or login are listed as "not ranked" with the reason, never guessed.
+Eleven providers, each with a `category`: Wise, Remitly, Western Union, Xoom, Ria, MoneyGram, Crobo, Unplex, Xpat and LemFi (money transfer services) and ICICI Money2India (bank). The list lives in `src/lib/providers.ts`. Every provider, bank or not, goes through the same formulas below. Their figures come from the latest hand-checked snapshot (December 29, 2026, at $200, $1,000 and $5,000; ICICI's fee is from December 28). Providers that hide part of their pricing until sign-up or login are listed as "not ranked" with the reason, never guessed. When a provider pays more for sending to your own account in India (Unplex and Xpat do), we rank only the rate for sending to family.
 
 ## Inputs
 

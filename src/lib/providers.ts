@@ -38,6 +38,9 @@ export const PROVIDERS: Record<ProviderId, ProviderInfo> = {
   // Crobo is an app run by GetBit Technologies; its terms say regulated partners move the money.
   crobo: { id: "crobo", name: "Crobo", category: "money-transfer-service", officialUrl: "https://www.crobo.money/" },
   lemfi: { id: "lemfi", name: "LemFi", category: "money-transfer-service", officialUrl: "https://lemfi.com/" },
+  unplex: { id: "unplex", name: "Unplex", category: "money-transfer-service", officialUrl: "https://unplex.money/" },
+  // Called Remit2Any until it was renamed.
+  xpat: { id: "xpat", name: "Xpat", category: "money-transfer-service", officialUrl: "https://xpat.money/" },
   // ICICI Bank's remittance service. money2india.icicibank.com redirects to this
   // address (Indian banks moved to the ".bank.in" domain); checked December 2026.
   "icici-money2india": {

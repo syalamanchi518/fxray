@@ -79,6 +79,7 @@ function Gap({ row, bestLabel }: { row: ResultRow; bestLabel: string }) {
 function NewCustomerAmount({ cell }: { cell: NewCustomerCell }) {
   if (cell.kind === "none") return <span className="text-xs text-ink-500">No offer shown</span>;
   if (cell.kind === "unavailable") return <span className="text-xs text-ink-500">Not at this amount</span>;
+  if (cell.kind === "partial") return <span className="text-xs text-ink-700">{cell.text}</span>;
   return (
     <>
       <span className="font-semibold tabular-nums text-ink-900">{cell.amount}</span>
@@ -126,7 +127,7 @@ export function ResultsTable({ view, controls }: { view: ResultsView; controls: 
       </p>
 
       {/* Desktop table */}
-      <div className="card hidden overflow-x-auto lg:block">
+      <div className="card hidden overflow-x-auto overflow-y-hidden lg:block">
         <table className="w-full text-left text-sm">
           <caption className="sr-only">
             {view.caption} Mid-market reference rate {formatRate(midMarketRate)}.

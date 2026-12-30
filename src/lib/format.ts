@@ -47,21 +47,27 @@ export function formatPercent(value: number): string {
   return rounded < 0 ? "−" + text : text;
 }
 
+/**
+ * "December 29, 2026". A plain date is shown as written. A date with a time is shown as the
+ * day it was in Eastern time, because prices read in the evening are already "tomorrow" in UTC.
+ */
 export function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString("en-US", {
     year: "numeric",
     month: "long",
     day: "numeric",
-    timeZone: "UTC",
+    timeZone: iso.length === 10 ? "UTC" : "America/New_York",
   });
 }
 
 /**
- * Whole days between a date like "2026-12-18" and now, counted in UTC.
+ * Whole days between a date like "2026-12-18" and now, counted in UTC. With a time of day,
+ * it counts full 24-hour days since that moment.
  * Used to warn visitors when hand-checked prices are getting old.
  */
 export function daysSince(isoDate: string, now: Date = new Date()): number {
-  const then = Date.parse(isoDate.length === 10 ? `${isoDate}T00:00:00Z` : isoDate);
+  if (isoDate.length > 10) return Math.max(0, Math.floor((now.getTime() - Date.parse(isoDate)) / 86_400_000));
+  const then = Date.parse(`${isoDate}T00:00:00Z`);
   const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
   return Math.max(0, Math.floor((today - then) / 86_400_000));
 }

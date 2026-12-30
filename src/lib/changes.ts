@@ -23,6 +23,12 @@ export const MAX_TITLE_LENGTH = 34;
 
 export const CHANGES: SiteChange[] = [
   {
+    date: "2026-12-29",
+    title: "Unplex and Xpat added",
+    detail:
+      "New prices from the evening of December 29. Unplex is ranked by its rate for sending to family. Xpat is listed but not ranked, because its page doesn't show that rate.",
+  },
+  {
     date: "2026-12-28",
     title: "ICICI Money2India is now ranked",
     detail: "We now have its fee at $200, $1,000 and $5,000, so you can compare it with the others.",

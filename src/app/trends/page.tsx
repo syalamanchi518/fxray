@@ -120,7 +120,7 @@ fee %         = fee / amount sent x 100`}</Formula>
         </li>
         <li>Lines start when we first checked a provider&apos;s regular price. A gap means we didn&apos;t have it that day.</li>
         <li>
-          Xoom and LemFi aren&apos;t here because their pages don&apos;t show a regular rate or a fee. ICICI Money2India starts
+          Xoom, LemFi and Xpat aren&apos;t here because their pages don&apos;t show a regular rate or a fee we can use. ICICI Money2India starts
           on December 28, 2026, the first time we had its fee.
           New-customer offers aren&apos;t included.
         </li>

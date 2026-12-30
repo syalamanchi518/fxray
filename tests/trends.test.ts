@@ -33,7 +33,11 @@ describe("costVsMarket", () => {
 describe("published snapshots", () => {
   it("lists every snapshot file, oldest first, ending with the one the compare page uses", () => {
     const files = readdirSync("src/lib/pricing/snapshots").filter((f) => f !== "index.ts").map((f) => f.replace(".ts", ""));
-    expect(PUBLISHED_SNAPSHOTS.map((s) => s.asOf.slice(0, 10))).toEqual(files.sort());
+    // Files are named by the Eastern date. An evening check is already the next day in UTC.
+    const names = PUBLISHED_SNAPSHOTS.map((s) =>
+      s.asOf.length === 10 ? s.asOf : new Date(s.asOf).toLocaleDateString("en-CA", { timeZone: "America/New_York" }),
+    );
+    expect(names).toEqual(files.sort());
     expect(LATEST_SNAPSHOT).toBe(PUBLISHED_SNAPSHOTS[PUBLISHED_SNAPSHOTS.length - 1]);
   });
 

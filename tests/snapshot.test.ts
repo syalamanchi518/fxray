@@ -8,7 +8,7 @@ import { buildComparison } from "@/lib/compare";
 import { getPricingSource } from "@/lib/pricing";
 import { SNAPSHOT_2026_12_18 } from "@/lib/pricing/snapshots/2026-12-18";
 import { isReferenceNewer, marketMovePercent, parseMarketRate } from "@/lib/marketRate";
-import { daysSince } from "@/lib/format";
+import { daysSince, formatDate } from "@/lib/format";
 
 describe("December 18, 2026 snapshot at $1,000", () => {
   const comparison = buildComparison(1000, SNAPSHOT_2026_12_18);
@@ -117,6 +117,17 @@ describe("daysSince", () => {
     expect(daysSince("2026-12-18", new Date("2026-12-18T23:00:00Z"))).toBe(0);
     expect(daysSince("2026-12-18", new Date("2026-12-20T01:00:00Z"))).toBe(2);
     expect(daysSince("2026-12-18", new Date("2027-01-01T12:00:00Z"))).toBe(14);
+  });
+
+  it("counts full days since the moment when there is a time", () => {
+    const evening = "2026-12-30T01:26:00Z"; // 8:26 pm Eastern on December 29
+    expect(daysSince(evening, new Date("2027-01-02T01:25:00Z"))).toBe(2);
+    expect(daysSince(evening, new Date("2027-01-02T01:26:00Z"))).toBe(3);
+  });
+
+  it("shows the Eastern date for a time, and a plain date as written", () => {
+    expect(formatDate("2026-12-30T01:26:00Z")).toBe("December 29, 2026");
+    expect(formatDate("2026-12-18")).toBe("December 18, 2026");
   });
 
   it("never returns a negative age", () => {

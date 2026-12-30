@@ -4,7 +4,6 @@ import { buildComparison, snapshotForAmount } from "@/lib/compare";
 import { formatAmountList, formatShortUsd } from "@/lib/format";
 import { SNAPSHOT_2026_12_24 } from "@/lib/pricing/snapshots/2026-12-24";
 import { SNAPSHOT_2026_12_28 as SNAPSHOT } from "@/lib/pricing/snapshots/2026-12-28";
-import { LATEST_SNAPSHOT } from "@/lib/pricing/verifiedSnapshotSource";
 import { buildResultsView } from "@/lib/resultsView";
 import { buildReverseComparison } from "@/lib/reverse";
 import { buildTrends } from "@/lib/trends";
@@ -45,8 +44,7 @@ describe("choosing the closest checked amount", () => {
 });
 
 describe("December 28, 2026 snapshot", () => {
-  it("is the snapshot the site shows, and $1,000 is its main check", () => {
-    expect(LATEST_SNAPSHOT).toBe(SNAPSHOT);
+  it("uses $1,000 as its main check", () => {
     expect(SNAPSHOT.offers).toBe(SNAPSHOT.amountChecks!.find((c) => c.amountUsd === SNAPSHOT.checkedAmountUsd)!.offers);
   });
 

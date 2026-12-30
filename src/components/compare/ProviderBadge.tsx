@@ -18,6 +18,8 @@ const BADGES: Record<ProviderId, { initials: string; color: string }> = {
   moneygram: { initials: "MG", color: "#2dd4bf" },
   crobo: { initials: "C", color: "#c084fc" },
   lemfi: { initials: "L", color: "#fde047" },
+  unplex: { initials: "U", color: "#e879f9" },
+  xpat: { initials: "Xp", color: "#94a3b8" },
   "icici-money2india": { initials: "IC", color: "#fb7185" },
 };
 

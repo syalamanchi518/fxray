@@ -12,7 +12,7 @@ import type { ProviderId } from "@/lib/types";
  * designed for colorblind readers, with lighter steps of them on the dark theme.
  * They live in globals.css (--chart-...).
  */
-type Shape = "circle" | "square" | "diamond" | "up" | "down" | "plus" | "cross" | "bar" | "post";
+type Shape = "circle" | "square" | "diamond" | "up" | "down" | "plus" | "cross" | "bar" | "post" | "hourglass" | "ring";
 const STYLES: Record<ProviderId, { color: string; shape: Shape }> = {
   wise: { color: "var(--chart-wise)", shape: "circle" },
   remitly: { color: "var(--chart-remitly)", shape: "square" },
@@ -20,11 +20,13 @@ const STYLES: Record<ProviderId, { color: string; shape: Shape }> = {
   ria: { color: "var(--chart-ria)", shape: "diamond" },
   moneygram: { color: "var(--chart-moneygram)", shape: "down" },
   crobo: { color: "var(--chart-crobo)", shape: "plus" },
+  unplex: { color: "var(--chart-unplex)", shape: "hourglass" },
   // Black (white on the dark theme), so it is not mistaken for Wise's blue.
   "icici-money2india": { color: "var(--chart-icici)", shape: "bar" },
   // Not ranked today, so not drawn. These have a style ready in case that changes.
   xoom: { color: "#6a4ce2", shape: "cross" },
   lemfi: { color: "#8a5a00", shape: "post" },
+  xpat: { color: "#64748b", shape: "ring" },
 };
 
 const SHAPES: Record<Shape, string> = {
@@ -37,6 +39,8 @@ const SHAPES: Record<Shape, string> = {
   cross: "M-5,-3L-3,-5L0,-2L3,-5L5,-3L2,0L5,3L3,5L0,2L-3,5L-5,3L-2,0Z",
   bar: "M-5.5,-2.5H5.5V2.5H-5.5Z",
   post: "M-2.5,-5.5H2.5V5.5H-2.5Z",
+  hourglass: "M-5,-5.5H5L1.5,0L5,5.5H-5L-1.5,0Z",
+  ring: "M-5,0a5,5 0 1,0 10,0a5,5 0 1,0 -10,0ZM-2,0a2,2 0 1,1 4,0a2,2 0 1,1 -4,0Z",
 };
 
 export type TrendMetric = "inr" | "cost";

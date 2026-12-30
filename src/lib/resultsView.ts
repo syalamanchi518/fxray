@@ -8,15 +8,20 @@ import { formatDate, formatInr, formatUsd } from "./format";
 import type {
   ComparisonResponse,
   NotCheckedEntry,
+  ProviderId,
   QuoteResult,
   ReverseComparisonResponse,
   SortKey,
 } from "./types";
 
-/** What a new customer gets or pays. "none" = no offer; "unavailable" = the offer does not cover this amount. */
+/**
+ * What a new customer gets or pays. "none" = no offer; "unavailable" = the offer does not cover this amount;
+ * "partial" = the offer covers only part of the transfer, so there are words instead of a total.
+ */
 export type NewCustomerCell =
   | { kind: "none" }
   | { kind: "unavailable" }
+  | { kind: "partial"; text: string }
   | { kind: "offer"; amount: string; gain: string | null; unclear: boolean };
 
 export interface ResultRow {
@@ -57,9 +62,10 @@ const joinDetail = (label: string, gap: string | null) => (gap ? `${label}, ${ga
 
 function forwardView(data: ComparisonResponse, sortBy: SortKey): ResultsView {
   const sorted = sortQuotes(data.standard, sortBy);
-  const newCustomer = (providerId: string): NewCustomerCell => {
+  const newCustomer = (providerId: ProviderId): NewCustomerCell => {
     const match = data.promos.find((p) => p.promo.providerId === providerId);
-    if (!match) return { kind: "none" };
+    const partial = data.partialOffers[providerId];
+    if (!match) return partial ? { kind: "partial", text: partial } : { kind: "none" };
     if (!match.promo.available) return { kind: "unavailable" };
     return {
       kind: "offer",
@@ -117,9 +123,10 @@ function forwardView(data: ComparisonResponse, sortBy: SortKey): ResultsView {
 
 function reverseView(data: ReverseComparisonResponse, sortBy: SortKey): ResultsView {
   const sorted = sortQuotes(data.standard, sortBy, "usd");
-  const newCustomer = (providerId: string): NewCustomerCell => {
+  const newCustomer = (providerId: ProviderId): NewCustomerCell => {
     const match = data.promos.find((p) => p.promo.providerId === providerId);
-    if (!match) return { kind: "none" };
+    const partial = data.partialOffers[providerId];
+    if (!match) return partial ? { kind: "partial", text: partial } : { kind: "none" };
     if (!match.promo.available) return { kind: "unavailable" };
     return {
       kind: "offer",

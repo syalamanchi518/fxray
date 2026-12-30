@@ -35,6 +35,7 @@ research, the decisions and the outreach are the founder's.
 | 2026-12-29 | Gave the whole site a new look: an opening animation, emerald, teal and blue colors, feature cards, summary cards with icons, a highlighted first place, and rows that slide when sorted. No prices, math, rankings or disclosures changed. Motion still turns off for people who ask their device for less of it. |
 | 2026-12-29 | Redesigned the site around its name: black and violet, an X-ray beam that scans the home page once per visit and crosses new results, a dotted globe, a receipt you can X-ray, a cost chart, step-by-step cost breakdowns, a new logo and a light mode. No prices, math, rankings or disclosures changed. The privacy page now says what the browser remembers (color choice, and that the opening played). |
 | 2026-12-29 | Shortened the home page again: the three rules are now one compact strip, the closing banner is gone, and the X-ray section is tighter on phones. |
+| 2026-12-29 | Added Unplex and Xpat, and read every provider again the same evening (8:26 to 8:34 pm Eastern) so the ranking doesn't mix days. Unplex is ranked. Xpat is listed but not ranked. Also fixed dates for evening checks, which would have shown the next day. |
 
 ## Decisions and why
 
@@ -52,6 +53,8 @@ research, the decisions and the outreach are the founder's.
 | 2026-12-28 | Use the closest checked amount instead of estimating prices in between. | Averaging two checks would show a price no provider offered. |
 | 2026-12-28 | Keep ranking Crobo by its crossed-out "previously" rate, with a label on the row. | It is the closest thing to a regular rate on Crobo's page, and it matches earlier snapshots. It may not be what an existing customer gets. |
 | 2026-12-28 | Use Western Union's send-money form, not its homepage. | The two showed different regular rates at the same minute (93.03 and 92.18 at $1,000). The form is where you see the price before paying. |
+| 2026-12-29 | Rank Unplex by its rate for sending to family (93.17), not its higher rate for your own account (94.56). Don't rank Xpat. | The site is about money reaching family. Xpat's public page shows only its own-account rate, so ranking it would promise family more than we can confirm. |
+| 2026-12-29 | Show "first $100 only" offers in words, without a total. | Unplex doesn't say what the rest of the transfer gets, and Xpat's applies to your own account. |
 | 2026-12-25 | No paid ads for now. | Community sharing fits this audience better, and real users who find it on their own say more about the project. |
 
 ## Numbers to track
@@ -63,10 +66,11 @@ testing.
 |---|---|---|---|---|---|
 | 2026-12-26 | 5 published on the site (Dec 18, 20, 21, 22, 24) | 8 | about 10 written | 5 | not launched yet |
 | 2026-12-28 | 6 published on the site (added Dec 28) | 9 (7 ranked) | 12 written | 9 (and 1 "not really") | not launched yet |
+| 2026-12-29 | 7 published on the site (added Dec 29) | 11 (8 ranked) | not counted again | not counted again | not launched yet |
 
 ## Next up
 
-- Find out what an existing Crobo customer gets, and whether LemFi charges a fee and who gets its 93.50 rate. Asking their support teams worked for Crobo's delivery time.
+- Find out what an existing Crobo customer gets, and whether LemFi charges a fee and who gets its rate. Ask Xpat what rate family gets. Asking their support teams worked for Crobo's delivery time.
 - Watch one person use the site on a phone without help.
 - Public launch in early January, in waves. Write the launch date here.
 - More snapshots, so the charts cover at least two weeks. Record the time and use the same market-rate source (Xe) every time.
