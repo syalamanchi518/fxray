@@ -119,6 +119,10 @@ export interface PricingSnapshot {
    * the rest gets. Shown as words in the new-customer column, because a total would be a guess.
    */
   partialOffers?: Partial<Record<ProviderId, string>>;
+  /** No-fee rates a page shows that apply only to your own account in India. Never ranked. */
+  ownAccountRates?: Partial<Record<ProviderId, number>>;
+  /** The most dollars a new-customer rate covers, where the page gives a limit below a whole transfer. */
+  offerLimitsUsd?: Partial<Record<ProviderId, number>>;
   /** Providers with no usable prices in this snapshot, and why. Shown to users, never ranked. */
   notChecked?: NotCheckedProvider[];
 }
@@ -235,6 +239,8 @@ export interface SnapshotInfo {
   allCheckedAmountsUsd: number[];
   notes: string[];
   partialOffers: Partial<Record<ProviderId, string>>;
+  ownAccountRates: Partial<Record<ProviderId, number>>;
+  offerLimitsUsd: Partial<Record<ProviderId, number>>;
   notChecked: NotCheckedEntry[];
   /** Today's market rate, or null if it could not be fetched. Filled in by the API route. */
   marketReference: MarketReference | null;

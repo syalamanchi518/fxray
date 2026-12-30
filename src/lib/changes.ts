@@ -23,6 +23,12 @@ export const MAX_TITLE_LENGTH = 34;
 
 export const CHANGES: SiteChange[] = [
   {
+    date: "2026-12-30",
+    title: "Advertised vs. what family gets",
+    detail:
+      "The compare page now shows how far each provider's best advertised rate is from what family gets on a regular transfer, and why.",
+  },
+  {
     date: "2026-12-29",
     title: "Unplex and Xpat added",
     detail:

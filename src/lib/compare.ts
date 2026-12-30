@@ -35,6 +35,8 @@ export function snapshotInfo(snapshot: PricingSnapshot): SnapshotInfo {
       .sort((a, b) => a - b),
     notes: snapshot.notes ?? [],
     partialOffers: snapshot.partialOffers ?? {},
+    ownAccountRates: snapshot.ownAccountRates ?? {},
+    offerLimitsUsd: snapshot.offerLimitsUsd ?? {},
     notChecked: (snapshot.notChecked ?? []).map((entry) => ({
       ...entry,
       providerName: PROVIDERS[entry.providerId].name,

@@ -36,6 +36,7 @@ research, the decisions and the outreach are the founder's.
 | 2026-12-29 | Redesigned the site around its name: black and violet, an X-ray beam that scans the home page once per visit and crosses new results, a dotted globe, a receipt you can X-ray, a cost chart, step-by-step cost breakdowns, a new logo and a light mode. No prices, math, rankings or disclosures changed. The privacy page now says what the browser remembers (color choice, and that the opening played). |
 | 2026-12-29 | Shortened the home page again: the three rules are now one compact strip, the closing banner is gone, and the X-ray section is tighter on phones. |
 | 2026-12-29 | Added Unplex and Xpat, and read every provider again the same evening (8:26 to 8:34 pm Eastern) so the ranking doesn't mix days. Unplex is ranked. Xpat is listed but not ranked. Also fixed dates for evening checks, which would have shown the next day. |
+| 2026-12-30 | Compared FXray with CompareRemit and Monito for a $1,000 transfer, then added "Advertised vs. what family gets" to the compare page. CompareRemit listed ₹94,560 as Unplex's regular amount and ₹1,03,400 for first-time users. Unplex's own page the same day said 94.56 is for your own account (family: 93.40) and that ₹103 covers the first $100 only. |
 
 ## Decisions and why
 
@@ -55,6 +56,7 @@ research, the decisions and the outreach are the founder's.
 | 2026-12-28 | Use Western Union's send-money form, not its homepage. | The two showed different regular rates at the same minute (93.03 and 92.18 at $1,000). The form is where you see the price before paying. |
 | 2026-12-29 | Rank Unplex by its rate for sending to family (93.17), not its higher rate for your own account (94.56). Don't rank Xpat. | The site is about money reaching family. Xpat's public page shows only its own-account rate, so ranking it would promise family more than we can confirm. |
 | 2026-12-29 | Show "first $100 only" offers in words, without a total. | Unplex doesn't say what the rest of the transfer gets, and Xpat's applies to your own account. |
+| 2026-12-30 | Show the advertised gap from each provider's own page, and don't name other comparison sites on the page. | Our own dated readings can be checked. Another site's numbers can change at any time, and we can't see how it gets them. |
 | 2026-12-25 | No paid ads for now. | Community sharing fits this audience better, and real users who find it on their own say more about the project. |
 
 ## Numbers to track

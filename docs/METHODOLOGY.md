@@ -87,6 +87,15 @@ cost = 1000 - 87,051.27/88  = 1000 - 989.219 = 10.78 USD
 - Each promo is shown next to the same provider's standard quote with `extraInrVsStandard = INR_promo - INR_standard`.
 - A promo outside its limit (often "first transfer up to $500") is shown as not available, with the reason.
 
+## Advertised vs. what family gets
+
+`advertisedGaps` (src/lib/advertised.ts) compares two amounts from the same provider, the same check and the same total paid:
+
+- **Advertised:** the most rupees its page showed, from a new-customer offer with stated eligibility or a rate for the sender's own account in India (`ownAccountRates`).
+- **Family gets:** its regular price for sending to family, the one used for the ranking.
+
+A row is left out when there is no difference, when the regular family price isn't public, or when the offer doesn't cover the whole amount (`offerLimitsUsd`). First-$100 offers are never turned into a total. It is shown only when searching by dollars.
+
 ## Estimated vs confirmed savings
 
 - Everything calculated here is an **estimate** from quoted prices.

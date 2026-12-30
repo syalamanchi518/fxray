@@ -194,6 +194,9 @@ export const SNAPSHOT_2026_12_29: PricingSnapshot = {
     unplex: "₹103 per $1, first $100 only",
     xpat: "₹102 per $1, first $100 only",
   },
+  // Unplex's "To Self" and Xpat's "Prime". Both the same at every amount, with no fee.
+  ownAccountRates: { unplex: 94.56, xpat: 93.56 },
+  offerLimitsUsd: { remitly: 6000 },
   notChecked: [
     {
       providerId: "xpat",

@@ -29,6 +29,7 @@ import { Collapse } from "@/components/Collapse";
 import { AmountForm } from "./AmountForm";
 import { SortControls } from "./SortControls";
 import { CostXray } from "./CostXray";
+import { AdvertisedGap } from "./AdvertisedGap";
 import { ResultsTable } from "./ResultsTable";
 import { CostSummaryCard, SavingsSummaryCard } from "./SavingsSummaryCard";
 import { PromoSection } from "./PromoSection";
@@ -244,6 +245,7 @@ export function ComparisonTool({ initialMode, initialAmounts, inrLimits }: Compa
               See how prices changed →
             </Link>
           </p>
+          {data.mode === "send" && <AdvertisedGap data={data} />}
           <CostXray quotes={data.standard} />
           {data.mode === "send" ? <SavingsSummaryCard data={data} /> : <CostSummaryCard data={data} />}
           <QuickQuestion />
