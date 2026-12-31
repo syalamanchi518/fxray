@@ -160,6 +160,61 @@ h3 {
   color: #ffffff;
 }
 
+/*
+ * THE PAGE'S SCROLL BAR, always visible on the right.
+ * Computers: the browser's own bar in FXray's colors.
+ * Phones: browsers hide theirs, so PageScrollBar draws one (.page-scroll).
+ */
+html::-webkit-scrollbar {
+  width: 14px;
+}
+html::-webkit-scrollbar-track {
+  background: var(--color-ink-50);
+}
+html::-webkit-scrollbar-thumb {
+  border: 3px solid var(--color-ink-50);
+  border-radius: 999px;
+  background: var(--color-accent-strong);
+}
+html::-webkit-scrollbar-thumb:hover {
+  background: var(--color-accent);
+}
+/* Firefox. Browsers that know the rules above would ignore them if they saw this. */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-color: var(--color-accent-strong) var(--color-ink-50);
+  }
+}
+.page-scroll {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  /* Only once ours is ready, so there is never no bar and never two. */
+  html:has(.page-scroll[data-ready]) {
+    scrollbar-width: none;
+  }
+  html:has(.page-scroll[data-ready])::-webkit-scrollbar {
+    display: none;
+  }
+  .page-scroll[data-ready] {
+    @apply pointer-events-none fixed right-0 z-40 block w-5;
+    top: calc(env(safe-area-inset-top) + 6px);
+    bottom: calc(env(safe-area-inset-bottom) + 6px);
+  }
+  .page-scroll::before {
+    content: "";
+    @apply absolute inset-y-0 right-1 w-1.5 rounded-full bg-ink-200/50;
+  }
+  /* The part you can touch is wider than the part you see. */
+  .page-scroll-thumb {
+    @apply pointer-events-auto absolute right-0 top-0 w-5 touch-none;
+  }
+  .page-scroll-thumb::before {
+    content: "";
+    @apply absolute inset-y-0 right-1 w-1.5 rounded-full bg-accent-strong;
+  }
+}
+
 /* Keyboard users always see where focus is. */
 :focus-visible {
   outline: 2px solid var(--color-accent);

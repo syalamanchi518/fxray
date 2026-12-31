@@ -7,6 +7,7 @@ import { Manrope } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { PageScrollBar } from "@/components/PageScrollBar";
 import { PointerEffects } from "@/components/PointerEffects";
 import { VercelAnalytics } from "@/components/VercelAnalytics";
 import { OPENING_SCRIPT } from "@/lib/openingScript";
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <SiteFooter />
+        <PageScrollBar />
         <PointerEffects />
         <VercelAnalytics />
       </body>

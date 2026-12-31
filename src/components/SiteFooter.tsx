@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SITE_NAME } from "@/lib/site";
+import { CONTACT_EMAIL, SITE_NAME } from "@/lib/site";
 import { LogoMark } from "./Logo";
 
 const LINKS = [
@@ -44,6 +44,15 @@ export function SiteFooter() {
               </li>
             ))}
           </ul>
+          <p className="mt-6">
+            Questions?{" "}
+            <a
+              className="font-semibold text-white underline decoration-violet-400 underline-offset-4 transition-colors hover:text-violet-200"
+              href={`mailto:${CONTACT_EMAIL}`}
+            >
+              {CONTACT_EMAIL}
+            </a>
+          </p>
         </nav>
       </div>
     </footer>

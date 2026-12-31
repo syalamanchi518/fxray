@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageShell } from "@/components/PageShell";
-import { SITE_NAME } from "@/lib/site";
+import { CONTACT_EMAIL, SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = { title: "About" };
 
@@ -81,7 +81,8 @@ export default function AboutPage() {
 
       <h2>Contact</h2>
       <p>
-        Corrections, questions and suggestions are welcome through the <Link href="/feedback">feedback form</Link>.
+        Corrections, questions and suggestions are welcome. Email{" "}
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> or use the <Link href="/feedback">feedback form</Link>.
       </p>
     </PageShell>
   );

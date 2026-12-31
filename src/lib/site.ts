@@ -5,6 +5,9 @@ export const SITE_NAME = "FXray";
 export const SITE_URL = "https://fxray.org";
 export const SITE_TAGLINE = "Compare US to India money transfers and see what your family actually receives.";
 
+/** Public address for questions and corrections. Shown on the About and Privacy pages and in the footer. */
+export const CONTACT_EMAIL = "contact@fxray.org";
+
 export const NAV_LINKS = [
   { href: "/compare", label: "Compare" },
   { href: "/methodology", label: "Methodology" },

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageShell } from "@/components/PageShell";
-import { SITE_NAME } from "@/lib/site";
+import { CONTACT_EMAIL, SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Privacy" };
 
@@ -11,7 +11,7 @@ export default function PrivacyPage() {
       title="Privacy"
       intro={`${SITE_NAME} is designed to work without knowing who you are. This page explains exactly what is and is not collected.`}
     >
-      <p className="text-sm">Last updated: December 21, 2026</p>
+      <p className="text-sm">Last updated: December 30, 2026</p>
 
       <h2>What we never ask for</h2>
       <ul>
@@ -43,6 +43,13 @@ export default function PrivacyPage() {
       <p>
         If you tap an answer to &quot;Was this helpful?&quot; on the compare page, we save only your answer and the
         time to the same private sheet. We do not save the amount you compared or anything about who answered.
+      </p>
+
+      <h2>Email</h2>
+      <p>
+        If you email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>, we receive your email address, the name on
+        your account and whatever you write. It goes to a mailbox run by Google Workspace and is used only to reply to
+        you and improve the site. Ask, and we will delete it. Please do not email financial or personal details.
       </p>
 
       <h2>Analytics</h2>
@@ -88,7 +95,8 @@ export default function PrivacyPage() {
 
       <h2>Questions</h2>
       <p>
-        Use the <Link href="/feedback">feedback form</Link> for privacy questions or requests.
+        Email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> or use the{" "}
+        <Link href="/feedback">feedback form</Link> for privacy questions or requests.
       </p>
     </PageShell>
   );
