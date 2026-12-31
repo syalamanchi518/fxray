@@ -28,6 +28,7 @@ import { DataSourceNotice } from "@/components/DataSourceNotice";
 import { Collapse } from "@/components/Collapse";
 import { AmountForm } from "./AmountForm";
 import { SortControls } from "./SortControls";
+import { CompanyBackground } from "./CompanyBackground";
 import { CostXray } from "./CostXray";
 import { AdvertisedGap } from "./AdvertisedGap";
 import { ResultsTable } from "./ResultsTable";
@@ -273,6 +274,7 @@ export function ComparisonTool({ initialMode, initialAmounts, inrLimits }: Compa
               See how prices changed →
             </Link>
           </p>
+          <CompanyBackground />
           {data.mode === "send" && <AdvertisedGap data={data} />}
           <CostXray quotes={data.standard} pastDate={data.paused?.checkedAt} />
           {data.mode === "send" ? <SavingsSummaryCard data={data} /> : <CostSummaryCard data={data} />}

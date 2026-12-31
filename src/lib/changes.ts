@@ -23,6 +23,13 @@ export const MAX_TITLE_LENGTH = 34;
 
 export const CHANGES: SiteChange[] = [
   {
+    date: "2026-12-31",
+    title: "Ratings and company background",
+    detail:
+      "Every provider shows its App Store rating and how many people rated it. The compare page also says how long each company has been around and who moves your money.",
+    youAsked: true,
+  },
+  {
     date: "2026-12-30",
     title: "See how old each price is",
     detail:

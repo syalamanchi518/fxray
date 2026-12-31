@@ -5,6 +5,7 @@ import type { NewCustomerCell, ResultRow, ResultsView } from "@/lib/resultsView"
 import { formatPercent, formatRate, formatUsd } from "@/lib/format";
 import { CATEGORY_LABELS } from "@/lib/providers";
 import { Collapse } from "@/components/Collapse";
+import { AppRating } from "./AppRating";
 import { CostBreakdown } from "./CostBreakdown";
 import { ProviderLink } from "./ProviderLink";
 import { type SortState, SortHeader } from "./SortHeader";
@@ -63,11 +64,9 @@ function RankBadge({ quote }: { quote: ResultRow["quote"] }) {
   );
 }
 
-/** Small grey label under the provider name: "Bank" or "Money transfer service". */
-function CategoryTag({ quote }: { quote: QuoteResult }) {
-  return (
-    <span className="mt-0.5 block text-xs font-normal text-ink-500">{CATEGORY_LABELS[quote.providerCategory]}</span>
-  );
+/** App rating under the name. Only a bank is labeled, since every other provider is a transfer service. */
+function NameDetails({ quote }: { quote: QuoteResult }) {
+  return <AppRating providerId={quote.providerId} prefix={quote.providerCategory === "bank" ? CATEGORY_LABELS.bank : undefined} />;
 }
 
 function Gap({ row, bestLabel }: { row: ResultRow; bestLabel: string }) {
@@ -174,7 +173,7 @@ export function ResultsTable({ view, sort, controls }: { view: ResultsView; sort
                     <ProviderBadge providerId={quote.providerId} />
                     <div>
                       {quote.providerName}
-                      <CategoryTag quote={quote} />
+                      <NameDetails quote={quote} />
                       <PriceAge quote={quote} now={now} />
                       {quote.available && (
                         <BreakdownButton
@@ -232,7 +231,10 @@ export function ResultsTable({ view, sort, controls }: { view: ResultsView; sort
                 <th scope="row" className="whitespace-nowrap px-3 py-3 font-semibold text-ink-900">
                   <div className="flex items-center gap-3">
                     <ProviderBadge providerId={entry.providerId} />
-                    {entry.providerName}
+                    <div>
+                      {entry.providerName}
+                      <AppRating providerId={entry.providerId} />
+                    </div>
                   </div>
                 </th>
                 <td colSpan={5} className="px-3 py-3 text-xs text-ink-600">{entry.reason}</td>
@@ -271,6 +273,8 @@ export function ResultsTable({ view, sort, controls }: { view: ResultsView; sort
                 <div className="text-xs"><Gap row={{ quote, ...row }} bestLabel={view.bestLabel} /></div>
               </div>
             </div>
+            {/* On its own line: next to the name it would push the amount off a phone's card. */}
+            <NameDetails quote={quote} />
             <PriceAge quote={quote} now={now} />
             {/* Three small stats side by side, then delivery on one line: far shorter than a 4-row list. */}
             <dl className="mt-2 grid grid-cols-3 gap-2 text-sm">
@@ -334,6 +338,7 @@ export function ResultsTable({ view, sort, controls }: { view: ResultsView; sort
               </div>
               <span className="text-xs text-ink-500">Not ranked</span>
             </div>
+            <AppRating providerId={entry.providerId} />
             {newCustomer.kind !== "none" && (
               <div className="mt-2 flex items-start justify-between gap-3 rounded-lg bg-emerald-50 px-3 py-1.5 text-sm">
                 <span className="text-ink-700">
@@ -367,7 +372,7 @@ export function ResultsTable({ view, sort, controls }: { view: ResultsView; sort
         first-transfer offers. Rate markup compares each rate with a mid-market reference of {formatRate(midMarketRate)} INR per USD.
         Delivery times are each provider&apos;s own estimate for paying from a bank account, not a guarantee.
         Your bank, weekends and holidays can change them. Rates can differ if you pay by card.
-        Rates are rounded to 2 decimals here; totals use the full rate.
+        Rates are rounded to 2 decimals here; totals use the full rate. Stars are US App Store ratings and don&apos;t affect the ranking.
       </p>
     </section>
   );

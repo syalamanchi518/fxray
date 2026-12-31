@@ -24,7 +24,7 @@ export function SiteFooter() {
           </p>
           <p>
             An independent comparison project. Not affiliated with, endorsed by, or paid by any provider listed.
-            Provider names are used only to identify them.
+            Provider names are used only to identify them. MoneyGram and the Arrow are marks of MoneyGram, shown with permission.
           </p>
           <p>
             Prices shown were checked by hand on the date stated with each comparison. They are not live. Always

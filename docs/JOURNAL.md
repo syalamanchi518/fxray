@@ -38,6 +38,7 @@ research, the decisions and the outreach are the founder's.
 | 2026-12-29 | Added Unplex and Xpat, and read every provider again the same evening (8:26 to 8:34 pm Eastern) so the ranking doesn't mix days. Unplex is ranked. Xpat is listed but not ranked. Also fixed dates for evening checks, which would have shown the next day. |
 | 2026-12-30 | Compared FXray with CompareRemit and Monito for a $1,000 transfer, then added "Advertised vs. what family gets" to the compare page. CompareRemit listed ₹94,560 as Unplex's regular amount and ₹1,03,400 for first-time users. Unplex's own page the same day said 94.56 is for your own account (family: 93.40) and that ₹103 covers the first $100 only. |
 | 2026-12-30 | Read all 11 providers again from 10:09 to 10:15 pm Eastern. Crobo is still first at every amount. Ria's regular rate went down while the market went up, so it is now last at $1,000. Added the age of every price, an admin page and the 15-minute refresh system (no provider uses it yet). |
+| 2026-12-31 | Added App Store ratings with the number of ratings, and a section on who is behind each company, after a tester said a new user would be scared to use an unknown company even if it ranked first. MoneyGram became the first company to allow its logo. |
 
 ## Decisions and why
 
@@ -45,6 +46,7 @@ research, the decisions and the outreach are the founder's.
 |---|---|---|
 | 2026-12-07 | Never call prices "live". Every price shows the date and time it was checked. | Prices change during the day. Saying "live" without live data would mislead people about their money. |
 | 2026-12-21 | Use initials badges instead of provider logos. | Logos are trademarks and could suggest a partnership FXray doesn't have. |
+| 2026-12-31 | Show a real logo only when that company agrees in writing. | MoneyGram agreed and Crobo did not. Every badge is the same size, so a logo gives no advantage. |
 | 2026-12-22 | Show three top picks instead of one overall winner. | Whether speed or price matters more depends on the person sending. |
 | 2026-12-24 | Keep Xoom and ICICI "Not ranked". | Xoom hides its regular rate and ICICI hides its fee, so a rank would be a guess. |
 | 2026-12-25 | Don't build email alerts or a monthly planner yet. | Both need automatic price data, which FXray doesn't have. Copying prices from provider websites automatically usually breaks their terms. A weekly price update is the honest alternative. |

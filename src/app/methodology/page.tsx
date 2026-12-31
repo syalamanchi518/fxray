@@ -5,6 +5,7 @@ import { MAX_SEND_USD, MIN_SEND_USD } from "@/lib/calc";
 import { DEMO_MID_MARKET_RATE } from "@/lib/pricing/demoData";
 import { LATEST_SNAPSHOT } from "@/lib/pricing/verifiedSnapshotSource";
 import { formatAmountList, formatDate } from "@/lib/format";
+import { RATINGS_CHECKED_AT } from "@/lib/companyInfo";
 import { FRESHNESS } from "@/lib/freshness";
 import { CATEGORY_LABELS, PROVIDER_LIST } from "@/lib/providers";
 
@@ -96,6 +97,14 @@ export default function MethodologyPage() {
           </li>
         ))}
       </ul>
+
+      <h3>Ratings and company background</h3>
+      <p>
+        Star ratings come from the US App Store, read for every provider on {formatDate(RATINGS_CHECKED_AT)}. They rate
+        the app, not its prices or safety, and never affect the ranking. Always look at the number of ratings too.
+        Company background comes from each company&apos;s own pages. If we couldn&apos;t confirm a founding year, we give
+        the date its iPhone app came out.
+      </p>
 
       <h2>Definitions</h2>
       <ul>
