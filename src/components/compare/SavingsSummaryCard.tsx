@@ -1,5 +1,5 @@
 import type { ComparisonResponse, ReverseComparisonResponse } from "@/lib/types";
-import { formatInr, formatUsd } from "@/lib/format";
+import { formatInr, formatShortDate, formatUsd } from "@/lib/format";
 import { costSpread } from "@/lib/resultsView";
 
 /** The dark panel for the one number that says why comparing is worth it. */
@@ -41,15 +41,19 @@ export function SavingsSummaryCard({ data }: { data: ComparisonResponse }) {
   return (
     <DarkCard>
       <div>
-        <p className="text-sm font-semibold text-violet-200">Estimated difference between best and worst option</p>
+        <p className="text-sm font-semibold text-violet-200">
+          {data.paused
+            ? `Difference between best and worst option on ${formatShortDate(data.paused.checkedAt)}`
+            : "Estimated difference between best and worst option"}
+        </p>
         <p className="hero-number mt-2 font-extrabold tabular-nums text-white">
           {formatInr(summary.spreadInr)}
           <span className="ml-3 inline-block text-lg font-semibold tracking-normal text-violet-200">about {formatUsd(summary.spreadUsd)}</span>
         </p>
       </div>
       <p className="text-sm text-violet-200 sm:max-w-xs">
-        {summary.bestProviderName} delivers the most and {summary.worstProviderName} the least{" "}
-        {data.source === "demo" ? "in this demo dataset" : "among the providers ranked here, using the prices we checked"}.
+        {summary.bestProviderName} {data.paused ? "delivered" : "delivers"} the most and {summary.worstProviderName} the least{" "}
+        {data.paused ? "that day" : data.source === "demo" ? "in this demo dataset" : "among the providers ranked here, using the prices we checked"}.
         Estimate only; your actual quote will differ.
       </p>
     </DarkCard>
@@ -73,12 +77,16 @@ export function CostSummaryCard({ data }: { data: ReverseComparisonResponse }) {
   return (
     <DarkCard>
       <div>
-        <p className="text-sm font-semibold text-violet-200">Estimated difference between cheapest and most expensive</p>
+        <p className="text-sm font-semibold text-violet-200">
+          {data.paused
+            ? `Difference between cheapest and most expensive on ${formatShortDate(data.paused.checkedAt)}`
+            : "Estimated difference between cheapest and most expensive"}
+        </p>
         <p className="hero-number mt-2 font-extrabold tabular-nums text-white">{formatUsd(usd)}</p>
       </div>
       <p className="text-sm text-violet-200 sm:max-w-xs">
-        {bestName} costs the least and {worstName} the most{" "}
-        {data.source === "demo" ? "in this demo dataset" : "among the providers ranked here, using the prices we checked"}.
+        {bestName} {data.paused ? "cost" : "costs"} the least and {worstName} the most{" "}
+        {data.paused ? "that day" : data.source === "demo" ? "in this demo dataset" : "among the providers ranked here, using the prices we checked"}.
         Estimate only; your actual quote will differ.
       </p>
     </DarkCard>

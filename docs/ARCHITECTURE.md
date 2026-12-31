@@ -101,6 +101,8 @@ A file that starts with `"use client"` is a **client component**: its code is al
 - It is structurally impossible for demo data to be shown with a "live" label, because the label comes from the data itself.
 - Today's market rate comes from `src/lib/marketRate.ts`, which the API route calls alongside the pricing source. It is shown as a separate note and never mixed into the snapshot's markups, because comparing older prices with today's market would make every markup wrong. If the rate service is down, the note is simply left out.
 
+- `storedPricingSource` is used when `DATABASE_URL` is set. It puts newer approved prices on top of the hand-checked snapshot. See [AUTOMATION.md](AUTOMATION.md).
+
 ## Key decisions and trade-offs
 
 | Decision | Why | Trade-off |
@@ -112,7 +114,7 @@ A file that starts with `"use client"` is a **client component**: its code is al
 | **Fee included in the amount entered** | Every provider is compared on the same budget, so "INR received" is directly comparable. | Some providers show fees on top. The methodology page explains the choice. |
 | **Money in integer cents and paise** | Avoids floating-point errors like 0.1 + 0.2 = 0.30000000000000004. | A little extra conversion code. |
 | **Promotions separate from ranking** | Most people get a promo once; ranking by it would mislead regular senders. | Users who are new customers must look at a second section. |
-| **No database yet** | Nothing needs storing except feedback, and that can wait for Milestone 2. | Feedback lives in server logs, which expire. Must be fixed before public launch. |
+| **Database is optional** | Prices added on `/admin` or by an integration live in Postgres. Without one, the site still works from the snapshots in the code. | Two places can hold prices. `overlayPrices` merges them, and the newer one wins. |
 | **Vitest for tests** | Fast, works with TypeScript and the `@/` imports out of the box. | None significant for this project. |
 | **No ESLint yet** | Fewer tools to learn at first; `typecheck` and tests catch the most important problems. | Add ESLint in Milestone 2 for style and React-specific checks. |
 

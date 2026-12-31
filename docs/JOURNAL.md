@@ -37,6 +37,7 @@ research, the decisions and the outreach are the founder's.
 | 2026-12-29 | Shortened the home page again: the three rules are now one compact strip, the closing banner is gone, and the X-ray section is tighter on phones. |
 | 2026-12-29 | Added Unplex and Xpat, and read every provider again the same evening (8:26 to 8:34 pm Eastern) so the ranking doesn't mix days. Unplex is ranked. Xpat is listed but not ranked. Also fixed dates for evening checks, which would have shown the next day. |
 | 2026-12-30 | Compared FXray with CompareRemit and Monito for a $1,000 transfer, then added "Advertised vs. what family gets" to the compare page. CompareRemit listed ₹94,560 as Unplex's regular amount and ₹1,03,400 for first-time users. Unplex's own page the same day said 94.56 is for your own account (family: 93.40) and that ₹103 covers the first $100 only. |
+| 2026-12-30 | Read all 11 providers again from 10:09 to 10:15 pm Eastern. Crobo is still first at every amount. Ria's regular rate went down while the market went up, so it is now last at $1,000. Added the age of every price, an admin page and the 15-minute refresh system (no provider uses it yet). |
 
 ## Decisions and why
 
@@ -59,6 +60,8 @@ research, the decisions and the outreach are the founder's.
 | 2026-12-30 | Show the advertised gap from each provider's own page, and don't name other comparison sites on the page. | Our own dated readings can be checked. Another site's numbers can change at any time, and we can't see how it gets them. |
 | 2026-12-30 | Add a public email, contact@fxray.org, to the About and Privacy pages and the footer. | Some people would rather email than fill in a form. The privacy page now says what happens to emails. |
 | 2026-12-30 | Keep a scroll bar visible on every page, on phones too. | Someone asked for it. Phones hide theirs, so it wasn't clear there was more below. |
+| 2026-12-30 | Build the system for automatic prices, but publish none yet. | Checked all 11 providers. Most have no public rate access and several forbid automatic reading. Wise has an open quote address, but it charges the wire fee ($11.26 on $1,000) where its page showed $6.85 for ACH, so its number would have been wrong. |
+| 2026-12-30 | Stop ranking prices over 24 hours old. | An old rate shouldn't be named today's best. On days without a new check, the page has no top pick and says who was first on the day we checked. |
 | 2026-12-30 | Put the date beside every rate, instead of showing rates as current. | Someone interviewed said a different rate on the provider's site would surprise them. Until we have official live prices, the honest fix is to say how old each number is where people read it. |
 | 2026-12-25 | No paid ads for now. | Community sharing fits this audience better, and real users who find it on their own say more about the project. |
 
@@ -72,6 +75,7 @@ testing.
 | 2026-12-26 | 5 published on the site (Dec 18, 20, 21, 22, 24) | 8 | about 10 written | 5 | not launched yet |
 | 2026-12-28 | 6 published on the site (added Dec 28) | 9 (7 ranked) | 12 written | 9 (and 1 "not really") | not launched yet |
 | 2026-12-29 | 7 published on the site (added Dec 29) | 11 (8 ranked) | not counted again | not counted again | not launched yet |
+| 2026-12-30 | 8 published on the site (added Dec 30) | 11 (8 ranked) | not counted again | not counted again | not launched yet |
 
 ## Next up
 

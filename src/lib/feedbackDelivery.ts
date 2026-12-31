@@ -28,7 +28,7 @@ export function sheetSafe(text: string): string {
 }
 
 export function toFeedbackRecord(
-  feedback: Omit<CleanFeedback, "category"> & { category: FeedbackCategory | "quick-answer" },
+  feedback: Omit<CleanFeedback, "category"> & { category: FeedbackCategory | "quick-answer" | "system-alert" },
   now: Date = new Date(),
 ): FeedbackRecord {
   return {

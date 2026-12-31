@@ -24,6 +24,13 @@ export const MAX_TITLE_LENGTH = 34;
 export const CHANGES: SiteChange[] = [
   {
     date: "2026-12-30",
+    title: "See how old each price is",
+    detail:
+      "Every provider shows when its price was checked. Prices over 24 hours old are no longer ranked, and you can report a rate that looks different.",
+    youAsked: true,
+  },
+  {
+    date: "2026-12-30",
     title: "Sort by any column",
     detail: "Sort providers by rate, fee, markup, delivery time and more, low to high or high to low. Each rate also shows the day we checked it.",
     youAsked: true,

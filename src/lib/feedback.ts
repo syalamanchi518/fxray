@@ -23,6 +23,11 @@ export interface CleanFeedback {
   email: string | null;
 }
 
+/** The lines a "report a different rate" message starts with, so the useful details don't get forgotten. */
+export function rateReportTemplate(providerName: string | null): string {
+  return `Provider: ${providerName ?? ""}\nAmount I was sending: \nRate I saw: \nFee I saw: \nPaying by (bank or card): `;
+}
+
 export type FeedbackValidation =
   | { ok: true; value: CleanFeedback }
   | { ok: false; errors: Partial<Record<"category" | "message" | "email" | "form", string>> };

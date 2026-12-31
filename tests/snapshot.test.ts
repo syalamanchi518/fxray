@@ -8,7 +8,7 @@ import { buildComparison } from "@/lib/compare";
 import { getPricingSource } from "@/lib/pricing";
 import { SNAPSHOT_2026_12_18 } from "@/lib/pricing/snapshots/2026-12-18";
 import { isReferenceNewer, marketMovePercent, parseMarketRate } from "@/lib/marketRate";
-import { daysSince, formatDate } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 
 describe("December 18, 2026 snapshot at $1,000", () => {
   const comparison = buildComparison(1000, SNAPSHOT_2026_12_18);
@@ -112,28 +112,6 @@ describe("market rate helpers", () => {
   });
 });
 
-describe("daysSince", () => {
-  it("counts whole days since a snapshot date, in UTC", () => {
-    expect(daysSince("2026-12-18", new Date("2026-12-18T23:00:00Z"))).toBe(0);
-    expect(daysSince("2026-12-18", new Date("2026-12-20T01:00:00Z"))).toBe(2);
-    expect(daysSince("2026-12-18", new Date("2027-01-01T12:00:00Z"))).toBe(14);
-  });
-
-  it("counts full days since the moment when there is a time", () => {
-    const evening = "2026-12-30T01:26:00Z"; // 8:26 pm Eastern on December 29
-    expect(daysSince(evening, new Date("2027-01-02T01:25:00Z"))).toBe(2);
-    expect(daysSince(evening, new Date("2027-01-02T01:26:00Z"))).toBe(3);
-  });
-
-  it("shows the Eastern date for a time, and a plain date as written", () => {
-    expect(formatDate("2026-12-30T01:26:00Z")).toBe("December 29, 2026");
-    expect(formatDate("2026-12-18")).toBe("December 18, 2026");
-  });
-
-  it("never returns a negative age", () => {
-    expect(daysSince("2026-12-18", new Date("2026-12-01T00:00:00Z"))).toBe(0);
-  });
-});
 
 import { SNAPSHOT_2026_12_20 } from "@/lib/pricing/snapshots/2026-12-20";
 import { LATEST_SNAPSHOT } from "@/lib/pricing/verifiedSnapshotSource";
@@ -405,5 +383,12 @@ describe("Crobo delivery time, confirmed by Crobo support on December 26, 2026",
     expect(comparison.topPicks.fastest?.providerNames).toEqual(["Wise"]);
     // Every provider now has a stated time, so the message about missing times is gone.
     expect(describeSort(bySpeed, "speed")).not.toMatch(/without a confirmed time/);
+  });
+});
+
+describe("formatDate", () => {
+  it("shows the Eastern date for a time, and a plain date as written", () => {
+    expect(formatDate("2026-12-30T01:26:00Z")).toBe("December 29, 2026");
+    expect(formatDate("2026-12-18")).toBe("December 18, 2026");
   });
 });

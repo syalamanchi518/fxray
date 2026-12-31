@@ -6,7 +6,7 @@ Live at [fxray.org](https://fxray.org).
 
 A comparison website for sending money from the United States to India. Enter a US dollar amount and see what a recipient would get from Wise, Remitly, Western Union, Xoom, Ria, MoneyGram, Crobo, LemFi and ICICI Money2India after fees and exchange-rate markup.
 
-> **Status: MVP showing hand-checked snapshots of real prices (latest: December 29, 2026, 8:26 to 8:34 pm Eastern).** The rates and fees were read by hand from each provider's own website for bank-to-bank transfers of $200, $1,000 and $5,000; the site uses the closest of the three. They are not live, and the site shows their date and time on every comparison. Xoom, LemFi and Xpat are listed as "not ranked" because their public pages leave out a regular rate or a fee. ICICI's fee comes from one existing customer's logged-in account on December 28, and its row says so. The comparison page also shows today's market rate, fetched automatically from the European Central Bank's free reference rates, so visitors can see how far the market has moved since. Set `PRICING_SOURCE=demo` to run on the made-up demonstration data instead.
+> **Status: MVP showing hand-checked snapshots of real prices (latest: December 30, 2026, 10:09 to 10:15 pm Eastern).** The rates and fees were read by hand from each provider's own website for bank-to-bank transfers of $200, $1,000 and $5,000; the site uses the closest of the three. They are not live, and the site shows their date and time on every comparison. Xoom, LemFi and Xpat are listed as "not ranked" because their public pages leave out a regular rate or a fee. ICICI's fee comes from one existing customer's logged-in account on December 28, and its row says so. The comparison page also shows today's market rate, fetched automatically from the European Central Bank's free reference rates, so visitors can see how far the market has moved since. Set `PRICING_SOURCE=demo` to run on the made-up demonstration data instead.
 
 Built with Next.js (App Router), React, TypeScript and Tailwind CSS. Tests use Vitest. Designed to deploy on Vercel.
 
@@ -19,6 +19,7 @@ Built with Next.js (App Router), React, TypeScript and Tailwind CSS. Tests use V
 | [docs/METHODOLOGY.md](docs/METHODOLOGY.md) | Every financial formula, rounding rule and ranking rule. |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Milestones from this MVP to a product with real users. |
 | [docs/DATA_SOURCING_PLAN.md](docs/DATA_SOURCING_PLAN.md) | How to get reliable, authorized pricing data. |
+| [docs/AUTOMATION.md](docs/AUTOMATION.md) | Automatic prices: what each provider allows, the admin page, setup steps and costs. |
 | [docs/FEEDBACK_SETUP.md](docs/FEEDBACK_SETUP.md) | Connecting the feedback form to a private Google Sheet (needed before sharing the site). |
 | [docs/ANALYTICS_PLAN.md](docs/ANALYTICS_PLAN.md) | Privacy-conscious analytics design: what to measure and how to keep the numbers honest. |
 

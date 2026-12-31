@@ -35,14 +35,16 @@ export async function GET(request: Request) {
       getPricingSource().getSnapshot("USD-INR"),
       fetchMarketReference(),
     ]);
+    // Too-old prices are left out of the ranking. Demonstration data has no real age.
+    const now = snapshot.source === "demo" ? undefined : new Date();
     let comparison;
     if (parsed) {
-      comparison = { ...buildComparison(parsed.amountUsd, snapshot), marketReference };
+      comparison = { ...buildComparison(parsed.amountUsd, snapshot, now), marketReference };
     } else {
       // The rupee limits depend on the exchange rate, so they are checked after loading prices.
       const target = parseInrTarget(receive, inrLimits(snapshot.midMarketRate));
       if (!target.ok) return badRequest(target.error);
-      comparison = { ...buildReverseComparison(target.targetInr, snapshot), marketReference };
+      comparison = { ...buildReverseComparison(target.targetInr, snapshot, now), marketReference };
     }
     return NextResponse.json(comparison, {
       headers: { "Cache-Control": "no-store" },

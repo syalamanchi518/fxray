@@ -199,6 +199,8 @@ export function calculateQuote(
     conditions: offer.conditions,
     eligibilityUnclear: offer.eligibilityUnclear,
     priceNote: offer.priceNote,
+    checkedAt: offer.checkedAt,
+    origin: offer.origin,
     feeUsd: 0,
     amountConvertedUsd: 0,
     inrReceived: 0,
@@ -301,6 +303,8 @@ export function sortQuotes<T extends QuoteResult>(
 
   return [...quotes].sort((a, b) => {
     if (a.available !== b.available) return a.available ? -1 : 1;
+    // Prices too old to rank stay below the ranked ones, whichever column is chosen.
+    if (Boolean(a.tooOld) !== Boolean(b.tooOld)) return a.tooOld ? 1 : -1;
     const missing = Number(isMissing(a)) - Number(isMissing(b));
     if (missing !== 0) return missing;
     for (const [position, compare] of comparators[sortBy].entries()) {

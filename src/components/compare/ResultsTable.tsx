@@ -9,7 +9,10 @@ import { CostBreakdown } from "./CostBreakdown";
 import { ProviderLink } from "./ProviderLink";
 import { type SortState, SortHeader } from "./SortHeader";
 import { ProviderBadge } from "./ProviderBadge";
+import { PausedPicks } from "./PausedPicks";
+import { PriceAge, useNow } from "./PriceAge";
 import { TopPicks } from "./TopPicks";
+import Link from "next/link";
 
 /** First place by the ranking, whichever way the table is sorted. */
 const isBest = (quote: ResultRow["quote"]) => quote.available && quote.rank === 1;
@@ -41,6 +44,14 @@ function BreakdownButton({ name, open, controls, onClick }: { name: string; open
 
 function RankBadge({ quote }: { quote: ResultRow["quote"] }) {
   if (!quote.available) return <span className="text-xs text-ink-500">N/A</span>;
+  if (quote.rank === 0) {
+    return (
+      <span className="text-xs text-ink-500">
+        <span aria-hidden="true">–</span>
+        <span className="sr-only">Not ranked</span>
+      </span>
+    );
+  }
   const best = isBest(quote);
   return (
     <span
@@ -85,6 +96,7 @@ function NewCustomerAmount({ cell }: { cell: NewCustomerCell }) {
     <>
       <span className="font-semibold tabular-nums text-ink-900">{cell.amount}</span>
       {cell.gain && <span className="block text-xs text-emerald-700">{cell.gain}</span>}
+      {cell.readOn && <span className="block text-xs text-ink-500">on {cell.readOn}</span>}
       {cell.unclear && <span className="block text-xs text-ink-500">Check if you qualify</span>}
     </>
   );
@@ -112,6 +124,7 @@ export function ResultsTable({ view, sort, controls }: { view: ResultsView; sort
   // Which providers have their breakdown open. Shared by the table and the phone cards.
   const [opened, setOpened] = useState<string[]>([]);
   const id = useId();
+  const now = useNow();
   const toggle = (providerId: string) =>
     setOpened((list) => (list.includes(providerId) ? list.filter((p) => p !== providerId) : [...list, providerId]));
   return (
@@ -120,7 +133,7 @@ export function ResultsTable({ view, sort, controls }: { view: ResultsView; sort
         {view.heading}
       </h2>
       {/* The answer first, then the ways to re-order the full list. */}
-      <TopPicks picks={view.picks} />
+      {view.paused ? <PausedPicks paused={view.paused} /> : <TopPicks picks={view.picks} />}
       {controls}
       {view.notice && <p className="mb-3 text-sm text-ink-700">{view.notice}</p>}
       <p aria-live="polite" className={view.sortNote ? "mb-3 text-sm text-ink-700" : "sr-only"}>
@@ -162,6 +175,7 @@ export function ResultsTable({ view, sort, controls }: { view: ResultsView; sort
                     <div>
                       {quote.providerName}
                       <CategoryTag quote={quote} />
+                      <PriceAge quote={quote} now={now} />
                       {quote.available && (
                         <BreakdownButton
                           name={quote.providerName}
@@ -175,7 +189,7 @@ export function ResultsTable({ view, sort, controls }: { view: ResultsView; sort
                 </th>
                 <td className="px-3 py-3 text-right tabular-nums">
                   <span data-lit>{formatRate(quote.exchangeRate)}</span>
-                  {view.ratesFrom && <span className="block whitespace-nowrap text-xs text-ink-500">on {view.ratesFrom}</span>}
+                  {row.readOn && <span className="block whitespace-nowrap text-xs text-ink-500">on {row.readOn}</span>}
                 </td>
                 <td className="px-3 py-3 text-right tabular-nums"><span data-lit>{quote.available ? formatUsd(quote.feeUsd) : "N/A"}</span></td>
                 <td className="px-3 py-3 text-right tabular-nums"><span data-lit>{formatPercent(quote.markupPercent)}</span></td>
@@ -201,7 +215,7 @@ export function ResultsTable({ view, sort, controls }: { view: ResultsView; sort
                 <tr data-row={`${quote.providerId}-breakdown`}>
                   <td colSpan={9} className="p-0">
                     <Collapse id={`${id}-table-${quote.providerId}`} open={opened.includes(quote.providerId)}>
-                      <CostBreakdown quote={quote} midMarketRate={midMarketRate} />
+                      <CostBreakdown quote={quote} />
                     </Collapse>
                   </td>
                 </tr>
@@ -257,10 +271,11 @@ export function ResultsTable({ view, sort, controls }: { view: ResultsView; sort
                 <div className="text-xs"><Gap row={{ quote, ...row }} bestLabel={view.bestLabel} /></div>
               </div>
             </div>
+            <PriceAge quote={quote} now={now} />
             {/* Three small stats side by side, then delivery on one line: far shorter than a 4-row list. */}
             <dl className="mt-2 grid grid-cols-3 gap-2 text-sm">
               <div>
-                <dt className="text-xs text-ink-500">Rate{view.ratesFrom && ` on ${view.ratesFrom}`}</dt>
+                <dt className="text-xs text-ink-500">Rate{row.readOn && ` on ${row.readOn}`}</dt>
                 <dd className="tabular-nums">{formatRate(quote.exchangeRate)}</dd>
               </div>
               <div>
@@ -299,7 +314,7 @@ export function ResultsTable({ view, sort, controls }: { view: ResultsView; sort
                 />
                 <Collapse id={`${id}-card-${quote.providerId}`} open={opened.includes(quote.providerId)}>
                   <div className="-mx-4 -mb-4">
-                    <CostBreakdown quote={quote} midMarketRate={midMarketRate} />
+                    <CostBreakdown quote={quote} />
                   </div>
                 </Collapse>
               </>
@@ -341,7 +356,13 @@ export function ResultsTable({ view, sort, controls }: { view: ResultsView; sort
         ))}
       </ul>
 
-      <p className="mt-3 text-xs text-ink-500">
+      <p className="mt-3 text-sm text-ink-700">
+        Final rates can change before checkout.{" "}
+        <Link href="/feedback?report=rate" className="link">
+          Saw a different rate? Report it
+        </Link>
+      </p>
+      <p className="mt-2 text-xs text-ink-500">
         {view.footnote} Rate, fee and markup are the regular ones; new-customer amounts use
         first-transfer offers. Rate markup compares each rate with a mid-market reference of {formatRate(midMarketRate)} INR per USD.
         Delivery times are each provider&apos;s own estimate for paying from a bank account, not a guarantee.

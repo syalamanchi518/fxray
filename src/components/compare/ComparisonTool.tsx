@@ -64,9 +64,10 @@ export function ComparisonTool({ initialMode, initialAmounts, inrLimits }: Compa
   const tableRef = useRef<HTMLDivElement>(null);
   // Counts requests, so a slow old answer can never replace a newer one.
   const latestRequest = useRef(0);
+  const loadedAt = useRef(0);
 
   const runComparison = useCallback(
-    async (searchMode: CompareMode, rawAmount: string) => {
+    async (searchMode: CompareMode, rawAmount: string, { quiet = false } = {}) => {
       // Check the input in the browser first for an instant message.
       // The server checks again, because it can never trust the browser.
       const requestId = ++latestRequest.current;
@@ -89,9 +90,11 @@ export function ComparisonTool({ initialMode, initialAmounts, inrLimits }: Compa
         }
         value = parsed.amountUsd;
       }
-      setInputError(null);
-      setStatus("loading");
-      setRequestError(null);
+      if (!quiet) {
+        setInputError(null);
+        setStatus("loading");
+        setRequestError(null);
+      }
 
       try {
         const response = await fetch(`/api/quotes?${param}=${encodeURIComponent(value)}`);
@@ -99,7 +102,9 @@ export function ComparisonTool({ initialMode, initialAmounts, inrLimits }: Compa
         if (requestId !== latestRequest.current) return;
         if (!response.ok) throw new Error(json.error ?? "Request failed");
         const result = json as ComparisonResponse | ReverseComparisonResponse;
+        loadedAt.current = Date.now();
         setData(result);
+        if (quiet) return;
         setStatus("ready");
 
         // Keep the amount in the address bar so the comparison can be bookmarked or shared.
@@ -111,7 +116,8 @@ export function ComparisonTool({ initialMode, initialAmounts, inrLimits }: Compa
         const usd = result.mode === "send" ? result.sendAmountUsd : result.targetInr / result.midMarketRate;
         track({ name: "comparison_run", amountBucket: amountBucket(usd), sortBy, showPromos });
       } catch (error) {
-        if (requestId !== latestRequest.current) return;
+        // A failed quiet update keeps what is on screen. Each price still shows its real age.
+        if (requestId !== latestRequest.current || quiet) return;
         setStatus("error");
         setRequestError(error instanceof Error ? error.message : "Something went wrong.");
       }
@@ -125,6 +131,22 @@ export function ComparisonTool({ initialMode, initialAmounts, inrLimits }: Compa
     runComparison(initialMode, initialAmounts[initialMode]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // A page left open must not keep yesterday's best provider on screen, so it reloads the prices
+  // every 15 minutes while someone is looking at it. This is not counted as a comparison.
+  useEffect(() => {
+    if (!data || status !== "ready") return;
+    const reloadIfOld = () => {
+      if (document.visibilityState !== "visible" || Date.now() - loadedAt.current < 15 * 60_000) return;
+      runComparison(data.mode, String(data.mode === "send" ? data.sendAmountUsd : data.targetInr), { quiet: true });
+    };
+    const timer = setInterval(reloadIfOld, 60_000);
+    document.addEventListener("visibilitychange", reloadIfOld);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", reloadIfOld);
+    };
+  }, [data, status, runComparison]);
 
   // The details open far below the checkbox, so take the visitor there.
   // Moving focus too means keyboard and screen reader users land in the same place.
@@ -208,6 +230,7 @@ export function ComparisonTool({ initialMode, initialAmounts, inrLimits }: Compa
           <DataSourceNotice
             source={data.source}
             asOf={data.asOf}
+            mixedTimes={data.mixedTimes}
             checkedTimeLabel={data.checkedTimeLabel}
             checkedAmountUsd={data.checkedAmountUsd}
             allCheckedAmountsUsd={data.allCheckedAmountsUsd}
@@ -251,7 +274,7 @@ export function ComparisonTool({ initialMode, initialAmounts, inrLimits }: Compa
             </Link>
           </p>
           {data.mode === "send" && <AdvertisedGap data={data} />}
-          <CostXray quotes={data.standard} />
+          <CostXray quotes={data.standard} pastDate={data.paused?.checkedAt} />
           {data.mode === "send" ? <SavingsSummaryCard data={data} /> : <CostSummaryCard data={data} />}
           <QuickQuestion />
           <Collapse open={showPromos}>

@@ -37,7 +37,7 @@ export default function PrivacyPage() {
         If you send feedback, we receive your message, the topic you chose, and an email address only if you choose to
         give one, plus the time it arrived. It is saved to a private Google Sheet that only the maintainer can open,
         and is used only to improve the site and, if you asked, to reply to you. We do not record your IP address or
-        browser with it. Ask through the form and we will delete your message. Please do not include financial or
+        browser with it. A report about a different rate is saved the same way. Ask through the form and we will delete your message. Please do not include financial or
         personal details in your message.
       </p>
       <p>

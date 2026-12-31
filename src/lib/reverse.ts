@@ -20,7 +20,8 @@ import {
   sortQuotes,
   toCents,
 } from "./calc";
-import { snapshotForAmount, snapshotInfo } from "./compare";
+import { rankByAge, snapshotForAmount, snapshotInfo, withSnapshotDefaults } from "./compare";
+import { checkedTogether, splitByAge } from "./freshness";
 import { PROVIDERS } from "./providers";
 import type {
   FeeRule,
@@ -170,18 +171,25 @@ function selectReversePicks(standard: ReverseQuote[], promos: ReversePromo[]): R
   };
 }
 
-export function buildReverseComparison(targetInr: number, published: PricingSnapshot): ReverseComparisonResponse {
+/** Pass `now` for anything shown as today's comparison, so old prices are never ranked. */
+export function buildReverseComparison(
+  targetInr: number,
+  published: PricingSnapshot,
+  now?: Date,
+): ReverseComparisonResponse {
   // Every provider needs slightly different dollars. We pick the checked amount once, from the
   // dollars at the market rate, so all providers are compared using the same check.
   const snapshot = snapshotForAmount(published, targetInr / published.midMarketRate);
   const quotesFor = (rateType: RateOffer["rateType"]) =>
     snapshot.offers
       .filter((offer) => offer.rateType === rateType)
-      .map((offer) => quoteForTarget(targetInr, offer, snapshot.midMarketRate, PROVIDERS[offer.providerId]));
+      .map((offer) => withSnapshotDefaults(offer, snapshot))
+      .map((offer) => quoteForTarget(targetInr, offer, offer.midMarketRate, PROVIDERS[offer.providerId]));
 
-  const standard = rankByCost(quotesFor("standard"));
+  const { ranked: standard, current, paused } = rankByAge(quotesFor("standard"), now, rankByCost);
   const promos = quotesFor("promo").map((promo): ReversePromo => {
-    const regular = standard.find((q) => q.providerId === promo.providerId) ?? null;
+    const regular =
+      standard.find((q) => q.providerId === promo.providerId && checkedTogether(q.checkedAt, promo.checkedAt)) ?? null;
     const usdSavedVsStandard =
       promo.available && regular?.available ? roundTo(regular.sendAmountUsd - promo.sendAmountUsd, 2) : 0;
     return { promo, standard: regular, usdSavedVsStandard };
@@ -193,6 +201,10 @@ export function buildReverseComparison(targetInr: number, published: PricingSnap
     targetInr,
     standard,
     promos,
-    topPicks: selectReversePicks(standard, promos),
+    topPicks: selectReversePicks(
+      current,
+      paused ? [] : promos.filter((p) => splitByAge([p.promo], now).current.length > 0),
+    ),
+    paused,
   };
 }

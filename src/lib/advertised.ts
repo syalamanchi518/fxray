@@ -4,6 +4,7 @@
  * same check and the same total paid, so the only difference is who qualifies.
  */
 import { roundTo } from "./calc";
+import { checkedTogether } from "./freshness";
 import type { ComparisonResponse, ProviderId } from "./types";
 
 export interface AdvertisedGap {
@@ -30,7 +31,7 @@ export function advertisedGaps(data: ComparisonResponse): AdvertisedGap[] {
     }
     const offer = data.promos.find((p) => p.promo.providerId === providerId)?.promo;
     const coversAll = data.sendAmountUsd <= (data.offerLimitsUsd[providerId] ?? Infinity);
-    if (offer?.available && !offer.eligibilityUnclear && coversAll) {
+    if (offer?.available && !offer.eligibilityUnclear && coversAll && checkedTogether(offer.checkedAt, regular.checkedAt)) {
       candidates.push({ inr: offer.inrReceived, reason: "New customers only" });
     }
 

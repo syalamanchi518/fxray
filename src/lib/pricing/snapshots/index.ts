@@ -13,6 +13,7 @@ import { SNAPSHOT_2026_12_22 } from "./2026-12-22";
 import { SNAPSHOT_2026_12_24 } from "./2026-12-24";
 import { SNAPSHOT_2026_12_28 } from "./2026-12-28";
 import { SNAPSHOT_2026_12_29 } from "./2026-12-29";
+import { SNAPSHOT_2026_12_30 } from "./2026-12-30";
 
 export const PUBLISHED_SNAPSHOTS: PricingSnapshot[] = [
   SNAPSHOT_2026_12_18,
@@ -22,4 +23,5 @@ export const PUBLISHED_SNAPSHOTS: PricingSnapshot[] = [
   SNAPSHOT_2026_12_24,
   SNAPSHOT_2026_12_28,
   SNAPSHOT_2026_12_29,
+  SNAPSHOT_2026_12_30,
 ];

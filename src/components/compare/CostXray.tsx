@@ -2,7 +2,7 @@
 import type { CSSProperties } from "react";
 import { Reveal } from "@/components/Reveal";
 import { costParts } from "@/lib/costBreakdown";
-import { formatUsd } from "@/lib/format";
+import { formatShortDate, formatUsd } from "@/lib/format";
 import type { QuoteResult } from "@/lib/types";
 import { ProviderBadge } from "./ProviderBadge";
 
@@ -11,9 +11,10 @@ import { ProviderBadge } from "./ProviderBadge";
  * inside the exchange rate. Bars start at zero and share one scale. The two
  * parts differ by color and by texture, and every number is written out.
  */
-export function CostXray({ quotes }: { quotes: QuoteResult[] }) {
+export function CostXray({ quotes, pastDate }: { quotes: QuoteResult[]; pastDate?: string }) {
   const items = quotes
-    .filter((quote) => quote.available)
+    // Old and current prices never share one chart.
+    .filter((quote) => quote.available && Boolean(quote.tooOld) === Boolean(pastDate))
     .map((quote) => ({ quote, ...costParts(quote) }))
     .sort((a, b) => a.totalUsd - b.totalUsd);
   const longest = Math.max(...items.map((item) => item.feeUsd + Math.max(0, item.rateUsd)));
@@ -25,7 +26,7 @@ export function CostXray({ quotes }: { quotes: QuoteResult[] }) {
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
           <div>
             <h2 id="cost-heading" className="text-2xl font-extrabold tracking-tight text-ink-950 sm:text-3xl">
-              What each one really costs
+              {pastDate ? `What each one cost on ${formatShortDate(pastDate)}` : "What each one really costs"}
             </h2>
             <p className="mt-1 text-sm text-ink-700">At regular prices, compared with the market rate. Shorter is better.</p>
           </div>

@@ -5,6 +5,7 @@ import { MAX_SEND_USD, MIN_SEND_USD } from "@/lib/calc";
 import { DEMO_MID_MARKET_RATE } from "@/lib/pricing/demoData";
 import { LATEST_SNAPSHOT } from "@/lib/pricing/verifiedSnapshotSource";
 import { formatAmountList, formatDate } from "@/lib/format";
+import { FRESHNESS } from "@/lib/freshness";
 import { CATEGORY_LABELS, PROVIDER_LIST } from "@/lib/providers";
 
 export const metadata: Metadata = {
@@ -29,6 +30,22 @@ export default function MethodologyPage() {
         {formatAmountList(CHECKED_AMOUNTS)}, chose payment from a US bank account and delivery to a
         bank account in India, and wrote down the rate, fee and delivery time shown. We do not scrape provider
         websites.
+      </p>
+      <h3 id="age">How old a price can be</h3>
+      <p>
+        Every price shows when it was checked. Under {FRESHNESS.recentMinutes} minutes counts as recently updated, up
+        to {FRESHNESS.delayedMinutes} minutes as delayed, and anything older as stale. A price more
+        than {FRESHNESS.rankingHours} hours old stays on the page, but we don&apos;t rank it or name it as the best. If
+        fewer than two providers have a current price, there is no top pick at all.
+      </p>
+      <p>
+        No provider&apos;s price is collected automatically today. Most don&apos;t offer public access to their rates,
+        and several forbid programs that read their pages. If one gives us official access, its price will say
+        &quot;Updated&quot; in place of &quot;Checked by hand&quot;. An unusual jump is held back until a person has checked it.
+      </p>
+      <p>
+        The final rate can change before you pay. If you see a different one,{" "}
+        <Link href="/feedback?report=rate">report it</Link>.
       </p>
       <p>Known limits of the current snapshot:</p>
       <ul>

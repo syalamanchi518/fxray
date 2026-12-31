@@ -1,9 +1,12 @@
+import Link from "next/link";
 import { costParts } from "@/lib/costBreakdown";
 import { formatInr, formatPercent, formatRate, formatUsd } from "@/lib/format";
 import type { QuoteResult } from "@/lib/types";
 
 /** Follows the money for one provider, step by step. Every number comes straight from the quote. */
-export function CostBreakdown({ quote, midMarketRate }: { quote: QuoteResult; midMarketRate: number }) {
+export function CostBreakdown({ quote }: { quote: QuoteResult }) {
+  // The market rate from the same time as this price, which can differ between providers.
+  const { midMarketRate } = quote;
   const { feeUsd, rateUsd, totalUsd } = costParts(quote);
   const steps = [
     { label: "You pay", value: formatUsd(quote.sendAmountUsd), note: "Everything, fee included" },
@@ -31,6 +34,11 @@ export function CostBreakdown({ quote, midMarketRate }: { quote: QuoteResult; mi
         ) : (
           <>The exchange rate was as good as the {formatRate(midMarketRate)} market rate we compared with, so it added no cost.</>
         )}
+      </p>
+      <p className="mt-2 text-sm">
+        <Link href={`/feedback?report=${quote.providerId}`} className="link">
+          Report a different rate for {quote.providerName}
+        </Link>
       </p>
     </div>
   );

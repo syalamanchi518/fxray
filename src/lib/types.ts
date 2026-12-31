@@ -23,7 +23,8 @@ export type RateType = "standard" | "promo";
  * Where a set of prices came from.
  * - "demo": numbers written by hand to test the logic. Not real.
  * - "verified-snapshot": real prices read by hand from each provider's own site on a known date.
- * - "live-api": prices fetched automatically from an authorized source. Not built yet.
+ * - "live-api": every price was fetched automatically from an authorized source. No provider allows this yet;
+ *   single automatic prices are marked with `origin: "api"` instead.
  * The UI labels every result with its kind, so nothing is ever mislabeled as live.
  */
 export type DataSourceKind = "demo" | "verified-snapshot" | "live-api";
@@ -78,7 +79,15 @@ export interface RateOffer {
   eligibilityUnclear?: boolean;
   /** A few words shown right under the amount when the price itself needs a caution. */
   priceNote?: string;
+  /** When this price was read. Left out when it is the same as the whole snapshot's `asOf`. */
+  checkedAt?: string;
+  /** Who read it: a person ("hand") or an authorized automatic source ("api"). Left out = "hand". */
+  origin?: PriceOrigin;
+  /** Market rate read at the same time as this price, when it is not the snapshot's. */
+  midMarketRate?: number;
 }
+
+export type PriceOrigin = "hand" | "api";
 
 /** The prices read for one amount. */
 export interface AmountCheck {
@@ -96,6 +105,8 @@ export interface PricingSnapshot {
   asOf: string;
   /** For a hand-checked snapshot: when in the day prices were read, e.g. "between 6:27 and 6:33 pm Eastern time". */
   checkedTimeLabel?: string;
+  /** True when some prices are newer than `asOf`. Each offer then carries its own time. */
+  mixedTimes?: boolean;
   /** Reference mid-market rate (INR per USD) used to measure markups. */
   midMarketRate: number;
   /** Where that reference rate came from, e.g. "European Central Bank reference rate, Dec 18". */
@@ -175,11 +186,16 @@ export interface QuoteResult {
   conditions?: string;
   eligibilityUnclear?: boolean;
   priceNote?: string;
+  /** When this price was read, and who read it. */
+  checkedAt?: string;
+  origin?: PriceOrigin;
+  /** Past the age limit for ranking (see freshness.ts). Its rank is 0. */
+  tooOld?: boolean;
 }
 
 /** A standard quote after ranking: its position and how far it is from the best. */
 export interface RankedQuote extends QuoteResult {
-  /** 1 = most INR received. Providers with identical INR share a rank. */
+  /** 1 = most INR received. Providers with identical INR share a rank. 0 = not ranked. */
   rank: number;
   isTied: boolean;
   /** How many fewer rupees than the best available provider (0 for the best). */
@@ -233,6 +249,7 @@ export interface SnapshotInfo {
   midMarketRate: number;
   midMarketSource?: string;
   checkedTimeLabel?: string;
+  mixedTimes: boolean;
   /** The checked amount these results use. */
   checkedAmountUsd?: number;
   /** Every amount prices were checked at, smallest first. */
@@ -246,6 +263,14 @@ export interface SnapshotInfo {
   marketReference: MarketReference | null;
 }
 
+/** Added when the prices are too old to rank (see freshness.ts). */
+export interface PausedRanking {
+  /** Who came first when the prices were read. History, never a recommendation. */
+  pastLeader: string[];
+  /** When those prices were read. */
+  checkedAt: string;
+}
+
 /** What /api/quotes?amount=1000 sends back: a fixed number of dollars, compared by rupees. */
 export interface ComparisonResponse extends SnapshotInfo {
   mode: "send";
@@ -253,7 +278,9 @@ export interface ComparisonResponse extends SnapshotInfo {
   standard: RankedQuote[];
   promos: PromoComparison[];
   topPicks: TopPicks;
+  /** While `paused` is set, this describes the past prices. */
   summary: SavingsSummary;
+  paused: PausedRanking | null;
 }
 
 /** A standard quote in the reverse search, ranked by how few dollars it needs. */
@@ -290,6 +317,7 @@ export interface ReverseComparisonResponse extends SnapshotInfo {
   standard: ReverseQuote[];
   promos: ReversePromo[];
   topPicks: ReverseTopPicks;
+  paused: PausedRanking | null;
 }
 
 /** "send" = fixed dollars. "receive" = fixed rupees. */

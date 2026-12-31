@@ -7,7 +7,7 @@ The site is only as trustworthy as its data. This plan moves from demo data to r
 1. **No unauthorized scraping.** Do not write programs that pull prices from provider websites or apps. Most providers' terms of service forbid automated access, it can get your IP blocked, and it undermines the trust the project depends on.
 2. **Every price has a source, a timestamp and the exact conditions**: amount, payment method, payout method, and whether it is a promotion.
 3. **The label comes from the data.** Each `PricingSnapshot` has a `source` field (`demo`, `verified-snapshot`, `live-api`) and the UI label is generated from it.
-4. **Stale data is shown as stale.** Set a maximum age, for example 48 hours for verified snapshots, and clearly flag or hide anything older.
+4. **Stale data is shown as stale.** Prices over 24 hours old are shown with their age but not ranked (limits in `src/lib/freshness.ts`).
 5. **Keep records.** Store every snapshot you publish (Git history works well) so you can show what was displayed and when.
 
 ## Option 1: Official APIs and partnerships (best, slowest)
@@ -16,7 +16,7 @@ The site is only as trustworthy as its data. This plan moves from demo data to r
 - **What to ask for:** read-only quote access for USD to INR at a few standard amounts, permission to display the results with attribution, and the required refresh rate.
 - **How to ask:** a short, professional email explaining that this is an independent, non-commercial comparison project, linking to the live site and methodology page, and asking what access is possible. Expect slow replies or no reply; keep a log.
 - **Watch for:** affiliate programs that pay per referral. If you join one, disclose it on the About page and next to affected links, and never let it affect ranking.
-- **In code:** a `liveApiSource` implementing `PricingSource`, calling the API from the server only (API keys live in Vercel environment variables, never in browser code), with caching so you stay within rate limits.
+- **In code:** an integration in `src/lib/rates/adapters/`, calling the API from the server only (API keys live in Vercel environment variables, never in browser code), with caching so you stay within rate limits.
 
 ## Option 2: Licensed FX reference feed (for the mid-market rate)
 
@@ -67,4 +67,4 @@ Organizations such as the World Bank publish remittance price surveys (for examp
 2. **First verified snapshot** (done, December 18, 2026): `src/lib/pricing/snapshots/2026-12-18.ts`, raw readings in `data/snapshots/`. Reference rate: ECB daily reference rate via the free Frankfurter service, which is also fetched automatically to show today's market rate.
 3. **Next:** a new snapshot every week at a fixed day and time, recording the time of day as well as the date, at $200, $1,000 and $5,000 (three amounts since December 28, 2026).
 4. **In parallel:** contact providers about APIs or partnerships.
-5. **When access is granted:** add `liveApiSource` for those providers; keep verified snapshots for the rest, and label each provider's data source individually.
+5. **When access is granted:** add an integration for those providers (see [AUTOMATION.md](AUTOMATION.md)); keep verified snapshots for the rest, and label each provider's data source individually.

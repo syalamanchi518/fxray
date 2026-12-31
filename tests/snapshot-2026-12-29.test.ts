@@ -2,7 +2,6 @@
 import { describe, expect, it } from "vitest";
 import { buildComparison } from "@/lib/compare";
 import { SNAPSHOT_2026_12_29 as SNAPSHOT } from "@/lib/pricing/snapshots/2026-12-29";
-import { LATEST_SNAPSHOT } from "@/lib/pricing/verifiedSnapshotSource";
 import { buildResultsView } from "@/lib/resultsView";
 import { buildReverseComparison } from "@/lib/reverse";
 import { buildTrends } from "@/lib/trends";
@@ -12,8 +11,7 @@ const ranking = (amount: number) =>
   buildComparison(amount, SNAPSHOT).standard.map((q) => [q.providerName, q.inrReceived, q.rank]);
 
 describe("December 29, 2026 snapshot", () => {
-  it("is the snapshot the site shows, and $1,000 is its main check", () => {
-    expect(LATEST_SNAPSHOT).toBe(SNAPSHOT);
+  it("uses $1,000 as its main check", () => {
     expect(SNAPSHOT.offers).toBe(SNAPSHOT.amountChecks!.find((c) => c.amountUsd === SNAPSHOT.checkedAmountUsd)!.offers);
   });
 

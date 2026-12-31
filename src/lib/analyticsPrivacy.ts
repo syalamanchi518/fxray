@@ -19,5 +19,8 @@ export function scrubAnalyticsUrl(url: string): string {
 /** Return the event with a scrubbed address, or null to send nothing. */
 export function prepareAnalyticsEvent<T extends { url: string }>(event: T, trafficType: TrafficType): T | null {
   if (trafficType === "internal-testing") return null;
-  return { ...event, url: scrubAnalyticsUrl(event.url) };
+  const url = scrubAnalyticsUrl(event.url);
+  // Only the maintainer opens the admin page.
+  if (/\/admin\/?$/.test(url)) return null;
+  return { ...event, url };
 }

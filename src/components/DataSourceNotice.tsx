@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Disclosure } from "./Disclosure";
 import type { ReactNode } from "react";
 import type { DataSourceKind } from "@/lib/types";
-import { daysSince, formatAmountList, formatDate, formatShortUsd } from "@/lib/format";
+import { formatAmountList, formatDate, formatShortUsd } from "@/lib/format";
 
 /**
  * Props are a component's inputs, like a method's parameters in Java.
@@ -11,6 +11,8 @@ import { daysSince, formatAmountList, formatDate, formatShortUsd } from "@/lib/f
 interface DataSourceNoticeProps {
   source: DataSourceKind;
   asOf?: string;
+  /** True when some prices are newer than `asOf`; then each row shows its own time. */
+  mixedTimes?: boolean;
   /** For a snapshot: when in the day prices were read. */
   checkedTimeLabel?: string;
   /** For a snapshot: the checked amount these results use. */
@@ -49,6 +51,7 @@ const COPY: Record<DataSourceKind, { title: string; body: string }> = {
 export function DataSourceNotice({
   source,
   asOf,
+  mixedTimes = false,
   checkedTimeLabel,
   checkedAmountUsd,
   allCheckedAmountsUsd = [],
@@ -61,17 +64,9 @@ export function DataSourceNotice({
   const differentAmount =
     checkedAmountUsd !== undefined && sendAmountUsd !== undefined && checkedAmountUsd !== sendAmountUsd;
   const severalChecked = allCheckedAmountsUsd.length > 1;
-  // Hand-checked prices older than 2 days get an explicit warning (see docs/DATA_SOURCING_PLAN.md).
-  const ageDays = source === "verified-snapshot" && asOf ? daysSince(asOf) : 0;
 
   const warnings = (
     <>
-      {ageDays > 2 && (
-        <p className="mt-2">
-          <strong>These prices are {ageDays} days old.</strong> Treat them as a guide to how providers compare, not as
-          today&apos;s quote.
-        </p>
-      )}
       {amountsVary && checkedAmountUsd !== undefined && (
         <p className="mt-2">
           <strong>Note:</strong>{" "}
@@ -111,7 +106,8 @@ export function DataSourceNotice({
     <div role="note" className="rounded-xl border border-ink-200 bg-ink-50 px-4 py-3 text-sm text-ink-800">
       <p>
         <span className="font-semibold">{copy.title}.</span>
-        {asOf && (
+        {mixedTimes && " Each provider shows when its price was checked."}
+        {asOf && !mixedTimes && (
           <>
             {" "}
             Checked {formatDate(asOf)}

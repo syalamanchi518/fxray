@@ -68,15 +68,3 @@ export function formatShortDate(iso: string): string {
     timeZone: iso.length === 10 ? "UTC" : "America/New_York",
   });
 }
-
-/**
- * Whole days between a date like "2026-12-18" and now, counted in UTC. With a time of day,
- * it counts full 24-hour days since that moment.
- * Used to warn visitors when hand-checked prices are getting old.
- */
-export function daysSince(isoDate: string, now: Date = new Date()): number {
-  if (isoDate.length > 10) return Math.max(0, Math.floor((now.getTime() - Date.parse(isoDate)) / 86_400_000));
-  const then = Date.parse(`${isoDate}T00:00:00Z`);
-  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
-  return Math.max(0, Math.floor((today - then) / 86_400_000));
-}

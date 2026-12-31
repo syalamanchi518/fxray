@@ -53,6 +53,6 @@ describe("sorting any column", () => {
   });
 
   it("shows the day the rates were read beside them", () => {
-    expect(buildResultsView(data, "inr").ratesFrom).toMatch(/^[A-Z][a-z]{2} \d{1,2}$/);
+    expect(buildResultsView(data, "inr").rows[0].readOn).toMatch(/^[A-Z][a-z]{2} \d{1,2}$/);
   });
 });

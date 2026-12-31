@@ -20,9 +20,10 @@ const TOPICS = [
 const fieldClass =
   "field mt-1 w-full rounded-lg px-3 py-2";
 
-export function FeedbackForm() {
-  const [category, setCategory] = useState("");
-  const [message, setMessage] = useState("");
+/** `rateReport` is the starting text when someone came from "Report a different rate". */
+export function FeedbackForm({ rateReport = "" }: { rateReport?: string }) {
+  const [category, setCategory] = useState(rateReport ? "accuracy" : "");
+  const [message, setMessage] = useState(rateReport);
   const [email, setEmail] = useState("");
   const [website, setWebsite] = useState(""); // honeypot
   const [errors, setErrors] = useState<Errors>({});
@@ -32,6 +33,10 @@ export function FeedbackForm() {
     event.preventDefault();
     const input = { category, message, email, website };
 
+    if (rateReport && message.trim() === rateReport.trim()) {
+      setErrors({ message: "Please fill in what you saw." });
+      return;
+    }
     const check = validateFeedback(input);
     if (!check.ok) {
       setErrors(check.errors);
