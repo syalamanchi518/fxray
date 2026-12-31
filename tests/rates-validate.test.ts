@@ -37,7 +37,7 @@ describe("checkPrice", () => {
     ["a jump of more than 2%", { exchangeRate: 91 }],
     ["a big fee change", { feeUsd: 25 }],
     ["a regular rate well above the market", { exchangeRate: 95 }],
-    ["a regular rate far below the market", { exchangeRate: 92.9, marketRate: 99.5 }],
+    ["a regular rate more than 3% below the market", { exchangeRate: 92.9, marketRate: 95.9 }],
   ])("holds for review: %s", (_name, extra) => {
     expect(check(extra).status).toBe("review");
   });

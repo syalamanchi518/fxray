@@ -8,6 +8,7 @@ import { ADAPTERS, isSwitchedOn } from "./adapters";
 import { type RateAdapter, SourceError } from "./adapters/types";
 import type { Db } from "./db";
 import { overlayPrices, shownPrice } from "./overlay";
+import { BUSY_GAP_MINUTES, minGapMinutes } from "./pace";
 import {
   clearOldLogs, disabledIntegrations, integrationHealth, latestPublished, recordAttempt, releaseLock, savePrice, takeLock,
 } from "./store";
@@ -17,8 +18,6 @@ import { checkPrice } from "./validate";
 const MAX_TRIES = 3;
 /** Longer than a whole run can take, so two runs never overlap. */
 const LOCK_SECONDS = 180;
-/** A scheduled run skips a provider read more recently than this. */
-const MIN_GAP_MS = 4 * 60_000;
 /** The maintainer is told once, when this many runs in a row have failed. */
 export const ALERT_AFTER_FAILURES = 3;
 
@@ -105,8 +104,10 @@ export async function runRefresh({
       try {
         if (disabled.has(providerId)) return skip("Turned off on the admin page");
         const before = await integrationHealth(db, providerId);
-        if (trigger === "schedule" && before.lastAttemptAt && startedAt.getTime() - Date.parse(before.lastAttemptAt) < MIN_GAP_MS) {
-          return skip("Read a moment ago");
+        // A failed read is tried again at the next run, even at night.
+        const gapMinutes = before.failuresInARow > 0 ? BUSY_GAP_MINUTES : minGapMinutes(startedAt);
+        if (trigger === "schedule" && before.lastAttemptAt && startedAt.getTime() - Date.parse(before.lastAttemptAt) < gapMinutes * 60_000) {
+          return skip(gapMinutes === BUSY_GAP_MINUTES ? "Read a moment ago" : "Quiet hours, so read every 3 hours");
         }
         const collected = await collectWithRetry(adapter, { env, fetch: fetchImpl, wait });
         tries = collected.tries;

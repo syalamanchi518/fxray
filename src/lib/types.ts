@@ -79,6 +79,8 @@ export interface RateOffer {
   eligibilityUnclear?: boolean;
   /** A few words shown right under the amount when the price itself needs a caution. */
   priceNote?: string;
+  /** Left out = priced for paying from a US bank account. */
+  paymentException?: PaymentException;
   /** When this price was read. Left out when it is the same as the whole snapshot's `asOf`. */
   checkedAt?: string;
   /** Who read it: a person ("hand") or an authorized automatic source ("api"). Left out = "hand". */
@@ -88,6 +90,9 @@ export interface RateOffer {
 }
 
 export type PriceOrigin = "hand" | "api";
+
+/** Set only when a price is NOT confirmed for paying from a US bank account, the method we choose everywhere we can. */
+export type PaymentException = "wire" | "not-shown";
 
 /** The prices read for one amount. */
 export interface AmountCheck {
@@ -186,6 +191,7 @@ export interface QuoteResult {
   conditions?: string;
   eligibilityUnclear?: boolean;
   priceNote?: string;
+  paymentException?: PaymentException;
   /** When this price was read, and who read it. */
   checkedAt?: string;
   origin?: PriceOrigin;

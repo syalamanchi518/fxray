@@ -1,7 +1,12 @@
 import Link from "next/link";
 import { costParts } from "@/lib/costBreakdown";
 import { formatInr, formatPercent, formatRate, formatUsd } from "@/lib/format";
-import type { QuoteResult } from "@/lib/types";
+import type { PaymentException, QuoteResult } from "@/lib/types";
+
+const PAYMENT_NOTES: Record<PaymentException, string> = {
+  wire: "This price is for paying by wire transfer, not an ordinary bank (ACH) payment. Your bank may charge its own wire fee.",
+  "not-shown": "The provider didn't show which payment method this price is for, so check the fee for the way you pay.",
+};
 
 /** Follows the money for one provider, step by step. Every number comes straight from the quote. */
 export function CostBreakdown({ quote }: { quote: QuoteResult }) {
@@ -34,6 +39,12 @@ export function CostBreakdown({ quote }: { quote: QuoteResult }) {
         ) : (
           <>The exchange rate was as good as the {formatRate(midMarketRate)} market rate we compared with, so it added no cost.</>
         )}
+      </p>
+      <p className="mt-2 text-sm text-ink-700">
+        <strong className="text-ink-950">How you pay:</strong>{" "}
+        {quote.paymentException
+          ? PAYMENT_NOTES[quote.paymentException]
+          : "This price is for paying from a US bank account. Paying by card can cost more."}
       </p>
       <p className="mt-2 text-sm">
         <Link href={`/feedback?report=${quote.providerId}`} className="link">

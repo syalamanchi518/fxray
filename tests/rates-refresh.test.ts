@@ -84,6 +84,17 @@ describe("refresh", () => {
     expect(await store.integrationHealth(db, "ria")).toMatchObject({ failuresInARow: 1, lastSuccessAt: NOW.toISOString() });
   });
 
+  it("reads less often at night, but retries a failure at the next run", async () => {
+    const night = new Date("2027-01-06T00:00:00Z");
+    const after = (minutes: number) => ({ now: () => new Date(night.getTime() + minutes * 60_000) });
+    const at = (minutes: number) => adapter(async () => [good({ checkedAt: new Date(night.getTime() + minutes * 60_000).toISOString() })]);
+    expect((await run([at(0)], after(0))).outcomes[0].result).toBe("ok");
+    expect((await run([at(15)], after(15))).outcomes[0].result).toBe("skipped");
+    const down = adapter(async () => { throw new SourceError("down", false); });
+    expect((await run([down], after(180))).outcomes[0].result).toBe("failed");
+    expect((await run([at(195)], after(195))).outcomes[0].result).toBe("ok");
+  });
+
   it("one broken provider doesn't stop another", async () => {
     const report = await run([
       adapter(async () => { throw new TypeError("bug"); }, "xoom"),

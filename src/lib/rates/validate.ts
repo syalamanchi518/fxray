@@ -18,7 +18,7 @@ export const LIMITS = {
   feeChangeShare: 0.01,
   /** How far a regular rate can plausibly be from the market. */
   aboveMarketPercent: 1,
-  belowMarketPercent: 6,
+  belowMarketPercent: 3,
   /** An automatic price must be this new when it arrives. */
   maxAutomaticAgeMinutes: 60,
 };

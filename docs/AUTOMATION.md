@@ -22,6 +22,8 @@ How FXray can collect prices by itself, what stands in the way for each provider
 
 **Open question.** Remitly's wording covers copying prices by hand too. Ask it for permission. If it objects, remove its prices.
 
+**Hidden quote addresses.** A provider's own calculator calls a web address that a program could call too. We don't use those. They aren't offered to the public, and Remitly, Xoom and Xpat forbid automated reading in their terms however it is done. Only a documented address or a written yes counts.
+
 ## How it works
 
 ```
@@ -31,8 +33,9 @@ Visitor --> page --> cached prices (database on top of the snapshot in the code)
 ```
 
 - **Collection never happens because someone opened a page.** Pages read a saved copy that is thrown away only when a price changes.
+- **It slows down when the market is quiet** (`src/lib/rates/pace.ts`). The schedule still calls every 15 minutes, but outside market hours (9 am in India to 5 pm in New York, Monday to Friday) a provider is read only about every 3 hours. Those prices show as "Stale" in between, because they are. A failed read is tried again at the next run.
 - **Each integration stands alone** (`src/lib/rates/adapters/`). One failing does not stop another. Passing errors are tried up to 3 times.
-- **Every price is checked before it is shown** (`src/lib/rates/validate.ts`). Broken values are refused. A rate change over 2%, a big fee change, or a rate far from the market waits for you on `/admin`. A price for another payment method is only monitored.
+- **Every price is checked before it is shown** (`src/lib/rates/validate.ts`). Broken values are refused. A rate change over 2%, a big fee change, or a regular rate more than 3% below or 1% above the market waits for you on `/admin`. A price for another payment method is only monitored.
 - **A failure keeps the last good price and its real time**, so it ages in public.
 - **Nothing is deleted.** Every price stays in the history.
 - **After 3 failures in a row** you get one row in the feedback Sheet with the topic `system-alert`.
@@ -79,7 +82,7 @@ Never put these values in the code or in a message.
 
 ## Cost and free limits (checked December 30, 2026)
 
-15 minutes is 96 runs a day, about 2,976 a month.
+15 minutes is 96 runs a day, about 2,976 a month. Quiet hours cut the requests to providers by roughly 40%, but not the runs.
 
 | Part | Free limit | Expected use | Cost |
 |---|---|---|---|
@@ -88,7 +91,7 @@ Never put these values in the code or in a message.
 | Neon storage | 1 GB | roughly 40 MB a month even with all 11 providers at 3 amounts (98,208 prices at about 400 bytes) | $0 |
 | Vercel functions | 1,000,000 calls a month | about 3,000 plus visits | $0 |
 
-All 11 providers at 3 amounts would be 98,208 requests a month. Provider APIs could charge or limit those; ask first. Vercel's free plan is for "personal or non-commercial use" ([terms](https://vercel.com/legal/terms), section 4), so earning money from FXray would mean a paid plan.
+All 11 providers at 3 amounts would be up to 98,208 requests a month before the quiet-hours saving. Provider APIs could charge or limit those; ask first. Vercel's free plan is for "personal or non-commercial use" ([terms](https://vercel.com/legal/terms), section 4), so earning money from FXray would mean a paid plan.
 
 ## Adding a provider
 

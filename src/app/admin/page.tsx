@@ -19,6 +19,7 @@ import { overlayPrices } from "@/lib/rates/overlay";
 import {
   disabledIntegrations, ensureSchema, integrationHealth, latestMonitored, latestPublished, priceHistory, recentAttempts, waitingForReview,
 } from "@/lib/rates/store";
+import { minGapMinutes } from "@/lib/rates/pace";
 import type { ProviderId } from "@/lib/types";
 import { approvePrice, refreshNow, rejectPrice, signOut, takeDownPrice, toggleIntegration } from "./actions";
 import { PriceForm, SignInForm } from "./forms";
@@ -26,7 +27,7 @@ import { PriceForm, SignInForm } from "./forms";
 export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
-/** The schedule is every 15 minutes, so a longer silence than this means it stopped. */
+/** This much longer than the planned gap (see pace.ts) means the schedule stopped. */
 const OVERDUE_MINUTES = 45;
 
 interface AdminPageProps {
@@ -161,8 +162,9 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
             const { lastAttemptAt, lastSuccessAt, failuresInARow } = health[index];
             const switchedOn = isSwitchedOn(adapter);
             const off = disabled.has(adapter.providerId);
+            const allowedMinutes = OVERDUE_MINUTES + Math.max(minGapMinutes(now), lastAttemptAt ? minGapMinutes(new Date(lastAttemptAt)) : 0);
             const overdue =
-              switchedOn && !off && (!lastAttemptAt || now.getTime() - Date.parse(lastAttemptAt) > OVERDUE_MINUTES * 60_000);
+              switchedOn && !off && (!lastAttemptAt || now.getTime() - Date.parse(lastAttemptAt) > allowedMinutes * 60_000);
             return (
               <li key={adapter.providerId} className="rounded-xl border border-ink-100 bg-raised p-4 text-sm text-ink-800">
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -182,7 +184,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                 <p className="mt-2">
                   Last success: {lastSuccessAt ? `${time(lastSuccessAt)} (${timeAgo(lastSuccessAt, now)})` : "never"}. Failures in a row: {failuresInARow}.
                 </p>
-                {overdue && <p className="mt-2 font-semibold text-ink-950">No refresh in the last {OVERDUE_MINUTES} minutes. Check the schedule in Vercel.</p>}
+                {overdue && <p className="mt-2 font-semibold text-ink-950">No refresh when one was due. Check the schedule in Vercel.</p>}
                 {monitored.filter((record) => record.providerId === adapter.providerId).map((record) => {
                   const offer = findOffer(record.providerId, record.amountUsd);
                   const change = offer ? (record.exchangeRate / offer.exchangeRate - 1) * 100 : null;

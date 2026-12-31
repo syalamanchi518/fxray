@@ -50,7 +50,7 @@ const UNPLEX_DELIVERY: DeliveryEstimate = { minHours: 24, maxHours: 96, label: "
 const ICICI_DELIVERY: DeliveryEstimate = { ...NOT_SHOWN, note: "Some accounts qualify for delivery within 4 hours" };
 
 /** Tonight's public rate, with the fee one existing customer's account showed on December 28. */
-const ICICI_NOTE = { priceNote: "Fee seen in one customer's account on Dec 28; yours may differ" };
+const ICICI_NOTE: Partial<RateOffer> = { paymentException: "not-shown", priceNote: "Fee seen in one customer's account on Dec 28; yours may differ" };
 
 const MAX = 50_000;
 const flatFee = (usd: number): FeeRule[] => [{ upToUsd: Infinity, flatFeeUsd: usd, percentFee: 0 }];
@@ -80,6 +80,8 @@ const promo = (
   extra: Partial<RateOffer> = {},
 ): RateOffer => ({ ...standard(providerId, exchangeRate, feeUsd, delivery, extra), rateType: "promo", conditions });
 
+/** MoneyGram's page doesn't say which payment method its fee is for. */
+const NOT_STATED: Partial<RateOffer> = { paymentException: "not-shown" };
 const RIA_LIMIT = { maxSendUsd: 49_999 };
 const WU_NEW = "New customers only. No fee.";
 const REMITLY_NEW = "New customers only, one per customer. No fee. The welcome rate applies to the first $6,000 (terms last read December 28).";
@@ -113,14 +115,14 @@ const AT_200: AmountCheck = {
     standard("remitly", 93.3, 3.99, REMITLY_DELIVERY),
     standard("western-union", 93.214, 1.99, WU_DELIVERY),
     standard("ria", 92.69, 1.99, RIA_DELIVERY, RIA_LIMIT),
-    standard("moneygram", 93.23, 1.99, MONEYGRAM_DELIVERY),
+    standard("moneygram", 93.23, 1.99, MONEYGRAM_DELIVERY, NOT_STATED),
     standard("icici-money2india", 93.03, 4, ICICI_DELIVERY, ICICI_NOTE),
     promo("wise", 93.88, 0, WISE_DELIVERY, "First-time customers only. Same rate, with the $2.16 fee removed on a $200 transfer."),
     promo("remitly", 94.09, 0, REMITLY_DELIVERY, REMITLY_NEW),
     promo("western-union", 94.2708, 0, WU_DELIVERY, WU_NEW),
     promo("ria", 94.44393, 0, RIA_DELIVERY, RIA_NEW, RIA_LIMIT),
     // The page's 94,539.50 INR for $1,000 gives the full rate.
-    promo("moneygram", 94.5395, 0, MONEYGRAM_DELIVERY, MONEYGRAM_NEW),
+    promo("moneygram", 94.5395, 0, MONEYGRAM_DELIVERY, MONEYGRAM_NEW, NOT_STATED),
     promo("xoom", 93.4375, 0, NOT_SHOWN, XOOM_NEW),
     ...sameAtEveryAmount,
   ],
@@ -134,13 +136,13 @@ const AT_1000: AmountCheck = {
     standard("remitly", 93.39, 0, REMITLY_DELIVERY),
     standard("western-union", 93.214, 0, WU_DELIVERY),
     standard("ria", 93.09, 0.99, RIA_DELIVERY, RIA_LIMIT),
-    standard("moneygram", 93.28, 1.99, MONEYGRAM_DELIVERY),
+    standard("moneygram", 93.28, 1.99, MONEYGRAM_DELIVERY, NOT_STATED),
     standard("icici-money2india", 93.03, 0, ICICI_DELIVERY, ICICI_NOTE),
     promo("wise", 93.88, 2.91, WISE_DELIVERY, "First-time customers only. Same rate, with a $3.94 fee discount on a $1,000 transfer."),
     promo("remitly", 94.09, 0, REMITLY_DELIVERY, REMITLY_NEW),
     promo("western-union", 94.2708, 0, WU_DELIVERY, WU_NEW),
     promo("ria", 94.44393, 0, RIA_DELIVERY, RIA_NEW, RIA_LIMIT),
-    promo("moneygram", 94.5395, 0, MONEYGRAM_DELIVERY, MONEYGRAM_NEW),
+    promo("moneygram", 94.5395, 0, MONEYGRAM_DELIVERY, MONEYGRAM_NEW, NOT_STATED),
     promo("xoom", 93.4761, 0, NOT_SHOWN, XOOM_NEW),
     ...sameAtEveryAmount,
   ],
@@ -150,19 +152,19 @@ const AT_5000: AmountCheck = {
   amountUsd: 5000,
   offers: [
     // No first-time discount was shown at this amount, so Wise has no new-customer offer here.
-    standard("wise", 93.88, 27.99, WISE_5000_DELIVERY),
+    standard("wise", 93.88, 27.99, WISE_5000_DELIVERY, { paymentException: "wire" }),
     standard("remitly", 93.43, 0, REMITLY_DELIVERY),
     standard("western-union", 93.3077, 0, WU_DELIVERY),
     standard("ria", 93.09, 0.99, RIA_DELIVERY, RIA_LIMIT),
     // Shown as "93.28", for everyone. The page's 466,377.00 INR gives the full rate.
-    standard("moneygram", 93.2754, 3.99, MONEYGRAM_DELIVERY),
+    standard("moneygram", 93.2754, 3.99, MONEYGRAM_DELIVERY, NOT_STATED),
     standard("icici-money2india", 93.03, 0, ICICI_DELIVERY, ICICI_NOTE),
     promo("remitly", 94.09, 0, REMITLY_DELIVERY, REMITLY_NEW),
     promo("western-union", 94.2708, 0, WU_DELIVERY, WU_NEW),
     // The welcome rate is lower at this amount.
     promo("ria", 94.021204, 0, RIA_DELIVERY, RIA_NEW, RIA_LIMIT),
     // No special rate at this amount: new customers only save the $3.99 fee.
-    promo("moneygram", 93.2754, 0, MONEYGRAM_DELIVERY, "First transfer only. Same rate, with the $3.99 fee removed."),
+    promo("moneygram", 93.2754, 0, MONEYGRAM_DELIVERY, "First transfer only. Same rate, with the $3.99 fee removed.", NOT_STATED),
     promo("xoom", 93.476, 0, NOT_SHOWN, XOOM_NEW),
     ...sameAtEveryAmount,
   ],
