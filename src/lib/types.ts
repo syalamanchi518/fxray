@@ -296,4 +296,4 @@ export interface ReverseComparisonResponse extends SnapshotInfo {
 export type CompareMode = "send" | "receive";
 
 /** "inr" is the main order: most rupees, or fewest dollars in the reverse search. */
-export type SortKey = "inr" | "fee" | "speed";
+export type SortKey = "inr" | "newCustomer" | "rate" | "fee" | "markup" | "speed" | "name";

@@ -18,6 +18,7 @@ import type {
   RankedQuote,
   RateOffer,
   SavingsSummary,
+  ProviderId,
   SortKey,
   TopPicks,
 } from "./types";
@@ -246,6 +247,13 @@ function speedCompare(a: DeliveryEstimate, b: DeliveryEstimate): number {
   return a.maxHours - b.maxHours || a.minHours - b.minHours;
 }
 
+export interface SortOptions {
+  /** Worst first instead of best first. */
+  reversed?: boolean;
+  /** What a new customer gets (or pays), or null when there is no total to compare. */
+  newCustomerAmount?: (providerId: ProviderId) => number | null;
+}
+
 /**
  * Sort quotes for display. Unavailable offers always go last.
  * Tie-breakers make the order predictable, so the same input always gives
@@ -253,10 +261,17 @@ function speedCompare(a: DeliveryEstimate, b: DeliveryEstimate): number {
  *   inr:   most INR, then lower fee, then faster, then name A-Z
  *   fee:   lowest fee, then most INR, then faster, then name A-Z
  *   speed: fastest (by max then min hours), then most INR, then name A-Z
+ *   rate, markup, newCustomer, name: best value (or A-Z) first, then the same order as "inr"
  * In the reverse search (`basis` "usd") the rupees are fixed, so "most INR" becomes "fewest dollars".
+ * `reversed` flips the chosen column only: ties keep the usual order, and missing values stay last.
  * Returns a new array; the input is not modified.
  */
-export function sortQuotes<T extends QuoteResult>(quotes: T[], sortBy: SortKey, basis: "inr" | "usd" = "inr"): T[] {
+export function sortQuotes<T extends QuoteResult>(
+  quotes: T[],
+  sortBy: SortKey,
+  basis: "inr" | "usd" = "inr",
+  { reversed = false, newCustomerAmount = () => null }: SortOptions = {},
+): T[] {
   const byName = (a: T, b: T) => a.providerName.localeCompare(b.providerName);
   const byInr = (a: T, b: T) =>
     basis === "usd"
@@ -265,17 +280,32 @@ export function sortQuotes<T extends QuoteResult>(quotes: T[], sortBy: SortKey, 
   const byFee = (a: T, b: T) => toCents(a.feeUsd) - toCents(b.feeUsd);
   const bySpeed = (a: T, b: T) => speedCompare(a.delivery, b.delivery);
 
+  const byNewCustomer = (a: T, b: T) => {
+    const difference = toCents(newCustomerAmount(b.providerId) ?? 0) - toCents(newCustomerAmount(a.providerId) ?? 0);
+    return basis === "usd" ? -difference : difference;
+  };
+
   const comparators: Record<SortKey, Array<(a: T, b: T) => number>> = {
     inr: [byInr, byFee, bySpeed, byName],
     fee: [byFee, byInr, bySpeed, byName],
     speed: [bySpeed, byInr, byName],
+    rate: [(a, b) => b.exchangeRate - a.exchangeRate, byInr, byFee, byName],
+    markup: [(a, b) => a.markupPercent - b.markupPercent, byInr, byFee, byName],
+    newCustomer: [byNewCustomer, byInr, byFee, byName],
+    name: [byName],
   };
+  // A provider with nothing to show in the chosen column goes last in both directions.
+  const isMissing = (quote: T) =>
+    (sortBy === "speed" && quote.delivery.maxHours >= DELIVERY_NOT_STATED_HOURS) ||
+    (sortBy === "newCustomer" && newCustomerAmount(quote.providerId) === null);
 
   return [...quotes].sort((a, b) => {
     if (a.available !== b.available) return a.available ? -1 : 1;
-    for (const compare of comparators[sortBy]) {
+    const missing = Number(isMissing(a)) - Number(isMissing(b));
+    if (missing !== 0) return missing;
+    for (const [position, compare] of comparators[sortBy].entries()) {
       const result = compare(a, b);
-      if (result !== 0) return result;
+      if (result !== 0) return reversed && position === 0 ? -result : result;
     }
     return 0;
   });
@@ -334,16 +364,25 @@ export function summarizeSavings(quotes: QuoteResult[], midMarketRate: number): 
  * Needed because several providers charge the same fee: sorting by fee then
  * looks almost the same as sorting by rupees, which testers took for a bug.
  */
-export function describeSort(sorted: QuoteResult[], sortBy: SortKey, basis: "inr" | "usd" = "inr"): string | null {
+export function describeSort(
+  sorted: QuoteResult[],
+  sortBy: SortKey,
+  basis: "inr" | "usd" = "inr",
+  reversed = false,
+): string | null {
   const available = sorted.filter((q) => q.available);
-  if (sortBy === "inr" || available.length === 0) return null;
+  if (available.length === 0 || (sortBy === "inr" && !reversed)) return null;
   const rankNote =
     basis === "usd" ? "Rank numbers still show who costs the least." : "Rank numbers still show who delivers the most rupees.";
   const tieOrder = basis === "usd" ? "total dollars" : "rupees received";
+  if (sortBy === "newCustomer") {
+    return `Sorted by new-customer offers. Providers without a total for a new customer are last. ${rankNote}`;
+  }
+  if (sortBy !== "speed" && (reversed || sortBy !== "fee")) return rankNote;
   if (sortBy === "speed") {
     const someUnknown = available.some((q) => q.delivery.maxHours >= DELIVERY_NOT_STATED_HOURS);
     const unknownNote = someUnknown ? " Providers without a confirmed time are last." : "";
-    return `Fastest first, paying from a bank account.${unknownNote} ${rankNote}`;
+    return `${reversed ? "Slowest" : "Fastest"} first, paying from a bank account.${unknownNote} ${rankNote}`;
   }
   const lowest = toCents(available[0].feeUsd);
   const tied = available.filter((q) => toCents(q.feeUsd) === lowest).map((q) => q.providerName);

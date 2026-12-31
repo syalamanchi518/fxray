@@ -54,6 +54,8 @@ export function ComparisonTool({ initialMode, initialAmounts, inrLimits }: Compa
   const [requestError, setRequestError] = useState<string | null>(null);
   const [data, setData] = useState<ComparisonResponse | ReverseComparisonResponse | null>(null);
   const [sortBy, setSortBy] = useState<SortKey>("inr");
+  // False = best first (or A to Z). True = the other way round.
+  const [sortReversed, setSortReversed] = useState(false);
   const [showPromos, setShowPromos] = useState(false);
   // A ref points at a real element on the page, here so we can scroll to it.
   const promoRef = useRef<HTMLDivElement>(null);
@@ -139,7 +141,7 @@ export function ComparisonTool({ initialMode, initialAmounts, inrLimits }: Compa
   }, [showPromos]);
 
   // useMemo re-sorts only when the data or the sort choice changes.
-  const view = useMemo(() => (data ? buildResultsView(data, sortBy) : null), [data, sortBy]);
+  const view = useMemo(() => (data ? buildResultsView(data, sortBy, sortReversed) : null), [data, sortBy, sortReversed]);
   useSlidingRows(tableRef, view);
   useScanReveal(resultsRef, data);
 
@@ -150,7 +152,9 @@ export function ComparisonTool({ initialMode, initialAmounts, inrLimits }: Compa
     runComparison(next, amounts[next]);
   }
 
-  function handleSortChange(next: SortKey) {
+  // A new column starts best first. The same column again turns the order around.
+  function handleSort(next: SortKey) {
+    setSortReversed(next === sortBy && !sortReversed);
     setSortBy(next);
     track({ name: "sort_changed", sortBy: next });
   }
@@ -224,9 +228,10 @@ export function ComparisonTool({ initialMode, initialAmounts, inrLimits }: Compa
           <div ref={tableRef}>
             <ResultsTable
               view={view}
+              sort={{ mode: data.mode, sortBy, reversed: sortReversed, onSort: handleSort }}
               controls={
                 <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-                  <SortControls mode={data.mode} value={sortBy} onChange={handleSortChange} />
+                  <SortControls mode={data.mode} sortBy={sortBy} reversed={sortReversed} onSort={handleSort} />
                   <label className="flex cursor-pointer items-center gap-2 text-sm text-ink-700">
                     <input
                       type="checkbox"

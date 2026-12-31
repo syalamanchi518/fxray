@@ -162,6 +162,10 @@ total cost       = 1,000 - 91,948.88 / 92.3479 = $4.32`}</Formula>
           <strong>Fastest delivery</strong> sorts by the slowest end of each estimate, then the fastest end.
         </li>
         <li>
+          <strong>Every other column</strong> can be sorted too, in either direction. Rank numbers never change with the
+          order, and a provider with nothing to show in that column stays last.
+        </li>
+        <li>
           <strong>Ties.</strong> Providers delivering the same amount to the paisa share a rank (shown as T1, T2...),
           and the next rank is skipped. Ties are ordered by lower fee, then faster delivery, then name.
         </li>

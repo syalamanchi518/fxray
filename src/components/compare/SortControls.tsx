@@ -1,39 +1,37 @@
-"use client";
-import { useMemo } from "react";
-import type { CompareMode, SortKey } from "@/lib/types";
-import { SegmentedControl } from "@/components/SegmentedControl";
+import type { SortKey } from "@/lib/types";
+import { SORT_KEYS, directionLabel, sortDirection, sortLabel } from "@/lib/sortLabels";
+import { SortArrows, type SortState } from "./SortHeader";
 
-const OPTIONS: { value: SortKey; label: string }[] = [
-  { value: "inr", label: "Most INR received" },
-  { value: "fee", label: "Lowest upfront fee" },
-  { value: "speed", label: "Fastest delivery" },
-];
-
-interface SortControlsProps {
-  mode: CompareMode;
-  value: SortKey;
-  onChange: (value: SortKey) => void;
-}
-
-/** The sort choices. In the rupee search, "most received" becomes "lowest total cost". */
-export function SortControls({ mode, value, onChange }: SortControlsProps) {
-  const options = useMemo(
-    () => OPTIONS.map((option) => (mode === "receive" && option.value === "inr" ? { ...option, label: "Lowest total cost" } : option)),
-    [mode],
-  );
+/** Sort menu and direction button. Phones show cards without column headings, so this is their only way to sort. */
+export function SortControls({ mode, sortBy, reversed, onSort }: SortState) {
   return (
     <div>
-      <p id="sort-label" className="mb-2 text-sm font-medium text-ink-800">
+      <label htmlFor="sort-by" className="mb-2 block text-sm font-medium text-ink-800">
         Sort by
-      </p>
-      <SegmentedControl
-        labelledBy="sort-label"
-        options={options}
-        value={value}
-        onChange={onChange}
-        className="inline-flex flex-wrap gap-1"
-        buttonClassName="px-3 py-1.5"
-      />
+      </label>
+      <div className="flex flex-wrap gap-2">
+        <select
+          id="sort-by"
+          value={sortBy}
+          onChange={(event) => onSort(event.target.value as SortKey)}
+          className="min-h-11 cursor-pointer rounded-lg border border-ink-300 bg-surface px-3 text-base font-semibold text-ink-900 sm:text-sm"
+        >
+          {SORT_KEYS.map((key) => (
+            <option key={key} value={key}>
+              {sortLabel(key, mode)}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          onClick={() => onSort(sortBy)}
+          className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-ink-300 bg-surface px-3 text-sm font-semibold text-ink-900 transition-colors hover:bg-raised"
+        >
+          {directionLabel(sortBy, reversed, mode)}
+          <span className="sr-only">. Turn the order around</span>
+          <SortArrows direction={sortDirection(sortBy, reversed, mode)} />
+        </button>
+      </div>
     </div>
   );
 }

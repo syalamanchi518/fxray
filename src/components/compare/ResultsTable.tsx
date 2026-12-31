@@ -7,6 +7,7 @@ import { CATEGORY_LABELS } from "@/lib/providers";
 import { Collapse } from "@/components/Collapse";
 import { CostBreakdown } from "./CostBreakdown";
 import { ProviderLink } from "./ProviderLink";
+import { type SortState, SortHeader } from "./SortHeader";
 import { ProviderBadge } from "./ProviderBadge";
 import { TopPicks } from "./TopPicks";
 
@@ -106,7 +107,7 @@ function Delivery({ quote }: { quote: QuoteResult }) {
  * stacked cards on phones and tablets, where the columns would not fit.
  * `hidden lg:block` = hidden by default, shown from the "lg" breakpoint (1024px) up.
  */
-export function ResultsTable({ view, controls }: { view: ResultsView; controls: ReactNode }) {
+export function ResultsTable({ view, sort, controls }: { view: ResultsView; sort: SortState; controls: ReactNode }) {
   const { rows, unranked, midMarketRate } = view;
   // Which providers have their breakdown open. Shared by the table and the phone cards.
   const [opened, setOpened] = useState<string[]>([]);
@@ -134,14 +135,14 @@ export function ResultsTable({ view, controls }: { view: ResultsView; controls: 
           </caption>
           <thead className="bg-ink-50 text-xs text-ink-600">
             <tr>
-              <th scope="col" className="px-3 py-3 font-semibold">Rank</th>
-              <th scope="col" className="px-3 py-3 font-semibold">Provider</th>
-              <th scope="col" className="px-3 py-3 text-right font-semibold">Exchange rate</th>
-              <th scope="col" className="px-3 py-3 text-right font-semibold">Fee</th>
-              <th scope="col" className="px-3 py-3 text-right font-semibold">Rate markup</th>
-              <th scope="col" className="px-3 py-3 font-semibold">Delivery time</th>
-              <th scope="col" className="px-3 py-3 text-right font-semibold">{view.existingHeading}</th>
-              <th scope="col" className="px-3 py-3 text-right font-semibold">{view.newHeading}</th>
+              <SortHeader column="inr" sort={sort} isRank>Rank</SortHeader>
+              <SortHeader column="name" sort={sort}>Provider</SortHeader>
+              <SortHeader column="rate" sort={sort} right>Exchange rate</SortHeader>
+              <SortHeader column="fee" sort={sort} right>Fee</SortHeader>
+              <SortHeader column="markup" sort={sort} right>Rate markup</SortHeader>
+              <SortHeader column="speed" sort={sort}>Delivery time</SortHeader>
+              <SortHeader column="inr" sort={sort} right>{view.existingHeading}</SortHeader>
+              <SortHeader column="newCustomer" sort={sort} right>{view.newHeading}</SortHeader>
               <th scope="col" className="px-3 py-3 font-semibold"><span className="sr-only">Official site</span></th>
             </tr>
           </thead>
@@ -172,7 +173,10 @@ export function ResultsTable({ view, controls }: { view: ResultsView; controls: 
                     </div>
                   </div>
                 </th>
-                <td className="px-3 py-3 text-right tabular-nums"><span data-lit>{formatRate(quote.exchangeRate)}</span></td>
+                <td className="px-3 py-3 text-right tabular-nums">
+                  <span data-lit>{formatRate(quote.exchangeRate)}</span>
+                  {view.ratesFrom && <span className="block whitespace-nowrap text-xs text-ink-500">on {view.ratesFrom}</span>}
+                </td>
                 <td className="px-3 py-3 text-right tabular-nums"><span data-lit>{quote.available ? formatUsd(quote.feeUsd) : "N/A"}</span></td>
                 <td className="px-3 py-3 text-right tabular-nums"><span data-lit>{formatPercent(quote.markupPercent)}</span></td>
                 <td className="px-3 py-3"><Delivery quote={quote} /></td>
@@ -256,7 +260,7 @@ export function ResultsTable({ view, controls }: { view: ResultsView; controls: 
             {/* Three small stats side by side, then delivery on one line: far shorter than a 4-row list. */}
             <dl className="mt-2 grid grid-cols-3 gap-2 text-sm">
               <div>
-                <dt className="text-xs text-ink-500">Rate</dt>
+                <dt className="text-xs text-ink-500">Rate{view.ratesFrom && ` on ${view.ratesFrom}`}</dt>
                 <dd className="tabular-nums">{formatRate(quote.exchangeRate)}</dd>
               </div>
               <div>

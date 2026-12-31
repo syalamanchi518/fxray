@@ -4,7 +4,7 @@
  * component, so a fix to the table can never apply to one and miss the other.
  */
 import { describeSort, sortQuotes, toCents } from "./calc";
-import { formatDate, formatInr, formatUsd } from "./format";
+import { formatDate, formatInr, formatShortDate, formatUsd } from "./format";
 import type {
   ComparisonResponse,
   NotCheckedEntry,
@@ -56,12 +56,20 @@ export interface ResultsView {
   unranked: { entry: NotCheckedEntry; newCustomer: NewCustomerCell }[];
   footnote: string;
   midMarketRate: number;
+  /** "Dec 29": the day these rates were read, shown beside each one. Null for demonstration data. */
+  ratesFrom: string | null;
 }
 
 const joinDetail = (label: string, gap: string | null) => (gap ? `${label}, ${gap}` : label);
 
-function forwardView(data: ComparisonResponse, sortBy: SortKey): ResultsView {
-  const sorted = sortQuotes(data.standard, sortBy);
+const ratesFrom = (data: { source: string; asOf: string }) => (data.source === "demo" ? null : formatShortDate(data.asOf));
+
+function forwardView(data: ComparisonResponse, sortBy: SortKey, reversed: boolean): ResultsView {
+  const newCustomerAmount = (providerId: ProviderId) => {
+    const promo = data.promos.find((p) => p.promo.providerId === providerId)?.promo;
+    return promo?.available ? promo.inrReceived : null;
+  };
+  const sorted = sortQuotes(data.standard, sortBy, "inr", { reversed, newCustomerAmount });
   const newCustomer = (providerId: ProviderId): NewCustomerCell => {
     const match = data.promos.find((p) => p.promo.providerId === providerId);
     const partial = data.partialOffers[providerId];
@@ -103,7 +111,7 @@ function forwardView(data: ComparisonResponse, sortBy: SortKey): ResultsView {
     caption: `Provider comparison for sending ${formatUsd(data.sendAmountUsd)} to India.`,
     notice: null,
     picks,
-    sortNote: describeSort(sorted, sortBy),
+    sortNote: describeSort(sorted, sortBy, "inr", reversed),
     existingHeading: "Existing customer",
     newHeading: "New customer",
     newLabel: "New customer gets",
@@ -118,11 +126,16 @@ function forwardView(data: ComparisonResponse, sortBy: SortKey): ResultsView {
     unranked: data.notChecked.map((entry) => ({ entry, newCustomer: newCustomer(entry.providerId) })),
     footnote: "Ranked by what existing customers get.",
     midMarketRate: data.midMarketRate,
+    ratesFrom: ratesFrom(data),
   };
 }
 
-function reverseView(data: ReverseComparisonResponse, sortBy: SortKey): ResultsView {
-  const sorted = sortQuotes(data.standard, sortBy, "usd");
+function reverseView(data: ReverseComparisonResponse, sortBy: SortKey, reversed: boolean): ResultsView {
+  const newCustomerAmount = (providerId: ProviderId) => {
+    const promo = data.promos.find((p) => p.promo.providerId === providerId)?.promo;
+    return promo?.available ? promo.sendAmountUsd : null;
+  };
+  const sorted = sortQuotes(data.standard, sortBy, "usd", { reversed, newCustomerAmount });
   const newCustomer = (providerId: ProviderId): NewCustomerCell => {
     const match = data.promos.find((p) => p.promo.providerId === providerId);
     const partial = data.partialOffers[providerId];
@@ -166,7 +179,7 @@ function reverseView(data: ReverseComparisonResponse, sortBy: SortKey): ResultsV
     caption: `Total US dollars needed with each provider to deliver at least ${formatInr(data.targetInr)}.`,
     notice: `${estimate} Rates can change before you send. Many providers let you type the amount the recipient gets; check the final amount there before paying.`,
     picks,
-    sortNote: describeSort(sorted, sortBy, "usd"),
+    sortNote: describeSort(sorted, sortBy, "usd", reversed),
     existingHeading: "Existing customer pays",
     newHeading: "New customer pays",
     newLabel: "New customer pays",
@@ -182,11 +195,16 @@ function reverseView(data: ReverseComparisonResponse, sortBy: SortKey): ResultsV
     footnote:
       "Ranked by the total existing customers pay, fee included. Totals are rounded up to the next cent, so your family gets at least the amount you entered.",
     midMarketRate: data.midMarketRate,
+    ratesFrom: ratesFrom(data),
   };
 }
 
-export function buildResultsView(data: ComparisonResponse | ReverseComparisonResponse, sortBy: SortKey): ResultsView {
-  return data.mode === "send" ? forwardView(data, sortBy) : reverseView(data, sortBy);
+export function buildResultsView(
+  data: ComparisonResponse | ReverseComparisonResponse,
+  sortBy: SortKey,
+  reversed = false,
+): ResultsView {
+  return data.mode === "send" ? forwardView(data, sortBy, reversed) : reverseView(data, sortBy, reversed);
 }
 
 /** Dollars between the cheapest and most expensive ranked provider in the reverse search. */

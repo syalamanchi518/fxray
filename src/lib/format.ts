@@ -60,6 +60,15 @@ export function formatDate(iso: string): string {
   });
 }
 
+/** "Dec 29", for tight spaces next to a price. Same day as formatDate. */
+export function formatShortDate(iso: string): string {
+  return new Date(iso).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: iso.length === 10 ? "UTC" : "America/New_York",
+  });
+}
+
 /**
  * Whole days between a date like "2026-12-18" and now, counted in UTC. With a time of day,
  * it counts full 24-hour days since that moment.

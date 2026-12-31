@@ -24,6 +24,12 @@ export const MAX_TITLE_LENGTH = 34;
 export const CHANGES: SiteChange[] = [
   {
     date: "2026-12-30",
+    title: "Sort by any column",
+    detail: "Sort providers by rate, fee, markup, delivery time and more, low to high or high to low. Each rate also shows the day we checked it.",
+    youAsked: true,
+  },
+  {
+    date: "2026-12-30",
     title: "Advertised vs. what family gets",
     detail:
       "The compare page now shows how far each provider's best advertised rate is from what family gets on a regular transfer, and why.",

@@ -59,6 +59,7 @@ research, the decisions and the outreach are the founder's.
 | 2026-12-30 | Show the advertised gap from each provider's own page, and don't name other comparison sites on the page. | Our own dated readings can be checked. Another site's numbers can change at any time, and we can't see how it gets them. |
 | 2026-12-30 | Add a public email, contact@fxray.org, to the About and Privacy pages and the footer. | Some people would rather email than fill in a form. The privacy page now says what happens to emails. |
 | 2026-12-30 | Keep a scroll bar visible on every page, on phones too. | Someone asked for it. Phones hide theirs, so it wasn't clear there was more below. |
+| 2026-12-30 | Put the date beside every rate, instead of showing rates as current. | Someone interviewed said a different rate on the provider's site would surprise them. Until we have official live prices, the honest fix is to say how old each number is where people read it. |
 | 2026-12-25 | No paid ads for now. | Community sharing fits this audience better, and real users who find it on their own say more about the project. |
 
 ## Numbers to track
